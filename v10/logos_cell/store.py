@@ -6,10 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-from .contract import BooleanResult, Task, TaskError, TaskView
+from pydantic import TypeAdapter
+
+from .contract import Result, Task, TaskError, TaskView
 
 QUEUE_CAPACITY = 32
 LEASE_SECONDS = 20
+RESULT_ADAPTER = TypeAdapter(Result)
 
 
 class TaskConflict(Exception):
@@ -57,7 +60,7 @@ class TaskStore:
             task_id=row["task_id"],
             operation=json.loads(row["request_json"])["operation"],
             status=row["status"],
-            result=BooleanResult.model_validate_json(row["result_json"]) if row["result_json"] else None,
+            result=RESULT_ADAPTER.validate_json(row["result_json"]) if row["result_json"] else None,
             error=TaskError.model_validate_json(row["error_json"]) if row["error_json"] else None,
         )
 
@@ -100,8 +103,8 @@ class TaskStore:
             """, (token, now + LEASE_SECONDS, now)).fetchone()
         return Claim(row["task_id"], row["request_json"], token) if row is not None else None
 
-    def finish(self, claim: Claim, outcome: BooleanResult | TaskError) -> None:
-        succeeded = isinstance(outcome, BooleanResult)
+    def finish(self, claim: Claim, outcome: Result | TaskError) -> None:
+        succeeded = not isinstance(outcome, TaskError)
         payload = outcome.model_dump_json()
         with closing(self._connect()) as db, db:
             db.execute("""

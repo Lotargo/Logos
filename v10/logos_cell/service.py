@@ -6,7 +6,8 @@ from threading import Event, Thread
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import TypeAdapter
 
 from .contract import (
@@ -18,12 +19,14 @@ from .contract import (
     TRUTH_TABLE_ORDER,
     EvaluationInput,
     EvaluationTask,
+    RadioTask,
     Task,
     TaskError,
     TaskId,
     TaskView,
 )
 from .engine import TASK_TIMEOUT_SECONDS, EngineFailure, V7BooleanEngine
+from .radio.runner import WEB_DIR, RadioPlanner
 from .store import QUEUE_CAPACITY, QueueFull, TaskConflict, TaskStore
 
 MAX_BODY_BYTES = 16_384
@@ -32,9 +35,10 @@ TASK_ADAPTER = TypeAdapter(Task)
 
 
 class TaskWorker:
-    def __init__(self, store: TaskStore, engine: V7BooleanEngine):
+    def __init__(self, store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner):
         self.store = store
         self.engine = engine
+        self.radio = radio
         self.stopping = Event()
         self.thread = Thread(target=self._run, name="logos-cell-worker", daemon=True)
 
@@ -44,7 +48,8 @@ class TaskWorker:
                 claim = self.store.claim()
                 if claim is not None:
                     try:
-                        outcome = self.engine.run(TASK_ADAPTER.validate_json(claim.request_json))
+                        task = TASK_ADAPTER.validate_json(claim.request_json)
+                        outcome = self.radio.run(task) if isinstance(task, RadioTask) else self.engine.run(task)
                     except EngineFailure as error:
                         outcome = TaskError(code=error.code, message=str(error))
                     except Exception:
@@ -83,14 +88,14 @@ class TaskBodyLimit:
         await self.app(scope, bounded_receive, send)
 
 
-def create_app(store: TaskStore, engine: V7BooleanEngine) -> FastAPI:
+def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app):
         probe = EvaluationTask(operation="boolean.evaluate", input=EvaluationInput(ast="p"))
         result = await asyncio.to_thread(engine.run, probe)
         if result.truth_table != [True, True, False, False]:
             raise RuntimeError("The native Logos engine failed its startup check.")
-        worker = TaskWorker(store, engine)
+        worker = TaskWorker(store, engine, radio)
         worker.thread.start()
         try:
             yield
@@ -99,6 +104,37 @@ def create_app(store: TaskStore, engine: V7BooleanEngine) -> FastAPI:
 
     app = FastAPI(title="Logos Cell", version="10.0.0a1", lifespan=lifespan)
     app.add_middleware(TaskBodyLimit)
+    app.mount("/radio/assets", StaticFiles(directory=WEB_DIR), name="radio-assets")
+
+    @app.get("/radio", include_in_schema=False)
+    def radio_page():
+        return FileResponse(WEB_DIR / "index.html")
+
+    @app.get("/v1/radio/case")
+    def radio_case():
+        return radio.metadata()
+
+    @app.get("/v1/radio/basemap", include_in_schema=False)
+    def radio_basemap():
+        return Response(radio.basemap, media_type="image/png")
+
+    @app.get("/v1/radio/reference", include_in_schema=False)
+    def radio_reference():
+        if radio.reference is None:
+            raise HTTPException(404, "This case has no saved benchmark.")
+        return radio.reference
+
+    @app.get("/v1/radio/study", include_in_schema=False)
+    def radio_study():
+        if radio.study is None:
+            raise HTTPException(404, "This case has no saved algorithm comparison.")
+        return radio.study
+
+    @app.get("/v1/radio/timed-study", include_in_schema=False)
+    def radio_timed_study():
+        if radio.timed_study is None:
+            raise HTTPException(404, "This case has no saved timed comparison.")
+        return radio.timed_study
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_request, error: RequestValidationError) -> JSONResponse:
@@ -121,6 +157,11 @@ def create_app(store: TaskStore, engine: V7BooleanEngine) -> FastAPI:
                     "max_evaluations": MAX_EVALUATIONS,
                     "default_evaluations": DEFAULT_EVALUATIONS,
                 },
+                "radio.plan": {
+                    "description": "Search for a district radio layout across loss and interference scenarios.",
+                    "case": "/v1/radio/case",
+                    "case_revision": radio.case["revision"],
+                },
             },
             "boolean_ast": {
                 "operators": OPERATOR_ARITY,
@@ -138,6 +179,13 @@ def create_app(store: TaskStore, engine: V7BooleanEngine) -> FastAPI:
         503: {"description": "The task queue is full."},
     })
     def submit(task: Task, response: Response) -> TaskView:
+        if isinstance(task, RadioTask):
+            if task.input.case_revision != radio.case["revision"]:
+                raise HTTPException(409, "This geodata revision is unavailable. Reload /v1/radio/case.")
+            try:
+                radio.install_budget(task)
+            except ValueError as error:
+                raise HTTPException(422, str(error)) from error
         try:
             saved = store.submit(task)
         except TaskConflict as error:

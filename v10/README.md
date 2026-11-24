@@ -1,6 +1,6 @@
 # Logos v10 Cell
 
-Logos v10 is an HTTP service that runs bounded symbolic tasks for a host application. The first profile synthesizes and evaluates Boolean expressions over two variables. A host discovers the profile, submits a task, and retrieves the candidate and its verification as JSON. It can pass the candidate to another instance using the same contract.
+Logos v10 is an HTTP service that runs bounded search tasks for a host application. It has a Boolean synthesis and evaluation profile and a radio siting profile for urban coverage scenarios. A host discovers capabilities, submits a task, and retrieves its candidate and evaluation as JSON. It can pass Boolean candidates to another instance using the same contract.
 
 The service runs the [`mutate` function in v7](../v7/engine/engine.lisp) inside a separate SBCL process for each task. Its search archives the smallest candidate seen for each truth table and selects the best candidate by Hamming distance, with AST size as a tie-breaker. The task sends each candidate over a private pipe to SWI-Prolog, which runs the [`eval_bool/4` predicate in v7](../v7/engine/logic.pl) on all four input rows. This task-specific adapter uses a caller-supplied truth table. The historical CLI supplies its own target and produces human-readable logs.
 
@@ -26,8 +26,54 @@ uv run --project v10 --locked python -m v10.logos_cell --port 8711 --database v1
 | --- | --- |
 | `GET /healthz` | Available after the startup probe against the real SBCL and SWI-Prolog workers. |
 | `GET /v1/capabilities` | Returns the supported operations, AST grammar, truth-table order, and service limits. |
-| `POST /v1/tasks` | Accepts `boolean.synthesize` or `boolean.evaluate`. Returns `202` and a `Location` header while the task is pending. |
+| `POST /v1/tasks` | Accepts `boolean.synthesize`, `boolean.evaluate` or `radio.plan`. Returns `202` and a `Location` header while the task is pending. |
 | `GET /v1/tasks/{task_id}` | Returns `queued`, `running`, `succeeded`, or `failed` with the result or an error. |
+
+## Radio coverage in Helsinki
+
+Open `http://127.0.0.1:8710/radio` after launching the service. Inspect the case and its source metadata at `GET /v1/radio/case`. Submit an optimization through the dashboard or send this body to `POST /v1/tasks`:
+
+```json
+{
+  "operation": "radio.plan",
+  "input": { "case_revision": "helsinki-450c330460eebb87", "towers": 4, "install_budget": 84 },
+  "max_evaluations": 1200,
+  "seed": 42
+}
+```
+
+The case uses 294 active building footprints with one equally weighted point per building in Jätkäsaari, Helsinki. The snapshot includes 60 hypothetical rooftop candidates selected by footprint area, recorded floor count, estimated roof height and spatial separation. Its sources are the City of Helsinki building registry (WFS), 2021 bare-earth elevation model (WCS, resampled to a 10 m grid), and regional guide map (WMS). All three URLs and SHA-256 hashes are recorded in `case.json`. Coordinates are projected in EPSG:3879, with elevations in the city's N2000 system. [City of Helsinki open geographic data](https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/make-better-use-of-geospatial-data/open-geographic-data) · [Elevation WCS resource](https://avoindata.suomi.fi/data/en_GB/dataset/0cecd391-1461-4246-b119-02069ca18177/resource/ff0231c8-9281-4405-8e5a-addf5b2151f5)
+
+Each configuration uses one to six distinct roofs. Each roof has a 3 m or 9 m mast and a choice of eight azimuths in 45° steps from grid north. A 65° horizontal half-power beamwidth and 30 dB maximum off-axis attenuation model one directional element. The link model uses free-space path loss, one dominant diffraction obstacle from the terrain and building raster, a scenario-dependent indoor loss, and a 1.5 m receive point. It treats all stations as co-channel with an assumed 50% interference load. It uses 3500 MHz, 43 dBm peak EIRP, a −94 dBm receiver noise floor, −100 dBm minimum RSSI and 4 dB minimum SINR. These are simulation parameters. [3GPP TR 38.901, Table 7.3-1](https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/19.01.00_60/tr_138901v190100p.pdf) · [ITU-R P.525](https://www.itu.int/rec/R-REC-P.525) · [ITU-R P.526](https://www.itu.int/rec/R-REC-P.526) · [ITU-R P.2109](https://www.itu.int/rec/R-REC-P.2109)
+
+| Scenario | Indoor loss | External interference | Floors when unrecorded |
+| --- | ---: | ---: | ---: |
+| Low loss | 12 dB | −108 dBm | 2 |
+| Typical | 19 dB | −102 dBm | 3 |
+| High loss | 26 dB | −96 dBm | 5 |
+
+Installation costs are planning units. A roof costs 14 plus its recorded floor count capped at 12, plus three if its area is below 350 m². A 9 m mast adds five units. Each algorithm must stay at or below `install_budget` with the requested number of towers. The API returns `422` if the cap cannot cover that number. API calls that omit the cap use 84 units.
+
+The mutation search starts with a seeded feasible layout and can move a roof, change the mast, or rotate the antenna. It retains the best layouts under the cap by minimum coverage across scenarios, then typical coverage, then lower cost. The greedy baseline adds one station at a time, reserving enough budget for the remaining roofs. It uses the same score at each step. The response gives both configurations, per-building margins, their measured search times, and the mutation trace. The worker queue stores Boolean and radio results with distinct payload schemas.
+
+`GET /v1/radio/study` and the dashboard show the saved study on two nested roof pools. Both methods use the same four stations, cost cap and link matrix. The study takes five greedy timings and nine seeded mutation runs per comparison. It compares a 1,200-evaluation run and a run with the same evaluation count as greedy. It also reads the best result each mutation run had reached at the median greedy wall time, using timestamped improvements. The trace tuples record evaluation index, best worst-scenario count, and elapsed microseconds. Search timings exclude the shared model preparation, recorded separately. A greedy evaluation may have fewer than four stations while a mutation evaluation scores a complete layout. Roof availability, actual costs and interference require field inputs for an installation decision.
+
+On the saved Windows CPU study, the 60-roof pool with an 84-unit cap yielded 78 covered buildings for greedy in a median 43.14 ms. The 1,200-evaluation mutation runs reached a median 86 by that cutoff and had already surpassed greedy in all nine seeds. Their full-run median was 94 buildings in 79.02 ms. With the 100-unit cap, the same mutation budget finished faster in median time and surpassed greedy at its cutoff in only two of nine seeds. These timings apply to this snapshot and runtime. Download the complete seed-level results from `/v1/radio/study`.
+
+`GET /v1/radio/timed-study` compares greedy, randomly seeded mutation, sequential greedy-seeded mutation, and adaptive hybrid under 60, 100, and 200 ms wall-clock deadlines. The sequential hybrid starts with greedy and uses the remainder for mutations. The adaptive variant starts with mutations, then advances greedy by up to 48 evaluations per 24 mutation attempts on the same execution lane. A complete greedy plan joins the mutation elite only if its score beats the current best before the deadline. Its existing score is reused and the rest of the elite stays available. Every mutation scored by the deadline is eligible for the result. Each cell contains nine trials with rotated method order. Coverage medians use completed plans, with completion counts shown separately. Link matrix preparation is shared and timed separately.
+
+An earlier three-method run with the 100-unit cap and a 200 ms limit produced medians of 106 buildings for greedy, 104 for mutation and 115 for the sequential hybrid. The four-method report uses fresh timings for all methods. At the same cap and time limit, its medians were 106, 104, 108 and 100 for greedy, mutation, sequential hybrid and adaptive hybrid. Greedy completed no adaptive run at that setting. The report records when greedy completed inside the adaptive schedule, whether its plan was adopted, and how many evaluations each branch performed.
+
+Rebuild the dataset from the published services and reproduce the result in the repository root:
+
+```powershell
+uv run --project v10 --locked --group geo python -m v10.logos_cell.radio.ingest
+uv run --project v10 --locked python -m v10.logos_cell.radio.search --output v10/logos_cell/radio/case/reference.json
+uv run --project v10 --locked python -m v10.logos_cell.radio.study --output v10/logos_cell/radio/case/study.json
+uv run --project v10 --locked python -m v10.logos_cell.radio.timed_study --output v10/logos_cell/radio/case/timed-study.json
+```
+
+The ingest CLI also takes a Helsinki bounding box in WGS84 (`--bbox W S E N`), a `--name`, a rooftop limit (`--candidates`), and an `--output` directory. `--radio-case` attaches that directory to the service. On a geodata refresh, use the new `case_revision` from the API. The search CLI supports optional exhaustive enumeration for reduced cases. Model evaluation runs independently of HTTP and the native Boolean worker.
 
 Supply a `task_id` to make retries idempotent. Submitting the same ID with the same input returns the stored task, with HTTP `200` if the task has finished. Submitting different input under an existing ID returns HTTP `409`. An instance runs one task at a time and accepts up to 32 tasks in flight. If the queue is full, it returns `503` with `Retry-After`.
 

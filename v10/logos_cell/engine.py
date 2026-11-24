@@ -7,7 +7,14 @@ from pathlib import Path
 
 from pydantic import Field, ValidationError
 
-from .contract import Ast, BooleanResult, StrictModel, SynthesisTask, Task, Verification
+from .contract import (
+    Ast,
+    BooleanResult,
+    BooleanTask,
+    StrictModel,
+    SynthesisTask,
+    Verification,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_TIMEOUT_SECONDS = 10
@@ -47,7 +54,7 @@ class V7BooleanEngine:
             raise RuntimeError(f"{name} is required. Add it to PATH or set {setting}.")
         return str(Path(executable).resolve())
 
-    def run(self, task: Task) -> BooleanResult:
+    def run(self, task: BooleanTask) -> BooleanResult:
         started = time.monotonic()
         expected = None
         budget = 1

@@ -7,7 +7,7 @@ import time
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -18,6 +18,7 @@ from h2.events import DataReceived, ResponseReceived, StreamEnded
 
 from v10.logos_cell.contract import EvaluationInput, EvaluationTask, TaskError
 from v10.logos_cell.engine import ROOT
+from v10.logos_cell.radio.search import SearchRun, evolutionary
 from v10.logos_cell.store import TaskStore
 
 
@@ -109,6 +110,77 @@ def exchange_http2(sock, url):
 
 
 class LogosCellTest(unittest.TestCase):
+    def test_adaptive_mutation_only_adopts_a_better_completed_seed(self):
+        model = Mock(site_ids=[0, 1], cheapest_roofs=[0, 1], roof_costs=[15, 17])
+        model.layout_cost.return_value = 15
+        for score, expected in [((20, 30, -17), True), ((9, 30, -17), False)]:
+            with self.subTest(expected=expected):
+                model.score.reset_mock(side_effect=True)
+                model.score.side_effect = [(10, 12, -15), (11, 13, -15)]
+                offered = SearchRun((16,), score, 5, 1.0, [])
+                poll = Mock(return_value=offered)
+                with (
+                    patch("v10.logos_cell.radio.search.monotonic", side_effect=(tick / 1000 for tick in range(100))),
+                    patch("v10.logos_cell.radio.search.random_layout", return_value=(0,)),
+                    patch("v10.logos_cell.radio.search.mutate", return_value=(1,)),
+                ):
+                    result = evolutionary(model, 1, 20, None, 42, 0.040, poll_seed=poll)
+                poll.assert_called_once()
+                self.assertEqual(result.adopted_seed, expected)
+                self.assertEqual(result.layout, (16,) if expected else (1,))
+                self.assertEqual(model.score.call_count, 2)
+
+    def test_timed_mutation_keeps_greedy_seed_when_evaluation_finishes_late(self):
+        model = Mock(site_ids=[0, 1], cheapest_roofs=[0, 1], roof_costs=[15, 17])
+        model.layout_cost.return_value = 15
+        model.score.return_value = (20, 30, -15)
+        baseline = SearchRun((0,), (10, 25, -15), 5, 1.0, [])
+        # The better mutation starts within the time window but completes after it.
+        with patch("v10.logos_cell.radio.search.monotonic", side_effect=[0, 0, 0.001, 0.012, 0.013]), \
+             patch("v10.logos_cell.radio.search.mutate", return_value=(1,)):
+            result = evolutionary(model, 1, 20, None, 42, 0.01, initial_run=baseline)
+        self.assertEqual(result.layout, baseline.layout)
+        self.assertEqual(result.evaluations, 0)
+        model.score.assert_called_once_with((1,))
+
+    def test_radio_job_uses_versioned_case_and_returns_coverage(self):
+        with tempfile.TemporaryDirectory() as directory, serve(Path(directory) / "radio.sqlite3") as url:
+            status, _, case = request(url, "/v1/radio/case")
+            self.assertEqual(status, 200)
+            radio_input = {"case_revision": case["revision"], "towers": 4, "install_budget": 84}
+            task = {"operation": "radio.plan", "input": radio_input, "max_evaluations": 1200, "seed": 42}
+            mismatch = {**task, "input": {**radio_input, "case_revision": "helsinki-0000000000000000"}}
+            self.assertEqual(request(url, "/v1/tasks", mismatch)[0], 409)
+            infeasible = {**task, "input": {**radio_input, "install_budget": 1}}
+            self.assertEqual(request(url, "/v1/tasks", infeasible)[0], 422)
+            status, _, accepted = request(url, "/v1/tasks", task)
+            self.assertEqual(status, 202)
+            result = wait_for_result(url, accepted["task_id"])
+            self.assertEqual(result["case_revision"], case["revision"])
+            self.assertEqual(result["evaluations"], 1200)
+            for layout in (result["plan"], result["baseline"]):
+                sites = {site["building_index"] for site in layout["sites"]}
+                self.assertEqual(len(sites), 4)
+                self.assertTrue(sites.issubset(case["candidate_indices"]))
+                self.assertTrue(all(site["azimuth_deg"] in case["azimuths_deg"] for site in layout["sites"]))
+                self.assertEqual(layout["install_cost"], sum(site["install_cost"] for site in layout["sites"]))
+                self.assertLessEqual(layout["install_cost"], 84)
+            self.assertEqual(result["plan"]["coverage"], [
+                sum(margin >= 0 for margin in scenario) for scenario in result["plan"]["margin_db"]
+            ])
+            self.assertTrue(all(len(row) == len(case["buildings"]) for row in result["plan"]["margin_db"]))
+            self.assertEqual(result["trace"][-1][1], min(result["plan"]["coverage"]))
+            reference = request(url, "/v1/radio/reference")[2]
+            self.assertEqual(result["plan"], reference["result"]["plan"])
+            study = request(url, "/v1/radio/study")[2]
+            self.assertEqual(study["case_revision"], case["revision"])
+            self.assertEqual([pool["roofs"] for pool in study["pools"]], [24, 60])
+            status, _, timed = request(url, "/v1/radio/timed-study")
+            self.assertEqual(status, 200)
+            self.assertEqual(timed["case_revision"], case["revision"])
+            self.assertEqual(len(timed["comparisons"]), 9)
+            self.assertIn("adaptive", timed["comparisons"][0]["methods"])
+
     def test_http2_multiplexes_requests_over_one_connection(self):
         with tempfile.TemporaryDirectory() as directory, serve(Path(directory) / "h2.sqlite3") as url:
             peer = urlsplit(url)

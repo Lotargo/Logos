@@ -1,0 +1,1529 @@
+{
+  "case_revision": "helsinki-450c330460eebb87",
+  "buildings": 294,
+  "towers": 4,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    42
+  ],
+  "pools": [
+    {
+      "roofs": 24,
+      "prep_ms": 172.37,
+      "minimum_install_budget": 73,
+      "comparisons": [
+        {
+          "install_budget": 76,
+          "greedy": {
+            "coverage": [
+              72,
+              98
+            ],
+            "cost": 76,
+            "evaluations": 240,
+            "ms_median": 7.64,
+            "samples_ms": [
+              8.418,
+              7.232,
+              7.75,
+              7.641,
+              7.632
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 240,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    74,
+                    83
+                  ],
+                  "cost": 75,
+                  "evaluations": 240,
+                  "ms": 14.927,
+                  "worst_at_greedy_ms": 74
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    68,
+                    81
+                  ],
+                  "cost": 75,
+                  "evaluations": 240,
+                  "ms": 16.367,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    69,
+                    86
+                  ],
+                  "cost": 75,
+                  "evaluations": 240,
+                  "ms": 16.407,
+                  "worst_at_greedy_ms": 62
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    68,
+                    90
+                  ],
+                  "cost": 75,
+                  "evaluations": 240,
+                  "ms": 15.715,
+                  "worst_at_greedy_ms": 61
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    67,
+                    94
+                  ],
+                  "cost": 76,
+                  "evaluations": 240,
+                  "ms": 15.835,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    70,
+                    89
+                  ],
+                  "cost": 75,
+                  "evaluations": 240,
+                  "ms": 16.339,
+                  "worst_at_greedy_ms": 65
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    68,
+                    82
+                  ],
+                  "cost": 76,
+                  "evaluations": 240,
+                  "ms": 15.378,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    63,
+                    79
+                  ],
+                  "cost": 76,
+                  "evaluations": 240,
+                  "ms": 15.953,
+                  "worst_at_greedy_ms": 62
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    69,
+                    85
+                  ],
+                  "cost": 74,
+                  "evaluations": 240,
+                  "ms": 15.323,
+                  "worst_at_greedy_ms": 65
+                }
+              ],
+              "worst_buildings_median": 68,
+              "worst_buildings_range": [
+                63,
+                74
+              ],
+              "ms_median": 15.84,
+              "better_coverage_runs": 1,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 65,
+              "better_by_greedy_ms_runs": 1
+            },
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    75,
+                    92
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 95.036,
+                  "worst_at_greedy_ms": 74
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    75,
+                    92
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 97.367,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    75,
+                    92
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 98.445,
+                  "worst_at_greedy_ms": 62
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    74,
+                    92
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 104.587,
+                  "worst_at_greedy_ms": 61
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    76,
+                    93
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 97.625,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    76,
+                    93
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 103.293,
+                  "worst_at_greedy_ms": 67
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    74,
+                    87
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 93.336,
+                  "worst_at_greedy_ms": 66
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    74,
+                    90
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 96.233,
+                  "worst_at_greedy_ms": 62
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    74,
+                    90
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 102.444,
+                  "worst_at_greedy_ms": 67
+                }
+              ],
+              "worst_buildings_median": 75,
+              "worst_buildings_range": [
+                74,
+                76
+              ],
+              "ms_median": 97.62,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 66,
+              "better_by_greedy_ms_runs": 1
+            }
+          ]
+        },
+        {
+          "install_budget": 84,
+          "greedy": {
+            "coverage": [
+              80,
+              105
+            ],
+            "cost": 83,
+            "evaluations": 544,
+            "ms_median": 16.83,
+            "samples_ms": [
+              18.225,
+              16.853,
+              16.401,
+              16.829,
+              16.498
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 544,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    86,
+                    113
+                  ],
+                  "cost": 83,
+                  "evaluations": 544,
+                  "ms": 31.88,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    88,
+                    107
+                  ],
+                  "cost": 84,
+                  "evaluations": 544,
+                  "ms": 34.209,
+                  "worst_at_greedy_ms": 87
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    79,
+                    96
+                  ],
+                  "cost": 84,
+                  "evaluations": 544,
+                  "ms": 33.041,
+                  "worst_at_greedy_ms": 73
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    86,
+                    103
+                  ],
+                  "cost": 82,
+                  "evaluations": 544,
+                  "ms": 34.435,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    86,
+                    105
+                  ],
+                  "cost": 84,
+                  "evaluations": 544,
+                  "ms": 33.285,
+                  "worst_at_greedy_ms": 75
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    83,
+                    100
+                  ],
+                  "cost": 80,
+                  "evaluations": 544,
+                  "ms": 32.939,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    79,
+                    98
+                  ],
+                  "cost": 82,
+                  "evaluations": 544,
+                  "ms": 34.476,
+                  "worst_at_greedy_ms": 79
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    82,
+                    97
+                  ],
+                  "cost": 83,
+                  "evaluations": 544,
+                  "ms": 36.944,
+                  "worst_at_greedy_ms": 81
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    83,
+                    102
+                  ],
+                  "cost": 82,
+                  "evaluations": 544,
+                  "ms": 34.702,
+                  "worst_at_greedy_ms": 79
+                }
+              ],
+              "worst_buildings_median": 83,
+              "worst_buildings_range": [
+                79,
+                88
+              ],
+              "ms_median": 34.21,
+              "better_coverage_runs": 7,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 81,
+              "better_by_greedy_ms_runs": 5
+            },
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    88,
+                    115
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 82.242,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    88,
+                    107
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 88.569,
+                  "worst_at_greedy_ms": 87
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    89,
+                    105
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 73.182,
+                  "worst_at_greedy_ms": 73
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    90,
+                    107
+                  ],
+                  "cost": 83,
+                  "evaluations": 1200,
+                  "ms": 80.303,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    93,
+                    106
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 82.052,
+                  "worst_at_greedy_ms": 75
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    87,
+                    109
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 78.211,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    89,
+                    106
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 76.687,
+                  "worst_at_greedy_ms": 79
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    82,
+                    101
+                  ],
+                  "cost": 83,
+                  "evaluations": 1200,
+                  "ms": 85.787,
+                  "worst_at_greedy_ms": 81
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    93,
+                    106
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 75.308,
+                  "worst_at_greedy_ms": 79
+                }
+              ],
+              "worst_buildings_median": 89,
+              "worst_buildings_range": [
+                82,
+                93
+              ],
+              "ms_median": 80.3,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 81,
+              "better_by_greedy_ms_runs": 5
+            }
+          ]
+        },
+        {
+          "install_budget": 100,
+          "greedy": {
+            "coverage": [
+              89,
+              135
+            ],
+            "cost": 99,
+            "evaluations": 1064,
+            "ms_median": 35.14,
+            "samples_ms": [
+              33.39,
+              34.451,
+              35.455,
+              35.241,
+              35.138
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 1064,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    106,
+                    126
+                  ],
+                  "cost": 99,
+                  "evaluations": 1064,
+                  "ms": 52.522,
+                  "worst_at_greedy_ms": 106
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    101,
+                    129
+                  ],
+                  "cost": 100,
+                  "evaluations": 1064,
+                  "ms": 57.39,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    108,
+                    140
+                  ],
+                  "cost": 98,
+                  "evaluations": 1064,
+                  "ms": 53.979,
+                  "worst_at_greedy_ms": 106
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    105,
+                    121
+                  ],
+                  "cost": 99,
+                  "evaluations": 1064,
+                  "ms": 52.224,
+                  "worst_at_greedy_ms": 105
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    109,
+                    140
+                  ],
+                  "cost": 100,
+                  "evaluations": 1064,
+                  "ms": 56.129,
+                  "worst_at_greedy_ms": 104
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    101,
+                    124
+                  ],
+                  "cost": 99,
+                  "evaluations": 1064,
+                  "ms": 52.612,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    104,
+                    120
+                  ],
+                  "cost": 97,
+                  "evaluations": 1064,
+                  "ms": 54.691,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    104,
+                    129
+                  ],
+                  "cost": 98,
+                  "evaluations": 1064,
+                  "ms": 58.728,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    107,
+                    139
+                  ],
+                  "cost": 99,
+                  "evaluations": 1064,
+                  "ms": 54.298,
+                  "worst_at_greedy_ms": 100
+                }
+              ],
+              "worst_buildings_median": 105,
+              "worst_buildings_range": [
+                101,
+                109
+              ],
+              "ms_median": 54.3,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 101,
+              "better_by_greedy_ms_runs": 9
+            },
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    109,
+                    136
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 65.726,
+                  "worst_at_greedy_ms": 106
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    103,
+                    136
+                  ],
+                  "cost": 97,
+                  "evaluations": 1200,
+                  "ms": 61.927,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    108,
+                    140
+                  ],
+                  "cost": 98,
+                  "evaluations": 1200,
+                  "ms": 61.698,
+                  "worst_at_greedy_ms": 106
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    105,
+                    121
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 60.608,
+                  "worst_at_greedy_ms": 105
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    109,
+                    140
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 66.344,
+                  "worst_at_greedy_ms": 104
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    102,
+                    133
+                  ],
+                  "cost": 98,
+                  "evaluations": 1200,
+                  "ms": 59.294,
+                  "worst_at_greedy_ms": 101
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    104,
+                    120
+                  ],
+                  "cost": 97,
+                  "evaluations": 1200,
+                  "ms": 63.323,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    104,
+                    133
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 61.954,
+                  "worst_at_greedy_ms": 102
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    107,
+                    139
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 61.414,
+                  "worst_at_greedy_ms": 100
+                }
+              ],
+              "worst_buildings_median": 105,
+              "worst_buildings_range": [
+                102,
+                109
+              ],
+              "ms_median": 61.93,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 102,
+              "better_by_greedy_ms_runs": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "roofs": 60,
+      "prep_ms": 373.9,
+      "minimum_install_budget": 66,
+      "comparisons": [
+        {
+          "install_budget": 76,
+          "greedy": {
+            "coverage": [
+              77,
+              88
+            ],
+            "cost": 76,
+            "evaluations": 944,
+            "ms_median": 32.48,
+            "samples_ms": [
+              28.874,
+              31.894,
+              33.055,
+              32.481,
+              32.712
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 944,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    87,
+                    96
+                  ],
+                  "cost": 75,
+                  "evaluations": 944,
+                  "ms": 76.824,
+                  "worst_at_greedy_ms": 78
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    87,
+                    106
+                  ],
+                  "cost": 75,
+                  "evaluations": 944,
+                  "ms": 70.675,
+                  "worst_at_greedy_ms": 81
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 75,
+                  "evaluations": 944,
+                  "ms": 66.461,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 76,
+                  "evaluations": 944,
+                  "ms": 69.554,
+                  "worst_at_greedy_ms": 78
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 75,
+                  "evaluations": 944,
+                  "ms": 70.46,
+                  "worst_at_greedy_ms": 87
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    88,
+                    103
+                  ],
+                  "cost": 76,
+                  "evaluations": 944,
+                  "ms": 68.208,
+                  "worst_at_greedy_ms": 88
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 76,
+                  "evaluations": 944,
+                  "ms": 68.77,
+                  "worst_at_greedy_ms": 84
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    85,
+                    98
+                  ],
+                  "cost": 76,
+                  "evaluations": 944,
+                  "ms": 72.052,
+                  "worst_at_greedy_ms": 79
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    81,
+                    99
+                  ],
+                  "cost": 75,
+                  "evaluations": 944,
+                  "ms": 70.514,
+                  "worst_at_greedy_ms": 77
+                }
+              ],
+              "worst_buildings_median": 87,
+              "worst_buildings_range": [
+                81,
+                88
+              ],
+              "ms_median": 70.46,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 81,
+              "better_by_greedy_ms_runs": 8
+            },
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    87,
+                    96
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 105.883,
+                  "worst_at_greedy_ms": 78
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    87,
+                    106
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 100.546,
+                  "worst_at_greedy_ms": 78
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 87.492,
+                  "worst_at_greedy_ms": 83
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 86.957,
+                  "worst_at_greedy_ms": 78
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 93.262,
+                  "worst_at_greedy_ms": 87
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    89,
+                    104
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 96.946,
+                  "worst_at_greedy_ms": 88
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    87,
+                    105
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 101.299,
+                  "worst_at_greedy_ms": 84
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    85,
+                    98
+                  ],
+                  "cost": 76,
+                  "evaluations": 1200,
+                  "ms": 89.696,
+                  "worst_at_greedy_ms": 79
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    81,
+                    99
+                  ],
+                  "cost": 75,
+                  "evaluations": 1200,
+                  "ms": 98.019,
+                  "worst_at_greedy_ms": 77
+                }
+              ],
+              "worst_buildings_median": 87,
+              "worst_buildings_range": [
+                81,
+                89
+              ],
+              "ms_median": 96.95,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 79,
+              "better_by_greedy_ms_runs": 8
+            }
+          ]
+        },
+        {
+          "install_budget": 84,
+          "greedy": {
+            "coverage": [
+              78,
+              102
+            ],
+            "cost": 82,
+            "evaluations": 1392,
+            "ms_median": 43.14,
+            "samples_ms": [
+              45.261,
+              42.46,
+              43.142,
+              42.011,
+              44.239
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    84,
+                    114
+                  ],
+                  "cost": 82,
+                  "evaluations": 1200,
+                  "ms": 79.01,
+                  "worst_at_greedy_ms": 84
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    99,
+                    110
+                  ],
+                  "cost": 82,
+                  "evaluations": 1200,
+                  "ms": 78.249,
+                  "worst_at_greedy_ms": 90
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    100,
+                    113
+                  ],
+                  "cost": 82,
+                  "evaluations": 1200,
+                  "ms": 80.108,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    95,
+                    105
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 77.77,
+                  "worst_at_greedy_ms": 84
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    92,
+                    108
+                  ],
+                  "cost": 83,
+                  "evaluations": 1200,
+                  "ms": 79.245,
+                  "worst_at_greedy_ms": 88
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    89,
+                    113
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 79.016,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    94,
+                    111
+                  ],
+                  "cost": 83,
+                  "evaluations": 1200,
+                  "ms": 80.657,
+                  "worst_at_greedy_ms": 90
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    88,
+                    109
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 80.041,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    94,
+                    111
+                  ],
+                  "cost": 84,
+                  "evaluations": 1200,
+                  "ms": 73.666,
+                  "worst_at_greedy_ms": 83
+                }
+              ],
+              "worst_buildings_median": 94,
+              "worst_buildings_range": [
+                84,
+                100
+              ],
+              "ms_median": 79.02,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 86,
+              "better_by_greedy_ms_runs": 9
+            },
+            {
+              "evaluation_budget": 1392,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    93,
+                    107
+                  ],
+                  "cost": 84,
+                  "evaluations": 1392,
+                  "ms": 97.759,
+                  "worst_at_greedy_ms": 84
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    99,
+                    110
+                  ],
+                  "cost": 82,
+                  "evaluations": 1392,
+                  "ms": 93.176,
+                  "worst_at_greedy_ms": 90
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    100,
+                    113
+                  ],
+                  "cost": 82,
+                  "evaluations": 1392,
+                  "ms": 91.842,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    101,
+                    117
+                  ],
+                  "cost": 84,
+                  "evaluations": 1392,
+                  "ms": 85.724,
+                  "worst_at_greedy_ms": 85
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    101,
+                    117
+                  ],
+                  "cost": 84,
+                  "evaluations": 1392,
+                  "ms": 87.339,
+                  "worst_at_greedy_ms": 88
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    89,
+                    113
+                  ],
+                  "cost": 84,
+                  "evaluations": 1392,
+                  "ms": 92.199,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    95,
+                    110
+                  ],
+                  "cost": 83,
+                  "evaluations": 1392,
+                  "ms": 88.147,
+                  "worst_at_greedy_ms": 91
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    96,
+                    110
+                  ],
+                  "cost": 82,
+                  "evaluations": 1392,
+                  "ms": 92.96,
+                  "worst_at_greedy_ms": 86
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    94,
+                    111
+                  ],
+                  "cost": 84,
+                  "evaluations": 1392,
+                  "ms": 85.59,
+                  "worst_at_greedy_ms": 83
+                }
+              ],
+              "worst_buildings_median": 96,
+              "worst_buildings_range": [
+                89,
+                101
+              ],
+              "ms_median": 91.84,
+              "better_coverage_runs": 9,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 86,
+              "better_by_greedy_ms_runs": 9
+            }
+          ]
+        },
+        {
+          "install_budget": 100,
+          "greedy": {
+            "coverage": [
+              106,
+              123
+            ],
+            "cost": 99,
+            "evaluations": 2752,
+            "ms_median": 86.59,
+            "samples_ms": [
+              86.586,
+              84.614,
+              85.738,
+              90.3,
+              89.308
+            ]
+          },
+          "evolution": [
+            {
+              "evaluation_budget": 1200,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    100,
+                    122
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 62.614,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    104,
+                    138
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 60.825,
+                  "worst_at_greedy_ms": 104
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    95,
+                    117
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 62.018,
+                  "worst_at_greedy_ms": 95
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    102,
+                    136
+                  ],
+                  "cost": 95,
+                  "evaluations": 1200,
+                  "ms": 61.828,
+                  "worst_at_greedy_ms": 102
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    107,
+                    123
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 60.069,
+                  "worst_at_greedy_ms": 107
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    100,
+                    133
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 62.63,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    100,
+                    139
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 63.998,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    109,
+                    122
+                  ],
+                  "cost": 99,
+                  "evaluations": 1200,
+                  "ms": 61.018,
+                  "worst_at_greedy_ms": 109
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    102,
+                    117
+                  ],
+                  "cost": 100,
+                  "evaluations": 1200,
+                  "ms": 62.6,
+                  "worst_at_greedy_ms": 102
+                }
+              ],
+              "worst_buildings_median": 102,
+              "worst_buildings_range": [
+                95,
+                109
+              ],
+              "ms_median": 62.02,
+              "better_coverage_runs": 2,
+              "better_and_faster_runs": 2,
+              "worst_at_greedy_ms_median": 102,
+              "better_by_greedy_ms_runs": 2
+            },
+            {
+              "evaluation_budget": 2752,
+              "samples": [
+                {
+                  "seed": 0,
+                  "coverage": [
+                    102,
+                    126
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 155.68,
+                  "worst_at_greedy_ms": 102
+                },
+                {
+                  "seed": 1,
+                  "coverage": [
+                    108,
+                    139
+                  ],
+                  "cost": 96,
+                  "evaluations": 2752,
+                  "ms": 150.249,
+                  "worst_at_greedy_ms": 107
+                },
+                {
+                  "seed": 2,
+                  "coverage": [
+                    100,
+                    121
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 148.303,
+                  "worst_at_greedy_ms": 100
+                },
+                {
+                  "seed": 3,
+                  "coverage": [
+                    115,
+                    140
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 145.958,
+                  "worst_at_greedy_ms": 106
+                },
+                {
+                  "seed": 4,
+                  "coverage": [
+                    107,
+                    123
+                  ],
+                  "cost": 99,
+                  "evaluations": 2752,
+                  "ms": 146.66,
+                  "worst_at_greedy_ms": 107
+                },
+                {
+                  "seed": 5,
+                  "coverage": [
+                    103,
+                    135
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 153.212,
+                  "worst_at_greedy_ms": 103
+                },
+                {
+                  "seed": 6,
+                  "coverage": [
+                    102,
+                    135
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 148.415,
+                  "worst_at_greedy_ms": 102
+                },
+                {
+                  "seed": 7,
+                  "coverage": [
+                    115,
+                    139
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 150.46,
+                  "worst_at_greedy_ms": 109
+                },
+                {
+                  "seed": 42,
+                  "coverage": [
+                    104,
+                    131
+                  ],
+                  "cost": 100,
+                  "evaluations": 2752,
+                  "ms": 153.997,
+                  "worst_at_greedy_ms": 102
+                }
+              ],
+              "worst_buildings_median": 104,
+              "worst_buildings_range": [
+                100,
+                115
+              ],
+              "ms_median": 150.25,
+              "better_coverage_runs": 4,
+              "better_and_faster_runs": 0,
+              "worst_at_greedy_ms_median": 103,
+              "better_by_greedy_ms_runs": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "platform": "Windows",
+  "python": "3.13.14",
+  "numpy": "2.5.5"
+}

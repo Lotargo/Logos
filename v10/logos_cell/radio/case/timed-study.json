@@ -1,0 +1,6100 @@
+{
+  "case_revision": "helsinki-450c330460eebb87",
+  "buildings": 294,
+  "roofs": 60,
+  "towers": 4,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    42
+  ],
+  "model_prep_ms": 695.35,
+  "comparisons": [
+    {
+      "install_budget": 76,
+      "time_limit_ms": 60,
+      "methods": {
+        "greedy": {
+          "completed": 8,
+          "coverage_median": 77.0,
+          "coverage_range": [
+            77,
+            77
+          ],
+          "elapsed_ms_median": 52.82,
+          "greedy_ms_median": 52.54,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 43.444,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 43.413,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 45.032,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 45.009,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 52.884,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.865,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 58.726,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 58.707,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 53.73,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 53.711,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 44.762,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 44.746,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 52.819,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.799,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.039,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 52.295,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.279,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 81,
+          "coverage_range": [
+            77,
+            88
+          ],
+          "elapsed_ms_median": 60.12,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.097,
+              "score": [
+                78,
+                100,
+                -76
+              ],
+              "layout": [
+                304,
+                327,
+                439,
+                865
+              ],
+              "evaluations": 510,
+              "greedy_ms": null,
+              "mutation_evaluations": 510
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.087,
+              "score": [
+                81,
+                102,
+                -75
+              ],
+              "layout": [
+                209,
+                711,
+                837,
+                885
+              ],
+              "evaluations": 441,
+              "greedy_ms": null,
+              "mutation_evaluations": 441
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.121,
+              "score": [
+                83,
+                92,
+                -76
+              ],
+              "layout": [
+                271,
+                320,
+                389,
+                711
+              ],
+              "evaluations": 521,
+              "greedy_ms": null,
+              "mutation_evaluations": 521
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.05,
+              "score": [
+                77,
+                88,
+                -75
+              ],
+              "layout": [
+                209,
+                271,
+                327,
+                711
+              ],
+              "evaluations": 406,
+              "greedy_ms": null,
+              "mutation_evaluations": 406
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.164,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 434,
+              "greedy_ms": null,
+              "mutation_evaluations": 434
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 61.197,
+              "score": [
+                88,
+                99,
+                -75
+              ],
+              "layout": [
+                327,
+                711,
+                724,
+                800
+              ],
+              "evaluations": 431,
+              "greedy_ms": null,
+              "mutation_evaluations": 431
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.226,
+              "score": [
+                84,
+                106,
+                -75
+              ],
+              "layout": [
+                210,
+                263,
+                711,
+                724
+              ],
+              "evaluations": 484,
+              "greedy_ms": null,
+              "mutation_evaluations": 484
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.088,
+              "score": [
+                79,
+                91,
+                -74
+              ],
+              "layout": [
+                210,
+                327,
+                711,
+                847
+              ],
+              "evaluations": 446,
+              "greedy_ms": null,
+              "mutation_evaluations": 446
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.233,
+              "score": [
+                77,
+                91,
+                -76
+              ],
+              "layout": [
+                208,
+                320,
+                711,
+                872
+              ],
+              "evaluations": 477,
+              "greedy_ms": null,
+              "mutation_evaluations": 477
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 6,
+          "coverage_median": 77.0,
+          "coverage_range": [
+            77,
+            79
+          ],
+          "elapsed_ms_median": 60.06,
+          "greedy_ms_median": 51.82,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.079,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1005,
+              "greedy_ms": 53.919,
+              "mutation_evaluations": 61
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.051,
+              "score": [
+                77,
+                94,
+                -72
+              ],
+              "layout": [
+                80,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1143,
+              "greedy_ms": 42.941,
+              "mutation_evaluations": 199
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.052,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1060,
+              "greedy_ms": 48.3,
+              "mutation_evaluations": 116
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.02,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 965,
+              "greedy_ms": 56.304,
+              "mutation_evaluations": 21
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.186,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.059,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.221,
+              "score": [
+                78,
+                96,
+                -75
+              ],
+              "layout": [
+                129,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1010,
+              "greedy_ms": 51.069,
+              "mutation_evaluations": 66
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.044,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.273,
+              "score": [
+                79,
+                94,
+                -76
+              ],
+              "layout": [
+                111,
+                327,
+                388,
+                710
+              ],
+              "evaluations": 1025,
+              "greedy_ms": 52.572,
+              "mutation_evaluations": 81
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 73,
+          "coverage_range": [
+            72,
+            79
+          ],
+          "elapsed_ms_median": 60.08,
+          "greedy_ms_median": 38.28,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.092,
+              "score": [
+                73,
+                88,
+                -76
+              ],
+              "layout": [
+                304,
+                320,
+                439,
+                867
+              ],
+              "evaluations": 1008,
+              "greedy_ms": 38.201,
+              "mutation_evaluations": 226,
+              "greedy_evaluations": 782,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.078,
+              "score": [
+                72,
+                95,
+                -76
+              ],
+              "layout": [
+                210,
+                711,
+                787,
+                851
+              ],
+              "evaluations": 1068,
+              "greedy_ms": 40.57,
+              "mutation_evaluations": 198,
+              "greedy_evaluations": 870,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.107,
+              "score": [
+                72,
+                87,
+                -74
+              ],
+              "layout": [
+                51,
+                218,
+                320,
+                711
+              ],
+              "evaluations": 973,
+              "greedy_ms": 38.285,
+              "mutation_evaluations": 204,
+              "greedy_evaluations": 769,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.067,
+              "score": [
+                74,
+                87,
+                -69
+              ],
+              "layout": [
+                208,
+                320,
+                711,
+                916
+              ],
+              "evaluations": 884,
+              "greedy_ms": 37.589,
+              "mutation_evaluations": 207,
+              "greedy_evaluations": 677,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.075,
+              "score": [
+                74,
+                85,
+                -75
+              ],
+              "layout": [
+                103,
+                209,
+                328,
+                711
+              ],
+              "evaluations": 828,
+              "greedy_ms": 38.702,
+              "mutation_evaluations": 168,
+              "greedy_evaluations": 660,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.055,
+              "score": [
+                73,
+                85,
+                -73
+              ],
+              "layout": [
+                212,
+                327,
+                711,
+                800
+              ],
+              "evaluations": 850,
+              "greedy_ms": 39.889,
+              "mutation_evaluations": 178,
+              "greedy_evaluations": 672,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.122,
+              "score": [
+                75,
+                89,
+                -71
+              ],
+              "layout": [
+                208,
+                320,
+                711,
+                864
+              ],
+              "evaluations": 802,
+              "greedy_ms": 38.155,
+              "mutation_evaluations": 178,
+              "greedy_evaluations": 624,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.059,
+              "score": [
+                79,
+                90,
+                -74
+              ],
+              "layout": [
+                210,
+                320,
+                711,
+                847
+              ],
+              "evaluations": 852,
+              "greedy_ms": 37.474,
+              "mutation_evaluations": 180,
+              "greedy_evaluations": 672,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.129,
+              "score": [
+                72,
+                89,
+                -76
+              ],
+              "layout": [
+                210,
+                320,
+                711,
+                879
+              ],
+              "evaluations": 905,
+              "greedy_ms": 38.951,
+              "mutation_evaluations": 201,
+              "greedy_evaluations": 704,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 2,
+        "ties": 4,
+        "pairs": 6
+      },
+      "hybrid_vs_mutation": {
+        "wins": 1,
+        "ties": 1,
+        "pairs": 6
+      },
+      "adaptive_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 8
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 1,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 6
+      }
+    },
+    {
+      "install_budget": 76,
+      "time_limit_ms": 100,
+      "methods": {
+        "greedy": {
+          "completed": 9,
+          "coverage_median": 77,
+          "coverage_range": [
+            77,
+            77
+          ],
+          "elapsed_ms_median": 49.88,
+          "greedy_ms_median": 49.87,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 45.008,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 44.993,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 49.884,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 49.868,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 52.454,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.435,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 68.838,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 68.816,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 46.579,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 46.558,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 59.033,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 59.017,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 52.99,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.971,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 42.85,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 42.836,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 49.288,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 49.267,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 86,
+          "coverage_range": [
+            80,
+            88
+          ],
+          "elapsed_ms_median": 100.15,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.581,
+              "score": [
+                82,
+                91,
+                -75
+              ],
+              "layout": [
+                208,
+                307,
+                439,
+                691
+              ],
+              "evaluations": 767,
+              "greedy_ms": null,
+              "mutation_evaluations": 767
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.136,
+              "score": [
+                87,
+                106,
+                -75
+              ],
+              "layout": [
+                209,
+                711,
+                838,
+                886
+              ],
+              "evaluations": 815,
+              "greedy_ms": null,
+              "mutation_evaluations": 815
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.171,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 921,
+              "greedy_ms": null,
+              "mutation_evaluations": 921
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.151,
+              "score": [
+                80,
+                99,
+                -75
+              ],
+              "layout": [
+                164,
+                209,
+                263,
+                711
+              ],
+              "evaluations": 717,
+              "greedy_ms": null,
+              "mutation_evaluations": 717
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.282,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 809,
+              "greedy_ms": null,
+              "mutation_evaluations": 809
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.137,
+              "score": [
+                88,
+                103,
+                -76
+              ],
+              "layout": [
+                320,
+                451,
+                711,
+                800
+              ],
+              "evaluations": 834,
+              "greedy_ms": null,
+              "mutation_evaluations": 834
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.132,
+              "score": [
+                86,
+                104,
+                -76
+              ],
+              "layout": [
+                209,
+                262,
+                711,
+                916
+              ],
+              "evaluations": 799,
+              "greedy_ms": null,
+              "mutation_evaluations": 799
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.087,
+              "score": [
+                85,
+                98,
+                -76
+              ],
+              "layout": [
+                320,
+                711,
+                724,
+                847
+              ],
+              "evaluations": 746,
+              "greedy_ms": null,
+              "mutation_evaluations": 746
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.232,
+              "score": [
+                81,
+                99,
+                -75
+              ],
+              "layout": [
+                320,
+                467,
+                711,
+                864
+              ],
+              "evaluations": 894,
+              "greedy_ms": null,
+              "mutation_evaluations": 894
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 9,
+          "coverage_median": 85,
+          "coverage_range": [
+            78,
+            89
+          ],
+          "elapsed_ms_median": 100.09,
+          "greedy_ms_median": 52.38,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.076,
+              "score": [
+                89,
+                109,
+                -76
+              ],
+              "layout": [
+                263,
+                695,
+                711,
+                724
+              ],
+              "evaluations": 1359,
+              "greedy_ms": 52.384,
+              "mutation_evaluations": 415
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.108,
+              "score": [
+                78,
+                97,
+                -76
+              ],
+              "layout": [
+                695,
+                711,
+                724,
+                786
+              ],
+              "evaluations": 1328,
+              "greedy_ms": 51.796,
+              "mutation_evaluations": 384
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.057,
+              "score": [
+                88,
+                105,
+                -75
+              ],
+              "layout": [
+                263,
+                389,
+                695,
+                711
+              ],
+              "evaluations": 1420,
+              "greedy_ms": 47.302,
+              "mutation_evaluations": 476
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.087,
+              "score": [
+                80,
+                99,
+                -76
+              ],
+              "layout": [
+                320,
+                451,
+                695,
+                838
+              ],
+              "evaluations": 1290,
+              "greedy_ms": 56.871,
+              "mutation_evaluations": 346
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.129,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 1346,
+              "greedy_ms": 56.238,
+              "mutation_evaluations": 402
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.077,
+              "score": [
+                78,
+                97,
+                -73
+              ],
+              "layout": [
+                320,
+                578,
+                695,
+                711
+              ],
+              "evaluations": 1333,
+              "greedy_ms": 55.552,
+              "mutation_evaluations": 389
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.093,
+              "score": [
+                79,
+                96,
+                -75
+              ],
+              "layout": [
+                327,
+                703,
+                711,
+                886
+              ],
+              "evaluations": 1291,
+              "greedy_ms": 60.471,
+              "mutation_evaluations": 347
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.132,
+              "score": [
+                86,
+                104,
+                -76
+              ],
+              "layout": [
+                103,
+                327,
+                578,
+                711
+              ],
+              "evaluations": 1358,
+              "greedy_ms": 50.724,
+              "mutation_evaluations": 414
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.123,
+              "score": [
+                85,
+                98,
+                -76
+              ],
+              "layout": [
+                111,
+                327,
+                389,
+                711
+              ],
+              "evaluations": 1419,
+              "greedy_ms": 47.806,
+              "mutation_evaluations": 475
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 79,
+          "coverage_range": [
+            77,
+            86
+          ],
+          "elapsed_ms_median": 100.13,
+          "greedy_ms_median": 50.31,
+          "greedy_ready": 9,
+          "seed_adoptions": 6,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.126,
+              "score": [
+                81,
+                93,
+                -76
+              ],
+              "layout": [
+                209,
+                307,
+                439,
+                726
+              ],
+              "evaluations": 1408,
+              "greedy_ms": 48.935,
+              "mutation_evaluations": 464,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 74.542,
+              "adopted_seed": true
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.112,
+              "score": [
+                78,
+                97,
+                -73
+              ],
+              "layout": [
+                320,
+                578,
+                695,
+                711
+              ],
+              "evaluations": 1444,
+              "greedy_ms": 49.828,
+              "mutation_evaluations": 500,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 72.161,
+              "adopted_seed": true
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.087,
+              "score": [
+                83,
+                92,
+                -76
+              ],
+              "layout": [
+                271,
+                320,
+                389,
+                711
+              ],
+              "evaluations": 1461,
+              "greedy_ms": 46.71,
+              "mutation_evaluations": 517,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 70.197,
+              "adopted_seed": true
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.183,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1318,
+              "greedy_ms": 51.805,
+              "mutation_evaluations": 374,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 82.076,
+              "adopted_seed": true
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.099,
+              "score": [
+                86,
+                104,
+                -75
+              ],
+              "layout": [
+                103,
+                320,
+                711,
+                864
+              ],
+              "evaluations": 1328,
+              "greedy_ms": 56.36,
+              "mutation_evaluations": 384,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 83.952,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.153,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1246,
+              "greedy_ms": 59.957,
+              "mutation_evaluations": 302,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 90.18,
+              "adopted_seed": true
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.122,
+              "score": [
+                84,
+                106,
+                -75
+              ],
+              "layout": [
+                210,
+                263,
+                711,
+                724
+              ],
+              "evaluations": 1372,
+              "greedy_ms": 47.918,
+              "mutation_evaluations": 428,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 75.877,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.238,
+              "score": [
+                79,
+                91,
+                -74
+              ],
+              "layout": [
+                210,
+                327,
+                711,
+                847
+              ],
+              "evaluations": 1336,
+              "greedy_ms": 50.307,
+              "mutation_evaluations": 392,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 77.019,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.151,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 1324,
+              "greedy_ms": 55.707,
+              "mutation_evaluations": 380,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 87.796,
+              "adopted_seed": true
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 9,
+        "ties": 0,
+        "pairs": 9
+      },
+      "hybrid_vs_mutation": {
+        "wins": 4,
+        "ties": 2,
+        "pairs": 9
+      },
+      "adaptive_vs_greedy": {
+        "wins": 6,
+        "ties": 3,
+        "pairs": 9
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 1,
+        "ties": 1,
+        "pairs": 9
+      }
+    },
+    {
+      "install_budget": 76,
+      "time_limit_ms": 200,
+      "methods": {
+        "greedy": {
+          "completed": 9,
+          "coverage_median": 77,
+          "coverage_range": [
+            77,
+            77
+          ],
+          "elapsed_ms_median": 52.57,
+          "greedy_ms_median": 52.56,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 56.075,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 56.057,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 50.724,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 50.705,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 50.653,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 50.634,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 50.892,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 50.873,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 63.802,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 63.782,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 52.573,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 52.558,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 51.21,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 51.19,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 58.303,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 58.28,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 53.29,
+              "score": [
+                77,
+                88,
+                -76
+              ],
+              "layout": [
+                110,
+                327,
+                695,
+                711
+              ],
+              "evaluations": 944,
+              "greedy_ms": 53.274,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 87,
+          "coverage_range": [
+            81,
+            96
+          ],
+          "elapsed_ms_median": 200.21,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.381,
+              "score": [
+                87,
+                96,
+                -75
+              ],
+              "layout": [
+                208,
+                307,
+                389,
+                439
+              ],
+              "evaluations": 1414,
+              "greedy_ms": null,
+              "mutation_evaluations": 1414
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.185,
+              "score": [
+                87,
+                106,
+                -75
+              ],
+              "layout": [
+                209,
+                711,
+                838,
+                886
+              ],
+              "evaluations": 1392,
+              "greedy_ms": null,
+              "mutation_evaluations": 1392
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.235,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 1532,
+              "greedy_ms": null,
+              "mutation_evaluations": 1532
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.16,
+              "score": [
+                87,
+                105,
+                -76
+              ],
+              "layout": [
+                209,
+                263,
+                711,
+                916
+              ],
+              "evaluations": 1481,
+              "greedy_ms": null,
+              "mutation_evaluations": 1481
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.316,
+              "score": [
+                96,
+                105,
+                -76
+              ],
+              "layout": [
+                103,
+                307,
+                389,
+                711
+              ],
+              "evaluations": 1469,
+              "greedy_ms": null,
+              "mutation_evaluations": 1469
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.199,
+              "score": [
+                89,
+                104,
+                -76
+              ],
+              "layout": [
+                320,
+                711,
+                800,
+                886
+              ],
+              "evaluations": 1521,
+              "greedy_ms": null,
+              "mutation_evaluations": 1521
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.221,
+              "score": [
+                87,
+                105,
+                -76
+              ],
+              "layout": [
+                209,
+                263,
+                711,
+                916
+              ],
+              "evaluations": 1409,
+              "greedy_ms": null,
+              "mutation_evaluations": 1409
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.21,
+              "score": [
+                85,
+                98,
+                -76
+              ],
+              "layout": [
+                320,
+                711,
+                724,
+                847
+              ],
+              "evaluations": 1468,
+              "greedy_ms": null,
+              "mutation_evaluations": 1468
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.182,
+              "score": [
+                81,
+                99,
+                -75
+              ],
+              "layout": [
+                320,
+                467,
+                711,
+                864
+              ],
+              "evaluations": 1484,
+              "greedy_ms": null,
+              "mutation_evaluations": 1484
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 9,
+          "coverage_median": 87,
+          "coverage_range": [
+            82,
+            90
+          ],
+          "elapsed_ms_median": 200.24,
+          "greedy_ms_median": 53.17,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.175,
+              "score": [
+                89,
+                109,
+                -76
+              ],
+              "layout": [
+                263,
+                695,
+                711,
+                724
+              ],
+              "evaluations": 1961,
+              "greedy_ms": 58.08,
+              "mutation_evaluations": 1017
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.203,
+              "score": [
+                82,
+                94,
+                -75
+              ],
+              "layout": [
+                320,
+                695,
+                711,
+                846
+              ],
+              "evaluations": 2097,
+              "greedy_ms": 50.277,
+              "mutation_evaluations": 1153
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.346,
+              "score": [
+                89,
+                109,
+                -76
+              ],
+              "layout": [
+                263,
+                695,
+                711,
+                724
+              ],
+              "evaluations": 2002,
+              "greedy_ms": 47.363,
+              "mutation_evaluations": 1058
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.249,
+              "score": [
+                90,
+                110,
+                -76
+              ],
+              "layout": [
+                695,
+                711,
+                838,
+                886
+              ],
+              "evaluations": 1905,
+              "greedy_ms": 55.641,
+              "mutation_evaluations": 961
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.27,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 2004,
+              "greedy_ms": 46.895,
+              "mutation_evaluations": 1060
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.241,
+              "score": [
+                88,
+                103,
+                -76
+              ],
+              "layout": [
+                320,
+                451,
+                711,
+                800
+              ],
+              "evaluations": 2175,
+              "greedy_ms": 56.514,
+              "mutation_evaluations": 1231
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.224,
+              "score": [
+                82,
+                97,
+                -76
+              ],
+              "layout": [
+                304,
+                327,
+                711,
+                925
+              ],
+              "evaluations": 2127,
+              "greedy_ms": 47.513,
+              "mutation_evaluations": 1183
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.3,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 2003,
+              "greedy_ms": 53.169,
+              "mutation_evaluations": 1059
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.218,
+              "score": [
+                86,
+                104,
+                -76
+              ],
+              "layout": [
+                103,
+                327,
+                578,
+                711
+              ],
+              "evaluations": 2037,
+              "greedy_ms": 56.843,
+              "mutation_evaluations": 1093
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 85,
+          "coverage_range": [
+            82,
+            89
+          ],
+          "elapsed_ms_median": 200.25,
+          "greedy_ms_median": 52.84,
+          "greedy_ready": 9,
+          "seed_adoptions": 6,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.189,
+              "score": [
+                88,
+                100,
+                -76
+              ],
+              "layout": [
+                208,
+                307,
+                439,
+                724
+              ],
+              "evaluations": 1965,
+              "greedy_ms": 52.739,
+              "mutation_evaluations": 1021,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 81.52,
+              "adopted_seed": true
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.31,
+              "score": [
+                82,
+                101,
+                -76
+              ],
+              "layout": [
+                320,
+                439,
+                578,
+                695
+              ],
+              "evaluations": 2188,
+              "greedy_ms": 53.972,
+              "mutation_evaluations": 1244,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 79.354,
+              "adopted_seed": true
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.208,
+              "score": [
+                83,
+                92,
+                -76
+              ],
+              "layout": [
+                271,
+                320,
+                389,
+                711
+              ],
+              "evaluations": 2107,
+              "greedy_ms": 49.66,
+              "mutation_evaluations": 1163,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 76.932,
+              "adopted_seed": true
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.397,
+              "score": [
+                82,
+                94,
+                -75
+              ],
+              "layout": [
+                320,
+                695,
+                711,
+                846
+              ],
+              "evaluations": 2073,
+              "greedy_ms": 54.833,
+              "mutation_evaluations": 1129,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 86.896,
+              "adopted_seed": true
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.183,
+              "score": [
+                87,
+                105,
+                -75
+              ],
+              "layout": [
+                103,
+                327,
+                711,
+                864
+              ],
+              "evaluations": 2034,
+              "greedy_ms": 56.832,
+              "mutation_evaluations": 1090,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 86.502,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.264,
+              "score": [
+                89,
+                104,
+                -76
+              ],
+              "layout": [
+                320,
+                711,
+                800,
+                886
+              ],
+              "evaluations": 2147,
+              "greedy_ms": 49.968,
+              "mutation_evaluations": 1203,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 75.109,
+              "adopted_seed": true
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.879,
+              "score": [
+                87,
+                105,
+                -76
+              ],
+              "layout": [
+                209,
+                263,
+                711,
+                916
+              ],
+              "evaluations": 1946,
+              "greedy_ms": 56.737,
+              "mutation_evaluations": 1002,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 86.56,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.223,
+              "score": [
+                85,
+                98,
+                -76
+              ],
+              "layout": [
+                320,
+                711,
+                724,
+                847
+              ],
+              "evaluations": 2031,
+              "greedy_ms": 52.844,
+              "mutation_evaluations": 1087,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 80.55,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.25,
+              "score": [
+                83,
+                93,
+                -75
+              ],
+              "layout": [
+                320,
+                389,
+                711,
+                847
+              ],
+              "evaluations": 2219,
+              "greedy_ms": 50.623,
+              "mutation_evaluations": 1275,
+              "greedy_evaluations": 944,
+              "greedy_ready_ms": 78.745,
+              "adopted_seed": true
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 9,
+        "ties": 0,
+        "pairs": 9
+      },
+      "hybrid_vs_mutation": {
+        "wins": 5,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_greedy": {
+        "wins": 9,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_mutation": {
+        "wins": 2,
+        "ties": 3,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 2,
+        "ties": 2,
+        "pairs": 9
+      }
+    },
+    {
+      "install_budget": 84,
+      "time_limit_ms": 60,
+      "methods": {
+        "greedy": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 60.04,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.037,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.017,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.076,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.021,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.033,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.043,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.023,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.066,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.04,
+              "score": null
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 86,
+          "coverage_range": [
+            83,
+            100
+          ],
+          "elapsed_ms_median": 60.11,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.213,
+              "score": [
+                84,
+                114,
+                -82
+              ],
+              "layout": [
+                14,
+                210,
+                320,
+                439
+              ],
+              "evaluations": 536,
+              "greedy_ms": null,
+              "mutation_evaluations": 536
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.089,
+              "score": [
+                87,
+                104,
+                -83
+              ],
+              "layout": [
+                262,
+                389,
+                467,
+                719
+              ],
+              "evaluations": 567,
+              "greedy_ms": null,
+              "mutation_evaluations": 567
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.075,
+              "score": [
+                100,
+                113,
+                -82
+              ],
+              "layout": [
+                103,
+                172,
+                307,
+                711
+              ],
+              "evaluations": 565,
+              "greedy_ms": null,
+              "mutation_evaluations": 565
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.113,
+              "score": [
+                84,
+                97,
+                -83
+              ],
+              "layout": [
+                111,
+                211,
+                439,
+                950
+              ],
+              "evaluations": 622,
+              "greedy_ms": null,
+              "mutation_evaluations": 622
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.109,
+              "score": [
+                87,
+                105,
+                -84
+              ],
+              "layout": [
+                32,
+                211,
+                719,
+                724
+              ],
+              "evaluations": 599,
+              "greedy_ms": null,
+              "mutation_evaluations": 599
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.176,
+              "score": [
+                86,
+                112,
+                -84
+              ],
+              "layout": [
+                18,
+                320,
+                642,
+                886
+              ],
+              "evaluations": 544,
+              "greedy_ms": null,
+              "mutation_evaluations": 544
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.089,
+              "score": [
+                90,
+                104,
+                -83
+              ],
+              "layout": [
+                209,
+                303,
+                307,
+                439
+              ],
+              "evaluations": 569,
+              "greedy_ms": null,
+              "mutation_evaluations": 569
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.124,
+              "score": [
+                86,
+                109,
+                -84
+              ],
+              "layout": [
+                32,
+                643,
+                711,
+                886
+              ],
+              "evaluations": 600,
+              "greedy_ms": null,
+              "mutation_evaluations": 600
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.158,
+              "score": [
+                83,
+                106,
+                -81
+              ],
+              "layout": [
+                210,
+                711,
+                778,
+                886
+              ],
+              "evaluations": 714,
+              "greedy_ms": null,
+              "mutation_evaluations": 714
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 60.04,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.034,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.02,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.081,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.041,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.024,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.064,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.024,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.065,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.046,
+              "score": null
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 79,
+          "coverage_range": [
+            73,
+            87
+          ],
+          "elapsed_ms_median": 60.09,
+          "greedy_ms_median": 36.33,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.085,
+              "score": [
+                79,
+                104,
+                -84
+              ],
+              "layout": [
+                304,
+                327,
+                447,
+                458
+              ],
+              "evaluations": 889,
+              "greedy_ms": 36.206,
+              "mutation_evaluations": 229,
+              "greedy_evaluations": 660,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.109,
+              "score": [
+                79,
+                107,
+                -83
+              ],
+              "layout": [
+                227,
+                263,
+                419,
+                695
+              ],
+              "evaluations": 932,
+              "greedy_ms": 38.254,
+              "mutation_evaluations": 212,
+              "greedy_evaluations": 720,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.055,
+              "score": [
+                87,
+                94,
+                -80
+              ],
+              "layout": [
+                103,
+                315,
+                434,
+                711
+              ],
+              "evaluations": 849,
+              "greedy_ms": 37.393,
+              "mutation_evaluations": 203,
+              "greedy_evaluations": 646,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.25,
+              "score": [
+                74,
+                96,
+                -82
+              ],
+              "layout": [
+                211,
+                242,
+                304,
+                447
+              ],
+              "evaluations": 958,
+              "greedy_ms": 36.632,
+              "mutation_evaluations": 238,
+              "greedy_evaluations": 720,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.079,
+              "score": [
+                73,
+                90,
+                -79
+              ],
+              "layout": [
+                40,
+                211,
+                325,
+                711
+              ],
+              "evaluations": 713,
+              "greedy_ms": 35.916,
+              "mutation_evaluations": 185,
+              "greedy_evaluations": 528,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.082,
+              "score": [
+                74,
+                100,
+                -84
+              ],
+              "layout": [
+                18,
+                320,
+                342,
+                887
+              ],
+              "evaluations": 905,
+              "greedy_ms": 36.264,
+              "mutation_evaluations": 233,
+              "greedy_evaluations": 672,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.106,
+              "score": [
+                80,
+                96,
+                -82
+              ],
+              "layout": [
+                642,
+                711,
+                871,
+                931
+              ],
+              "evaluations": 958,
+              "greedy_ms": 36.372,
+              "mutation_evaluations": 238,
+              "greedy_evaluations": 720,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.087,
+              "score": [
+                84,
+                101,
+                -82
+              ],
+              "layout": [
+                40,
+                327,
+                711,
+                886
+              ],
+              "evaluations": 929,
+              "greedy_ms": 36.147,
+              "mutation_evaluations": 235,
+              "greedy_evaluations": 694,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.18,
+              "score": [
+                75,
+                95,
+                -81
+              ],
+              "layout": [
+                215,
+                719,
+                770,
+                886
+              ],
+              "evaluations": 893,
+              "greedy_ms": 36.334,
+              "mutation_evaluations": 243,
+              "greedy_evaluations": 650,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "hybrid_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      }
+    },
+    {
+      "install_budget": 84,
+      "time_limit_ms": 100,
+      "methods": {
+        "greedy": {
+          "completed": 8,
+          "coverage_median": 78.0,
+          "coverage_range": [
+            78,
+            78
+          ],
+          "elapsed_ms_median": 73.67,
+          "greedy_ms_median": 72.69,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 73.671,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 73.655,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 79.625,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 79.602,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 82.706,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 82.68,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.055,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 70.876,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 70.855,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 71.745,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 71.726,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 69.062,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 69.045,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 56.078,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 56.064,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 74.775,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 74.753,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 91,
+          "coverage_range": [
+            84,
+            100
+          ],
+          "elapsed_ms_median": 100.2,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.252,
+              "score": [
+                84,
+                114,
+                -82
+              ],
+              "layout": [
+                14,
+                210,
+                320,
+                439
+              ],
+              "evaluations": 929,
+              "greedy_ms": null,
+              "mutation_evaluations": 929
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.201,
+              "score": [
+                95,
+                108,
+                -78
+              ],
+              "layout": [
+                103,
+                262,
+                389,
+                711
+              ],
+              "evaluations": 875,
+              "greedy_ms": null,
+              "mutation_evaluations": 875
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.139,
+              "score": [
+                100,
+                113,
+                -82
+              ],
+              "layout": [
+                103,
+                172,
+                307,
+                711
+              ],
+              "evaluations": 910,
+              "greedy_ms": null,
+              "mutation_evaluations": 910
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.208,
+              "score": [
+                91,
+                102,
+                -83
+              ],
+              "layout": [
+                111,
+                210,
+                307,
+                439
+              ],
+              "evaluations": 814,
+              "greedy_ms": null,
+              "mutation_evaluations": 814
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.338,
+              "score": [
+                90,
+                98,
+                -83
+              ],
+              "layout": [
+                32,
+                307,
+                342,
+                711
+              ],
+              "evaluations": 1004,
+              "greedy_ms": null,
+              "mutation_evaluations": 1004
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.39,
+              "score": [
+                89,
+                113,
+                -84
+              ],
+              "layout": [
+                3,
+                642,
+                711,
+                886
+              ],
+              "evaluations": 1016,
+              "greedy_ms": null,
+              "mutation_evaluations": 1016
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.171,
+              "score": [
+                94,
+                111,
+                -83
+              ],
+              "layout": [
+                307,
+                447,
+                695,
+                886
+              ],
+              "evaluations": 1177,
+              "greedy_ms": null,
+              "mutation_evaluations": 1177
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.142,
+              "score": [
+                88,
+                109,
+                -84
+              ],
+              "layout": [
+                32,
+                642,
+                711,
+                886
+              ],
+              "evaluations": 1106,
+              "greedy_ms": null,
+              "mutation_evaluations": 1106
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.169,
+              "score": [
+                93,
+                112,
+                -80
+              ],
+              "layout": [
+                209,
+                711,
+                846,
+                886
+              ],
+              "evaluations": 1006,
+              "greedy_ms": null,
+              "mutation_evaluations": 1006
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 9,
+          "coverage_median": 83,
+          "coverage_range": [
+            80,
+            95
+          ],
+          "elapsed_ms_median": 100.07,
+          "greedy_ms_median": 72.55,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.057,
+              "score": [
+                82,
+                105,
+                -83
+              ],
+              "layout": [
+                10,
+                320,
+                342,
+                711
+              ],
+              "evaluations": 1653,
+              "greedy_ms": 73.434,
+              "mutation_evaluations": 261
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.073,
+              "score": [
+                83,
+                110,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                886
+              ],
+              "evaluations": 1668,
+              "greedy_ms": 74.859,
+              "mutation_evaluations": 276
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.053,
+              "score": [
+                84,
+                99,
+                -83
+              ],
+              "layout": [
+                320,
+                478,
+                711,
+                847
+              ],
+              "evaluations": 1716,
+              "greedy_ms": 68.252,
+              "mutation_evaluations": 324
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.049,
+              "score": [
+                80,
+                105,
+                -82
+              ],
+              "layout": [
+                320,
+                452,
+                633,
+                711
+              ],
+              "evaluations": 1485,
+              "greedy_ms": 88.758,
+              "mutation_evaluations": 93
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.074,
+              "score": [
+                82,
+                101,
+                -83
+              ],
+              "layout": [
+                327,
+                479,
+                711,
+                847
+              ],
+              "evaluations": 1711,
+              "greedy_ms": 69.273,
+              "mutation_evaluations": 319
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.184,
+              "score": [
+                83,
+                110,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                886
+              ],
+              "evaluations": 1692,
+              "greedy_ms": 68.852,
+              "mutation_evaluations": 300
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.093,
+              "score": [
+                95,
+                114,
+                -84
+              ],
+              "layout": [
+                466,
+                711,
+                846,
+                916
+              ],
+              "evaluations": 1775,
+              "greedy_ms": 68.787,
+              "mutation_evaluations": 383
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.157,
+              "score": [
+                91,
+                96,
+                -83
+              ],
+              "layout": [
+                111,
+                321,
+                711,
+                846
+              ],
+              "evaluations": 1623,
+              "greedy_ms": 73.471,
+              "mutation_evaluations": 231
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.13,
+              "score": [
+                91,
+                112,
+                -83
+              ],
+              "layout": [
+                688,
+                711,
+                846,
+                871
+              ],
+              "evaluations": 1676,
+              "greedy_ms": 72.546,
+              "mutation_evaluations": 284
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 82,
+          "coverage_range": [
+            74,
+            97
+          ],
+          "elapsed_ms_median": 100.13,
+          "greedy_ms_median": 62.59,
+          "greedy_ready": 2,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.1,
+              "score": [
+                83,
+                102,
+                -82
+              ],
+              "layout": [
+                14,
+                209,
+                327,
+                439
+              ],
+              "evaluations": 1560,
+              "greedy_ms": 61.484,
+              "mutation_evaluations": 381,
+              "greedy_evaluations": 1179,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.12,
+              "score": [
+                82,
+                108,
+                -83
+              ],
+              "layout": [
+                263,
+                438,
+                467,
+                916
+              ],
+              "evaluations": 1603,
+              "greedy_ms": 66.078,
+              "mutation_evaluations": 321,
+              "greedy_evaluations": 1282,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.147,
+              "score": [
+                97,
+                113,
+                -82
+              ],
+              "layout": [
+                103,
+                173,
+                307,
+                711
+              ],
+              "evaluations": 1585,
+              "greedy_ms": 62.928,
+              "mutation_evaluations": 357,
+              "greedy_evaluations": 1228,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.172,
+              "score": [
+                74,
+                96,
+                -82
+              ],
+              "layout": [
+                211,
+                242,
+                304,
+                447
+              ],
+              "evaluations": 1375,
+              "greedy_ms": 64.372,
+              "mutation_evaluations": 325,
+              "greedy_evaluations": 1050,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.224,
+              "score": [
+                81,
+                99,
+                -79
+              ],
+              "layout": [
+                32,
+                211,
+                711,
+                726
+              ],
+              "evaluations": 1495,
+              "greedy_ms": 62.587,
+              "mutation_evaluations": 358,
+              "greedy_evaluations": 1137,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.131,
+              "score": [
+                82,
+                106,
+                -82
+              ],
+              "layout": [
+                320,
+                342,
+                593,
+                695
+              ],
+              "evaluations": 1461,
+              "greedy_ms": 64.826,
+              "mutation_evaluations": 352,
+              "greedy_evaluations": 1109,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.131,
+              "score": [
+                86,
+                100,
+                -83
+              ],
+              "layout": [
+                208,
+                307,
+                439,
+                943
+              ],
+              "evaluations": 1816,
+              "greedy_ms": 60.556,
+              "mutation_evaluations": 424,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 98.367,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.083,
+              "score": [
+                86,
+                109,
+                -84
+              ],
+              "layout": [
+                32,
+                643,
+                711,
+                886
+              ],
+              "evaluations": 1848,
+              "greedy_ms": 61.225,
+              "mutation_evaluations": 456,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 96.813,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.119,
+              "score": [
+                81,
+                108,
+                -81
+              ],
+              "layout": [
+                218,
+                711,
+                770,
+                886
+              ],
+              "evaluations": 1541,
+              "greedy_ms": 61.044,
+              "mutation_evaluations": 394,
+              "greedy_evaluations": 1147,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 8,
+        "ties": 0,
+        "pairs": 8
+      },
+      "hybrid_vs_mutation": {
+        "wins": 2,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_greedy": {
+        "wins": 8,
+        "ties": 0,
+        "pairs": 8
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 2,
+        "ties": 0,
+        "pairs": 9
+      }
+    },
+    {
+      "install_budget": 84,
+      "time_limit_ms": 200,
+      "methods": {
+        "greedy": {
+          "completed": 9,
+          "coverage_median": 78,
+          "coverage_range": [
+            78,
+            78
+          ],
+          "elapsed_ms_median": 75.7,
+          "greedy_ms_median": 75.69,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 78.772,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 78.756,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 80.716,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 80.697,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 75.7,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 75.686,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 84.335,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 84.314,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 67.873,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 67.858,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 74.394,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 74.372,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 71.909,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 71.889,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 78.806,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 78.783,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 70.471,
+              "score": [
+                78,
+                102,
+                -82
+              ],
+              "layout": [
+                320,
+                633,
+                711,
+                838
+              ],
+              "evaluations": 1392,
+              "greedy_ms": 70.452,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 96,
+          "coverage_range": [
+            89,
+            102
+          ],
+          "elapsed_ms_median": 200.29,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.175,
+              "score": [
+                93,
+                107,
+                -84
+              ],
+              "layout": [
+                307,
+                439,
+                515,
+                864
+              ],
+              "evaluations": 1683,
+              "greedy_ms": null,
+              "mutation_evaluations": 1683
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 201.829,
+              "score": [
+                99,
+                110,
+                -82
+              ],
+              "layout": [
+                103,
+                389,
+                711,
+                846
+              ],
+              "evaluations": 1823,
+              "greedy_ms": null,
+              "mutation_evaluations": 1823
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.327,
+              "score": [
+                100,
+                114,
+                -80
+              ],
+              "layout": [
+                103,
+                307,
+                711,
+                864
+              ],
+              "evaluations": 1686,
+              "greedy_ms": null,
+              "mutation_evaluations": 1686
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.403,
+              "score": [
+                101,
+                117,
+                -84
+              ],
+              "layout": [
+                103,
+                307,
+                439,
+                578
+              ],
+              "evaluations": 1575,
+              "greedy_ms": null,
+              "mutation_evaluations": 1575
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.242,
+              "score": [
+                102,
+                118,
+                -84
+              ],
+              "layout": [
+                103,
+                711,
+                846,
+                886
+              ],
+              "evaluations": 1787,
+              "greedy_ms": null,
+              "mutation_evaluations": 1787
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.226,
+              "score": [
+                89,
+                113,
+                -84
+              ],
+              "layout": [
+                3,
+                642,
+                711,
+                886
+              ],
+              "evaluations": 1692,
+              "greedy_ms": null,
+              "mutation_evaluations": 1692
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.221,
+              "score": [
+                95,
+                110,
+                -83
+              ],
+              "layout": [
+                315,
+                439,
+                695,
+                886
+              ],
+              "evaluations": 1614,
+              "greedy_ms": null,
+              "mutation_evaluations": 1614
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.291,
+              "score": [
+                96,
+                110,
+                -82
+              ],
+              "layout": [
+                271,
+                389,
+                711,
+                886
+              ],
+              "evaluations": 1619,
+              "greedy_ms": null,
+              "mutation_evaluations": 1619
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.432,
+              "score": [
+                94,
+                113,
+                -82
+              ],
+              "layout": [
+                209,
+                711,
+                846,
+                864
+              ],
+              "evaluations": 1853,
+              "greedy_ms": null,
+              "mutation_evaluations": 1853
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 9,
+          "coverage_median": 92,
+          "coverage_range": [
+            84,
+            102
+          ],
+          "elapsed_ms_median": 200.22,
+          "greedy_ms_median": 74.46,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.305,
+              "score": [
+                101,
+                117,
+                -84
+              ],
+              "layout": [
+                103,
+                451,
+                711,
+                846
+              ],
+              "evaluations": 2866,
+              "greedy_ms": 57.709,
+              "mutation_evaluations": 1474
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.168,
+              "score": [
+                92,
+                129,
+                -84
+              ],
+              "layout": [
+                17,
+                103,
+                327,
+                886
+              ],
+              "evaluations": 2623,
+              "greedy_ms": 72.154,
+              "mutation_evaluations": 1231
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.159,
+              "score": [
+                102,
+                118,
+                -84
+              ],
+              "layout": [
+                103,
+                711,
+                846,
+                886
+              ],
+              "evaluations": 2538,
+              "greedy_ms": 75.825,
+              "mutation_evaluations": 1146
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.168,
+              "score": [
+                92,
+                112,
+                -83
+              ],
+              "layout": [
+                451,
+                470,
+                711,
+                800
+              ],
+              "evaluations": 2425,
+              "greedy_ms": 79.886,
+              "mutation_evaluations": 1033
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.261,
+              "score": [
+                92,
+                114,
+                -83
+              ],
+              "layout": [
+                372,
+                711,
+                724,
+                846
+              ],
+              "evaluations": 2611,
+              "greedy_ms": 61.25,
+              "mutation_evaluations": 1219
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.17,
+              "score": [
+                84,
+                109,
+                -82
+              ],
+              "layout": [
+                3,
+                327,
+                719,
+                886
+              ],
+              "evaluations": 2552,
+              "greedy_ms": 78.2,
+              "mutation_evaluations": 1160
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.296,
+              "score": [
+                95,
+                114,
+                -84
+              ],
+              "layout": [
+                466,
+                711,
+                846,
+                916
+              ],
+              "evaluations": 2516,
+              "greedy_ms": 73.815,
+              "mutation_evaluations": 1124
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.216,
+              "score": [
+                91,
+                97,
+                -83
+              ],
+              "layout": [
+                111,
+                320,
+                711,
+                846
+              ],
+              "evaluations": 2619,
+              "greedy_ms": 74.458,
+              "mutation_evaluations": 1227
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.239,
+              "score": [
+                97,
+                115,
+                -83
+              ],
+              "layout": [
+                695,
+                711,
+                846,
+                864
+              ],
+              "evaluations": 2478,
+              "greedy_ms": 76.188,
+              "mutation_evaluations": 1086
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 92,
+          "coverage_range": [
+            84,
+            100
+          ],
+          "elapsed_ms_median": 200.23,
+          "greedy_ms_median": 76.88,
+          "greedy_ready": 9,
+          "seed_adoptions": 1,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.323,
+              "score": [
+                84,
+                114,
+                -82
+              ],
+              "layout": [
+                14,
+                210,
+                320,
+                439
+              ],
+              "evaluations": 2453,
+              "greedy_ms": 74.796,
+              "mutation_evaluations": 1061,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 121.38,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.157,
+              "score": [
+                99,
+                110,
+                -82
+              ],
+              "layout": [
+                103,
+                389,
+                711,
+                846
+              ],
+              "evaluations": 2554,
+              "greedy_ms": 75.007,
+              "mutation_evaluations": 1162,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 110.583,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.306,
+              "score": [
+                100,
+                113,
+                -82
+              ],
+              "layout": [
+                103,
+                172,
+                307,
+                711
+              ],
+              "evaluations": 2508,
+              "greedy_ms": 78.227,
+              "mutation_evaluations": 1116,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 121.094,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.307,
+              "score": [
+                90,
+                107,
+                -83
+              ],
+              "layout": [
+                711,
+                800,
+                864,
+                950
+              ],
+              "evaluations": 2497,
+              "greedy_ms": 76.884,
+              "mutation_evaluations": 1105,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 124.485,
+              "adopted_seed": true
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.219,
+              "score": [
+                92,
+                108,
+                -83
+              ],
+              "layout": [
+                32,
+                711,
+                837,
+                886
+              ],
+              "evaluations": 2483,
+              "greedy_ms": 82.425,
+              "mutation_evaluations": 1091,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 130.562,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.26,
+              "score": [
+                89,
+                113,
+                -84
+              ],
+              "layout": [
+                3,
+                642,
+                711,
+                886
+              ],
+              "evaluations": 2494,
+              "greedy_ms": 77.477,
+              "mutation_evaluations": 1102,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 121.134,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.23,
+              "score": [
+                94,
+                111,
+                -83
+              ],
+              "layout": [
+                307,
+                447,
+                695,
+                886
+              ],
+              "evaluations": 2534,
+              "greedy_ms": 75.904,
+              "mutation_evaluations": 1142,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 118.844,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.187,
+              "score": [
+                88,
+                109,
+                -84
+              ],
+              "layout": [
+                32,
+                642,
+                711,
+                886
+              ],
+              "evaluations": 2551,
+              "greedy_ms": 73.195,
+              "mutation_evaluations": 1159,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 114.8,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.22,
+              "score": [
+                93,
+                112,
+                -80
+              ],
+              "layout": [
+                209,
+                711,
+                846,
+                886
+              ],
+              "evaluations": 2473,
+              "greedy_ms": 80.759,
+              "mutation_evaluations": 1081,
+              "greedy_evaluations": 1392,
+              "greedy_ready_ms": 131.053,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 9,
+        "ties": 0,
+        "pairs": 9
+      },
+      "hybrid_vs_mutation": {
+        "wins": 3,
+        "ties": 1,
+        "pairs": 9
+      },
+      "adaptive_vs_greedy": {
+        "wins": 9,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 3,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 2,
+        "ties": 1,
+        "pairs": 9
+      }
+    },
+    {
+      "install_budget": 100,
+      "time_limit_ms": 60,
+      "methods": {
+        "greedy": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 60.03,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.023,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.036,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.024,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.027,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.029,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.061,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.246,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.018,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.029,
+              "score": null
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 100,
+          "coverage_range": [
+            94,
+            107
+          ],
+          "elapsed_ms_median": 60.18,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.099,
+              "score": [
+                100,
+                122,
+                -100
+              ],
+              "layout": [
+                201,
+                451,
+                470,
+                808
+              ],
+              "evaluations": 675,
+              "greedy_ms": null,
+              "mutation_evaluations": 675
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.086,
+              "score": [
+                102,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                227,
+                262,
+                585
+              ],
+              "evaluations": 717,
+              "greedy_ms": null,
+              "mutation_evaluations": 717
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.181,
+              "score": [
+                95,
+                117,
+                -100
+              ],
+              "layout": [
+                642,
+                778,
+                808,
+                916
+              ],
+              "evaluations": 666,
+              "greedy_ms": null,
+              "mutation_evaluations": 666
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.091,
+              "score": [
+                94,
+                125,
+                -98
+              ],
+              "layout": [
+                328,
+                451,
+                633,
+                846
+              ],
+              "evaluations": 759,
+              "greedy_ms": null,
+              "mutation_evaluations": 759
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.205,
+              "score": [
+                104,
+                113,
+                -96
+              ],
+              "layout": [
+                51,
+                111,
+                315,
+                447
+              ],
+              "evaluations": 691,
+              "greedy_ms": null,
+              "mutation_evaluations": 691
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.19,
+              "score": [
+                99,
+                132,
+                -98
+              ],
+              "layout": [
+                2,
+                18,
+                172,
+                851
+              ],
+              "evaluations": 706,
+              "greedy_ms": null,
+              "mutation_evaluations": 706
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.199,
+              "score": [
+                99,
+                128,
+                -100
+              ],
+              "layout": [
+                18,
+                80,
+                271,
+                699
+              ],
+              "evaluations": 690,
+              "greedy_ms": null,
+              "mutation_evaluations": 690
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.307,
+              "score": [
+                107,
+                117,
+                -98
+              ],
+              "layout": [
+                80,
+                111,
+                315,
+                447
+              ],
+              "evaluations": 551,
+              "greedy_ms": null,
+              "mutation_evaluations": 551
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.167,
+              "score": [
+                100,
+                120,
+                -100
+              ],
+              "layout": [
+                350,
+                711,
+                808,
+                873
+              ],
+              "evaluations": 636,
+              "greedy_ms": null,
+              "mutation_evaluations": 636
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 60.04,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.018,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.041,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.033,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.064,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.069,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.043,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.127,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.027,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.026,
+              "score": null
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 90,
+          "coverage_range": [
+            75,
+            101
+          ],
+          "elapsed_ms_median": 60.11,
+          "greedy_ms_median": 34.85,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 60.091,
+              "score": [
+                95,
+                115,
+                -97
+              ],
+              "layout": [
+                172,
+                651,
+                711,
+                808
+              ],
+              "evaluations": 994,
+              "greedy_ms": 36.582,
+              "mutation_evaluations": 281,
+              "greedy_evaluations": 713,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 60.198,
+              "score": [
+                89,
+                128,
+                -98
+              ],
+              "layout": [
+                227,
+                263,
+                578,
+                602
+              ],
+              "evaluations": 1009,
+              "greedy_ms": 35.63,
+              "mutation_evaluations": 289,
+              "greedy_evaluations": 720,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 60.107,
+              "score": [
+                82,
+                113,
+                -99
+              ],
+              "layout": [
+                60,
+                177,
+                771,
+                800
+              ],
+              "evaluations": 912,
+              "greedy_ms": 34.084,
+              "mutation_evaluations": 264,
+              "greedy_evaluations": 648,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 60.086,
+              "score": [
+                75,
+                114,
+                -99
+              ],
+              "layout": [
+                321,
+                460,
+                632,
+                650
+              ],
+              "evaluations": 831,
+              "greedy_ms": 34.848,
+              "mutation_evaluations": 255,
+              "greedy_evaluations": 576,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 60.141,
+              "score": [
+                101,
+                118,
+                -92
+              ],
+              "layout": [
+                111,
+                439,
+                838,
+                888
+              ],
+              "evaluations": 996,
+              "greedy_ms": 34.167,
+              "mutation_evaluations": 301,
+              "greedy_evaluations": 695,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 60.093,
+              "score": [
+                87,
+                120,
+                -100
+              ],
+              "layout": [
+                177,
+                271,
+                353,
+                418
+              ],
+              "evaluations": 981,
+              "greedy_ms": 38.012,
+              "mutation_evaluations": 261,
+              "greedy_evaluations": 720,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 60.099,
+              "score": [
+                98,
+                130,
+                -100
+              ],
+              "layout": [
+                18,
+                88,
+                271,
+                691
+              ],
+              "evaluations": 855,
+              "greedy_ms": 35.481,
+              "mutation_evaluations": 250,
+              "greedy_evaluations": 605,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 60.173,
+              "score": [
+                97,
+                114,
+                -94
+              ],
+              "layout": [
+                111,
+                227,
+                315,
+                916
+              ],
+              "evaluations": 899,
+              "greedy_ms": 34.823,
+              "mutation_evaluations": 275,
+              "greedy_evaluations": 624,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 60.161,
+              "score": [
+                90,
+                116,
+                -95
+              ],
+              "layout": [
+                349,
+                704,
+                800,
+                873
+              ],
+              "evaluations": 1013,
+              "greedy_ms": 34.229,
+              "mutation_evaluations": 304,
+              "greedy_evaluations": 709,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "hybrid_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      }
+    },
+    {
+      "install_budget": 100,
+      "time_limit_ms": 100,
+      "methods": {
+        "greedy": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 100.08,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.075,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.083,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.036,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.088,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.096,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.062,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.027,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.068,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.137,
+              "score": null
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 102,
+          "coverage_range": [
+            95,
+            107
+          ],
+          "elapsed_ms_median": 100.22,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.186,
+              "score": [
+                100,
+                122,
+                -100
+              ],
+              "layout": [
+                201,
+                451,
+                470,
+                808
+              ],
+              "evaluations": 1150,
+              "greedy_ms": null,
+              "mutation_evaluations": 1150
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.209,
+              "score": [
+                104,
+                138,
+                -99
+              ],
+              "layout": [
+                103,
+                262,
+                585,
+                625
+              ],
+              "evaluations": 1111,
+              "greedy_ms": null,
+              "mutation_evaluations": 1111
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.22,
+              "score": [
+                95,
+                117,
+                -100
+              ],
+              "layout": [
+                642,
+                778,
+                808,
+                916
+              ],
+              "evaluations": 1144,
+              "greedy_ms": null,
+              "mutation_evaluations": 1144
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.225,
+              "score": [
+                102,
+                136,
+                -95
+              ],
+              "layout": [
+                149,
+                633,
+                838,
+                886
+              ],
+              "evaluations": 1187,
+              "greedy_ms": null,
+              "mutation_evaluations": 1187
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.303,
+              "score": [
+                107,
+                123,
+                -100
+              ],
+              "layout": [
+                111,
+                447,
+                585,
+                838
+              ],
+              "evaluations": 1177,
+              "greedy_ms": null,
+              "mutation_evaluations": 1177
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.245,
+              "score": [
+                100,
+                129,
+                -97
+              ],
+              "layout": [
+                172,
+                262,
+                633,
+                695
+              ],
+              "evaluations": 1117,
+              "greedy_ms": null,
+              "mutation_evaluations": 1117
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.278,
+              "score": [
+                100,
+                139,
+                -100
+              ],
+              "layout": [
+                25,
+                271,
+                691,
+                864
+              ],
+              "evaluations": 1092,
+              "greedy_ms": null,
+              "mutation_evaluations": 1092
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.475,
+              "score": [
+                107,
+                128,
+                -99
+              ],
+              "layout": [
+                111,
+                307,
+                601,
+                916
+              ],
+              "evaluations": 974,
+              "greedy_ms": null,
+              "mutation_evaluations": 974
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.146,
+              "score": [
+                102,
+                117,
+                -100
+              ],
+              "layout": [
+                350,
+                711,
+                808,
+                872
+              ],
+              "evaluations": 1069,
+              "greedy_ms": null,
+              "mutation_evaluations": 1069
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 0,
+          "coverage_median": null,
+          "coverage_range": null,
+          "elapsed_ms_median": 100.06,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.061,
+              "score": null
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.066,
+              "score": null
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.016,
+              "score": null
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.082,
+              "score": null
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.032,
+              "score": null
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.019,
+              "score": null
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.06,
+              "score": null
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.07,
+              "score": null
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.072,
+              "score": null
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 98,
+          "coverage_range": [
+            90,
+            107
+          ],
+          "elapsed_ms_median": 100.15,
+          "greedy_ms_median": 60.43,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 100.182,
+              "score": [
+                100,
+                122,
+                -100
+              ],
+              "layout": [
+                201,
+                451,
+                470,
+                808
+              ],
+              "evaluations": 1596,
+              "greedy_ms": 58.921,
+              "mutation_evaluations": 444,
+              "greedy_evaluations": 1152,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 100.097,
+              "score": [
+                98,
+                118,
+                -94
+              ],
+              "layout": [
+                111,
+                227,
+                262,
+                578
+              ],
+              "evaluations": 1626,
+              "greedy_ms": 60.428,
+              "mutation_evaluations": 441,
+              "greedy_evaluations": 1185,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 100.152,
+              "score": [
+                92,
+                115,
+                -100
+              ],
+              "layout": [
+                651,
+                778,
+                800,
+                916
+              ],
+              "evaluations": 1583,
+              "greedy_ms": 60.691,
+              "mutation_evaluations": 437,
+              "greedy_evaluations": 1146,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 100.154,
+              "score": [
+                90,
+                124,
+                -99
+              ],
+              "layout": [
+                320,
+                460,
+                633,
+                650
+              ],
+              "evaluations": 1563,
+              "greedy_ms": 59.45,
+              "mutation_evaluations": 458,
+              "greedy_evaluations": 1105,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 100.163,
+              "score": [
+                102,
+                116,
+                -96
+              ],
+              "layout": [
+                60,
+                111,
+                315,
+                439
+              ],
+              "evaluations": 1538,
+              "greedy_ms": 58.634,
+              "mutation_evaluations": 452,
+              "greedy_evaluations": 1086,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 100.227,
+              "score": [
+                96,
+                127,
+                -98
+              ],
+              "layout": [
+                5,
+                262,
+                632,
+                695
+              ],
+              "evaluations": 1568,
+              "greedy_ms": 62.879,
+              "mutation_evaluations": 416,
+              "greedy_evaluations": 1152,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 100.153,
+              "score": [
+                98,
+                130,
+                -100
+              ],
+              "layout": [
+                18,
+                88,
+                271,
+                691
+              ],
+              "evaluations": 1631,
+              "greedy_ms": 61.598,
+              "mutation_evaluations": 451,
+              "greedy_evaluations": 1180,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 100.083,
+              "score": [
+                107,
+                117,
+                -98
+              ],
+              "layout": [
+                80,
+                111,
+                315,
+                447
+              ],
+              "evaluations": 1532,
+              "greedy_ms": 58.746,
+              "mutation_evaluations": 459,
+              "greedy_evaluations": 1073,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 100.209,
+              "score": [
+                96,
+                115,
+                -100
+              ],
+              "layout": [
+                350,
+                711,
+                808,
+                874
+              ],
+              "evaluations": 1480,
+              "greedy_ms": 61.068,
+              "mutation_evaluations": 424,
+              "greedy_evaluations": 1056,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "hybrid_vs_mutation": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_greedy": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 2,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 0
+      }
+    },
+    {
+      "install_budget": 100,
+      "time_limit_ms": 200,
+      "methods": {
+        "greedy": {
+          "completed": 9,
+          "coverage_median": 106,
+          "coverage_range": [
+            106,
+            106
+          ],
+          "elapsed_ms_median": 154.93,
+          "greedy_ms_median": 154.91,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 151.258,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 151.237,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 133.187,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 133.146,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 154.931,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 154.912,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 159.778,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 159.762,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 178.937,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 178.917,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 157.334,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 157.319,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 147.826,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 147.809,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 145.199,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 145.18,
+              "mutation_evaluations": 0
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 155.076,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 2752,
+              "greedy_ms": 155.06,
+              "mutation_evaluations": 0
+            }
+          ]
+        },
+        "mutation": {
+          "completed": 9,
+          "coverage_median": 104,
+          "coverage_range": [
+            100,
+            109
+          ],
+          "elapsed_ms_median": 200.36,
+          "greedy_ms_median": null,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.256,
+              "score": [
+                102,
+                126,
+                -100
+              ],
+              "layout": [
+                193,
+                451,
+                478,
+                808
+              ],
+              "evaluations": 2123,
+              "greedy_ms": null,
+              "mutation_evaluations": 2123
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.268,
+              "score": [
+                108,
+                135,
+                -99
+              ],
+              "layout": [
+                18,
+                111,
+                263,
+                578
+              ],
+              "evaluations": 2052,
+              "greedy_ms": null,
+              "mutation_evaluations": 2052
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.411,
+              "score": [
+                100,
+                120,
+                -100
+              ],
+              "layout": [
+                201,
+                642,
+                808,
+                916
+              ],
+              "evaluations": 2081,
+              "greedy_ms": null,
+              "mutation_evaluations": 2081
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.361,
+              "score": [
+                106,
+                141,
+                -100
+              ],
+              "layout": [
+                149,
+                633,
+                846,
+                886
+              ],
+              "evaluations": 2115,
+              "greedy_ms": null,
+              "mutation_evaluations": 2115
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.34,
+              "score": [
+                107,
+                123,
+                -100
+              ],
+              "layout": [
+                111,
+                447,
+                585,
+                838
+              ],
+              "evaluations": 2062,
+              "greedy_ms": null,
+              "mutation_evaluations": 2062
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.424,
+              "score": [
+                103,
+                135,
+                -100
+              ],
+              "layout": [
+                2,
+                18,
+                478,
+                886
+              ],
+              "evaluations": 2035,
+              "greedy_ms": null,
+              "mutation_evaluations": 2035
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.291,
+              "score": [
+                102,
+                135,
+                -100
+              ],
+              "layout": [
+                7,
+                18,
+                271,
+                916
+              ],
+              "evaluations": 2181,
+              "greedy_ms": null,
+              "mutation_evaluations": 2181
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.419,
+              "score": [
+                109,
+                122,
+                -99
+              ],
+              "layout": [
+                111,
+                315,
+                439,
+                586
+              ],
+              "evaluations": 2165,
+              "greedy_ms": null,
+              "mutation_evaluations": 2165
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.466,
+              "score": [
+                104,
+                131,
+                -100
+              ],
+              "layout": [
+                14,
+                585,
+                711,
+                800
+              ],
+              "evaluations": 1974,
+              "greedy_ms": null,
+              "mutation_evaluations": 1974
+            }
+          ]
+        },
+        "hybrid": {
+          "completed": 9,
+          "coverage_median": 108,
+          "coverage_range": [
+            106,
+            114
+          ],
+          "elapsed_ms_median": 200.13,
+          "greedy_ms_median": 153.52,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.09,
+              "score": [
+                107,
+                124,
+                -99
+              ],
+              "layout": [
+                25,
+                111,
+                711,
+                846
+              ],
+              "evaluations": 3305,
+              "greedy_ms": 153.524,
+              "mutation_evaluations": 553
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.116,
+              "score": [
+                107,
+                136,
+                -100
+              ],
+              "layout": [
+                103,
+                633,
+                846,
+                850
+              ],
+              "evaluations": 3316,
+              "greedy_ms": 156.161,
+              "mutation_evaluations": 564
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.149,
+              "score": [
+                110,
+                138,
+                -100
+              ],
+              "layout": [
+                111,
+                625,
+                846,
+                886
+              ],
+              "evaluations": 3501,
+              "greedy_ms": 129.274,
+              "mutation_evaluations": 749
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.142,
+              "score": [
+                114,
+                140,
+                -100
+              ],
+              "layout": [
+                103,
+                633,
+                846,
+                916
+              ],
+              "evaluations": 3105,
+              "greedy_ms": 164.519,
+              "mutation_evaluations": 353
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.13,
+              "score": [
+                109,
+                134,
+                -100
+              ],
+              "layout": [
+                111,
+                625,
+                846,
+                917
+              ],
+              "evaluations": 3266,
+              "greedy_ms": 152.124,
+              "mutation_evaluations": 514
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.096,
+              "score": [
+                108,
+                133,
+                -98
+              ],
+              "layout": [
+                25,
+                103,
+                389,
+                846
+              ],
+              "evaluations": 3174,
+              "greedy_ms": 156.762,
+              "mutation_evaluations": 422
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.069,
+              "score": [
+                106,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                633,
+                709,
+                846
+              ],
+              "evaluations": 3146,
+              "greedy_ms": 160.422,
+              "mutation_evaluations": 394
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.197,
+              "score": [
+                114,
+                141,
+                -100
+              ],
+              "layout": [
+                103,
+                633,
+                846,
+                886
+              ],
+              "evaluations": 3404,
+              "greedy_ms": 142.754,
+              "mutation_evaluations": 652
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.198,
+              "score": [
+                107,
+                127,
+                -99
+              ],
+              "layout": [
+                111,
+                185,
+                711,
+                846
+              ],
+              "evaluations": 3358,
+              "greedy_ms": 147.169,
+              "mutation_evaluations": 606
+            }
+          ]
+        },
+        "adaptive": {
+          "completed": 9,
+          "coverage_median": 100,
+          "coverage_range": [
+            95,
+            107
+          ],
+          "elapsed_ms_median": 200.2,
+          "greedy_ms_median": 124.76,
+          "greedy_ready": 0,
+          "seed_adoptions": 0,
+          "runs": [
+            {
+              "seed": 0,
+              "elapsed_ms": 200.264,
+              "score": [
+                100,
+                122,
+                -100
+              ],
+              "layout": [
+                201,
+                451,
+                470,
+                808
+              ],
+              "evaluations": 3278,
+              "greedy_ms": 126.658,
+              "mutation_evaluations": 847,
+              "greedy_evaluations": 2431,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 1,
+              "elapsed_ms": 200.148,
+              "score": [
+                102,
+                123,
+                -99
+              ],
+              "layout": [
+                111,
+                227,
+                262,
+                585
+              ],
+              "evaluations": 3029,
+              "greedy_ms": 123.93,
+              "mutation_evaluations": 810,
+              "greedy_evaluations": 2219,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 2,
+              "elapsed_ms": 200.184,
+              "score": [
+                95,
+                117,
+                -100
+              ],
+              "layout": [
+                642,
+                778,
+                808,
+                916
+              ],
+              "evaluations": 2737,
+              "greedy_ms": 124.722,
+              "mutation_evaluations": 714,
+              "greedy_evaluations": 2023,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 3,
+              "elapsed_ms": 200.203,
+              "score": [
+                98,
+                131,
+                -99
+              ],
+              "layout": [
+                451,
+                633,
+                846,
+                883
+              ],
+              "evaluations": 3002,
+              "greedy_ms": 121.742,
+              "mutation_evaluations": 834,
+              "greedy_evaluations": 2168,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 4,
+              "elapsed_ms": 200.266,
+              "score": [
+                107,
+                123,
+                -100
+              ],
+              "layout": [
+                111,
+                447,
+                585,
+                838
+              ],
+              "evaluations": 2861,
+              "greedy_ms": 124.762,
+              "mutation_evaluations": 822,
+              "greedy_evaluations": 2039,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 5,
+              "elapsed_ms": 200.181,
+              "score": [
+                99,
+                132,
+                -98
+              ],
+              "layout": [
+                2,
+                18,
+                172,
+                851
+              ],
+              "evaluations": 2861,
+              "greedy_ms": 128.297,
+              "mutation_evaluations": 722,
+              "greedy_evaluations": 2139,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 6,
+              "elapsed_ms": 200.238,
+              "score": [
+                99,
+                128,
+                -100
+              ],
+              "layout": [
+                18,
+                80,
+                271,
+                699
+              ],
+              "evaluations": 2965,
+              "greedy_ms": 129.575,
+              "mutation_evaluations": 754,
+              "greedy_evaluations": 2211,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 7,
+              "elapsed_ms": 200.271,
+              "score": [
+                107,
+                128,
+                -99
+              ],
+              "layout": [
+                111,
+                307,
+                601,
+                916
+              ],
+              "evaluations": 3216,
+              "greedy_ms": 122.542,
+              "mutation_evaluations": 910,
+              "greedy_evaluations": 2306,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            },
+            {
+              "seed": 42,
+              "elapsed_ms": 200.148,
+              "score": [
+                102,
+                117,
+                -100
+              ],
+              "layout": [
+                350,
+                711,
+                808,
+                872
+              ],
+              "evaluations": 3056,
+              "greedy_ms": 124.871,
+              "mutation_evaluations": 824,
+              "greedy_evaluations": 2232,
+              "greedy_ready_ms": null,
+              "adopted_seed": false
+            }
+          ]
+        }
+      },
+      "hybrid_vs_greedy": {
+        "wins": 8,
+        "ties": 1,
+        "pairs": 9
+      },
+      "hybrid_vs_mutation": {
+        "wins": 8,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_greedy": {
+        "wins": 2,
+        "ties": 0,
+        "pairs": 9
+      },
+      "adaptive_vs_mutation": {
+        "wins": 0,
+        "ties": 1,
+        "pairs": 9
+      },
+      "adaptive_vs_hybrid": {
+        "wins": 0,
+        "ties": 0,
+        "pairs": 9
+      }
+    }
+  ],
+  "adaptive_schedule": {
+    "mutation_attempts": 24,
+    "greedy_evaluations": 48
+  },
+  "platform": "Windows",
+  "python": "3.13.14",
+  "numpy": "2.5.5"
+}

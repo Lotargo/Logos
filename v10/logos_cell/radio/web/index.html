@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logos · Радиопланирование</title>
+  <link rel="stylesheet" href="/radio/assets/radio.css">
+  <script src="/radio/assets/radio.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/radio">LOGOS<span> / </span>РАДИОПЛАНИРОВАНИЕ</a>
+    <a class="api-link" href="/docs">API ↗</a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="location">ХЕЛЬСИНКИ · ГОРОДСКОЙ ПИЛОТ</p>
+        <h1 id="title">Покрытие в Яткасаари</h1>
+      </div>
+      <div class="facts" id="facts">Загружаем геоданные…</div>
+    </section>
+    <div class="workspace">
+      <section class="map-panel" aria-label="Карта радиопокрытия">
+        <div class="map-toolbar">
+          <label>Сценарий<select id="scenario"></select></label>
+          <label>Конфигурация<select id="layout" disabled></select></label>
+          <div class="zoom" aria-label="Масштаб карты">
+            <button id="zoom-out" type="button" aria-label="Уменьшить">−</button>
+            <button id="zoom-in" type="button" aria-label="Увеличить">+</button>
+            <button id="zoom-fit" type="button" aria-label="Показать весь участок">⌑</button>
+          </div>
+        </div>
+        <div class="map-frame" id="map-frame">
+          <canvas id="map" role="img" aria-label="Городская карта с покрытиями зданий и кандидатами для антенн"></canvas>
+          <span class="north" aria-label="Север">↑ N</span>
+          <p id="map-label" class="map-label" hidden></p>
+        </div>
+        <div class="map-footer">
+          <div class="legend" aria-label="Легенда карты">
+            <span><i class="good"></i> Запас ≥ 3 дБ</span>
+            <span><i class="near"></i> Запас 0–3 дБ</span>
+            <span><i class="bad"></i> Ниже порога</span>
+            <span><i class="candidate"></i> Кандидат</span>
+          </div>
+          <a href="https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/make-better-use-of-geospatial-data/open-geographic-data">City of Helsinki · CC BY 4.0 ↗</a>
+        </div>
+      </section>
+      <aside aria-label="Параметры и результаты">
+        <form id="search" class="section">
+          <h2>Найти размещение</h2>
+          <div class="fields">
+            <label>Вышки<select id="towers" name="towers"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+            <label>Лимит оценок<select id="budget" name="budget"><option>320</option><option selected>1200</option><option>2400</option><option>4800</option><option>12000</option></select></label>
+          </div>
+          <label class="install-budget">Бюджет монтажа, у. е.
+            <input id="install-budget" name="install-budget" type="number" min="1" max="250" value="84" required aria-describedby="minimum-budget">
+            <small id="minimum-budget"></small>
+          </label>
+          <button type="submit" class="primary" id="submit" disabled>Запустить поиск</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </form>
+        <section class="section result" aria-labelledby="result-title">
+          <h2 id="result-title">Покрытие зданий</h2>
+          <div id="result"><p class="placeholder">Здесь появится сравнение вариантов.</p></div>
+        </section>
+        <section class="section" aria-labelledby="sites-title">
+          <h2 id="sites-title">Выбранные крыши</h2>
+          <ol id="stations" class="stations"></ol>
+        </section>
+        <details class="section model">
+          <summary>Как устроен расчёт</summary>
+          <p>Поиск меняет крышу, высоту мачты или азимут. Цель — покрыть больше зданий в худшем из трёх сценариев в пределах бюджета монтажа.</p>
+          <p>Одна точка на здание, на высоте 1,5 м. Покрытие требует RSSI ≥ −100 дБм и SINR ≥ 4 дБ. Высоты крыш оценены по этажности. Внешний шум и потери внутри зданий заданы сценариями.</p>
+          <p>Стоимость задана в условных единицах по этажности, площади крыши и высоте мачты. Азимут отсчитывается от севера сетки.</p>
+          <p id="source-date"></p>
+        </details>
+      </aside>
+    </div>
+    <section class="study-panel" id="timed-study" aria-labelledby="timed-title" hidden>
+      <div class="study-heading">
+        <h2 id="timed-title">Сравнение при одном лимите времени</h2>
+        <label>Лимит поиска<select id="timed-limit"></select></label>
+      </div>
+      <p class="study-note" id="timed-note"></p>
+      <div class="study-results" id="timed-results"></div>
+    </section>
+    <section class="study-panel" id="study-panel" aria-labelledby="study-title" hidden>
+      <div class="study-heading">
+        <h2 id="study-title">Сравнение алгоритмов</h2>
+        <label>Крыш-кандидатов<select id="study-pool"></select></label>
+      </div>
+      <p class="study-note" id="study-note"></p>
+      <div class="study-results" id="study-results"></div>
+    </section>
+  </main>
+</body>
+</html>

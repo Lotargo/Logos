@@ -2,6 +2,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, JsonValue
 
+from .radio.model import MAX_EVALUATIONS as RADIO_MAX_EVALUATIONS
+from .radio.model import MAX_TOWERS
+
 PROTOCOL_VERSION = "1"
 TRUTH_TABLE_ORDER = ("TT", "TF", "FT", "FF")
 MAX_AST_DEPTH = 6
@@ -32,7 +35,7 @@ Ast = Annotated[
 ]
 TruthTable = Annotated[list[bool], Field(min_length=4, max_length=4)]
 TaskId = Annotated[str, Field(pattern=TASK_ID_PATTERN)]
-Operation = Literal["boolean.evaluate", "boolean.synthesize"]
+Operation = Literal["boolean.evaluate", "boolean.synthesize", "radio.plan"]
 TaskStatus = Literal["queued", "running", "succeeded", "failed"]
 
 
@@ -63,7 +66,22 @@ class SynthesisTask(StrictModel):
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
 
 
-Task = Annotated[EvaluationTask | SynthesisTask, Field(discriminator="operation")]
+class RadioInput(StrictModel):
+    case_revision: str = Field(pattern=r"^helsinki-[0-9a-f]{16}$")
+    towers: int = Field(default=2, ge=1, le=MAX_TOWERS)
+    install_budget: int | None = Field(default=None, ge=1, le=250)
+
+
+class RadioTask(StrictModel):
+    task_id: TaskId | None = None
+    operation: Literal["radio.plan"]
+    input: RadioInput
+    max_evaluations: int = Field(default=320, ge=1, le=RADIO_MAX_EVALUATIONS)
+    seed: int = Field(default=42, ge=0, le=2**32 - 1)
+
+
+BooleanTask = EvaluationTask | SynthesisTask
+Task = Annotated[BooleanTask | RadioTask, Field(discriminator="operation")]
 
 
 class Verification(StrictModel):
@@ -88,9 +106,39 @@ class TaskError(StrictModel):
     message: str
 
 
+class RadioSite(StrictModel):
+    building_index: int
+    mast_m: int
+    azimuth_deg: int | None = None
+    install_cost: int | None = None
+
+
+class RadioLayout(StrictModel):
+    sites: list[RadioSite]
+    install_cost: int | None = None
+    coverage: list[int]
+    margin_db: list[list[float]]
+
+
+class RadioResult(StrictModel):
+    engine: Literal["logos-radio-v1", "logos-radio-v2"]
+    case_revision: str
+    install_budget: int | None = None
+    plan: RadioLayout
+    baseline: RadioLayout
+    evaluations: int
+    baseline_evaluations: int
+    trace: list[list[int]]
+    duration_ms: float
+    baseline_duration_ms: float | None = None
+
+
+Result = Annotated[BooleanResult | RadioResult, Field(discriminator="engine")]
+
+
 class TaskView(StrictModel):
     task_id: TaskId
     operation: Operation
     status: TaskStatus
-    result: BooleanResult | None = None
+    result: Result | None = None
     error: TaskError | None = None

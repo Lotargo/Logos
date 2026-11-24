@@ -6,6 +6,8 @@ from hypercorn.asyncio import serve
 from hypercorn.config import Config
 
 from .engine import V7BooleanEngine
+from .radio.model import CASE_DIR
+from .radio.runner import RadioPlanner
 from .service import create_app
 from .store import TaskStore
 
@@ -16,6 +18,7 @@ def main() -> None:
     parser.add_argument("--port", default=8710, type=int)
     parser.add_argument("--ssl-certfile", type=Path, help="PEM certificate chain for HTTPS.")
     parser.add_argument("--ssl-keyfile", type=Path, help="PEM private key for HTTPS.")
+    parser.add_argument("--radio-case", type=Path, default=CASE_DIR, help="Directory containing the radio case snapshot.")
     parser.add_argument(
         "--database", type=Path,
         default=Path(__file__).resolve().parents[1] / ".state" / "tasks.sqlite3",
@@ -37,7 +40,7 @@ def main() -> None:
     config.errorlog = "-"
     config.certfile = args.ssl_certfile
     config.keyfile = args.ssl_keyfile
-    app = create_app(TaskStore(args.database), engine)
+    app = create_app(TaskStore(args.database), engine, RadioPlanner(args.radio_case))
     asyncio.run(serve(app, config))
 
 
