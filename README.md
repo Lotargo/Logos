@@ -7,6 +7,8 @@
 **Primary stable line:** `v7`  
 **Experimental line:** `v9`
 
+**HTTP service prototype:** [`v10`](v10/README.md)
+
 Logos is a family of experimental engines for structured hypothesis search, program/formula synthesis, and neuro-symbolic verification. The project explores how candidate structures can be generated, mutated, evaluated, repaired, and audited using a combination of symbolic representations, formal validators, evolutionary search, and numerical backends.
 
 The research focuses on AST search, formal validators, penalty functions, program synthesis, symbolic regression, integrity auditing, and reproducible verification.
@@ -20,6 +22,7 @@ Logos/
 ├── v7/    # Stable neuro-symbolic evolutionary engine line
 ├── v8/    # Intermediate audit / vulnerability exploration line
 ├── v9/    # Experimental first-principle Logos-oriented line
+├── v10/   # Standalone HTTP cell backed by v7
 └── docs/  # Reports, audits, figures, and supporting material
 ```
 
@@ -40,6 +43,10 @@ v7 is best understood as a **domain-specified neuro-symbolic evolutionary synthe
 ### v9
 
 `v9` is the more experimental line. Its goal is to reduce hardcoded scaffolding and move closer to first-principle emergence. This increases scientific interest but also increases instability, search cost, and the need for stronger verification.
+
+### v10
+
+[`Logos Cell`](v10/README.md) exposes v7's Boolean mutation and evaluation primitives through a task-based HTTP/JSON API. A host can discover capabilities, submit a budgeted search, and retrieve the candidate and truth-table verification from a persistent task store.
 
 ---
 
