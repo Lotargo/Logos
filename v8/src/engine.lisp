@@ -23,6 +23,7 @@
 (defvar *current-dataset* nil)
 (defvar *regression-vars* nil)
 
+(load "shared/scoring.lisp")
 (load "v8/src/meta_evolve.lisp")
 
 (defun detect-regression-vars (csv-file)
@@ -148,34 +149,23 @@
            (format nil "~A(~{~A~^, ~})" prolog-op (mapcar #'lisp-to-prolog args))))))))
 
 (defun check-with-prolog (ast domain proc-cell &optional (mode :target))
-  "Sends the AST to the running SWI-Prolog daemon with a 1.0s timeout.
-   Returns the penalty score (a float between 0.0 and 1000.0) if successful, or 1000.0 if failed."
+  "Evaluate once. A transport error invalidates the process and the candidate."
   (let* ((proc (car proc-cell))
          (prepared-ast (if (eq domain :curry_howard) (generate-proof ast) ast))
-         (prolog-term (lisp-to-prolog prepared-ast))
-         (query (format nil "censor(~A, ~A, ~A, Penalty)." (string-downcase (symbol-name mode)) (string-downcase (symbol-name domain)) prolog-term)))
-    ;; Re-inject active dataset and active variables if regression
-    (when (eq domain :regression)
-      (when (and (boundp '*current-dataset*) *current-dataset*)
-         (let* ((actual-vars (remove-if (lambda (v) (search "ADF" (symbol-name v))) *current-variables*))
-                (combined-query (format nil "retractall(active_dataset(_)), assertz(active_dataset('~A')), retractall(regression_vars(_)), assertz(regression_vars([~{~A~^, ~}]))." 
-                                      *current-dataset* 
-                                      (mapcar (lambda (v) (string-downcase (symbol-name v))) actual-vars))))
-           (handler-case
-              (sb-ext:with-timeout 1.0
-                (format (uiop:process-info-input proc) "~A~%" combined-query)
-                (force-output (uiop:process-info-input proc))
-                (read-line (uiop:process-info-output proc) nil :eof))
-              (error (e) nil)))))
+         (term (lisp-to-prolog prepared-ast))
+         (regression-p (eq domain :regression))
+         (query (if regression-p
+                    (regression-query (or *current-dataset* "v8/data/anomaly_data.csv")
+                                      *regression-vars* term)
+                    (format nil "censor(~A, ~A, ~A, Penalty)."
+                            (string-downcase (symbol-name mode))
+                            (string-downcase (symbol-name domain)) term))))
     (handler-case
-        (sb-ext:with-timeout 1.0 ; 1.0 second (1000 milliseconds)
-          (format (uiop:process-info-input proc) "~A~%" query)
+        (sb-ext:with-timeout 1.0
+          (write-line query (uiop:process-info-input proc))
           (force-output (uiop:process-info-input proc))
-          (let ((response (read-line (uiop:process-info-output proc) nil :eof)))
-            (if (and (stringp response) (not (eq response :eof)))
-                (or (ignore-errors (read-from-string (string-trim '(#\Space #\Tab #\Return #\Newline #\") response)))
-                    1000.0)
-                1000.0)))
+          (checked-penalty (read-line (uiop:process-info-output proc) nil :eof)
+                           regression-p ast))
       (sb-ext:timeout ()
         (format t "[TIMEOUT] Prolog daemon hung on query: ~A. Forcefully restarting...~%" query)
         (ignore-errors (uiop:terminate-process proc :urgent t))
@@ -216,6 +206,9 @@
                                       :input :stream
                                       :output :stream))
            (proc-cell (list proc))
+           (*worker-expansions* nil)
+           (*regression-best* (when (eq domain :regression)
+                                (make-regression-best :ast base-ast)))
            (best-ast base-ast)
            (current-mode (if (eq *novelty-search-mode* t) :novelty :target))
            (best-penalty (check-with-prolog base-ast domain proc-cell current-mode))
@@ -285,7 +278,7 @@
                      (sb-thread:with-mutex (mutex)
                        (unless (member best-ast pool :test #'equal)
                          (when (< (length pool) 5)
-                           (setf (aref migration-pools target-idx) (cons best-ast pool))
+                           (setf (aref migration-pools target-idx) (cons (portable-candidate best-ast) pool))
                            (format t "[Thread ~D] Migrated best AST to Thread ~D: ~A~%" thread-id (1+ target-idx) best-ast)))))
                    
                    (let* ((our-idx (1- thread-id))
@@ -315,7 +308,10 @@
         (format (uiop:process-info-input active-proc) "quit~%")
         (ignore-errors (force-output (uiop:process-info-input active-proc)))
         (uiop:wait-process active-proc))
-      (cons best-ast actual-iters))))
+      (cons (if *regression-best*
+                (regression-best-ast *regression-best*)
+                (portable-candidate best-ast))
+            actual-iters))))
 
 (defun synthesize-hybrids (winners domain desired-hybrids max-iterations)
   (when (< (length winners) 2)

@@ -1,5 +1,5 @@
 % daemon.pl - Persistent Prolog process for Logos worker threads
-% Reads queries from stdin, evaluates them, prints 'true' or 'false' to stdout.
+% One response per line. A score reply is distinct from a setup acknowledgement.
 
 :- consult('rules.pl').
 
@@ -9,10 +9,12 @@ daemon :-
     ->  halt
     ;   Line == "quit"
     ->  halt
-    ;   (term_string(Query, Line) -> true ; Query = fail),
+    ;   (catch(term_string(Query, Line), _, fail) -> true ; Query = fail),
         (   catch(Query, Error, (print_message(error, Error), write(user_error, 'Error executing query\n'), fail))
         ->  % Extract the Penalty value from the unified censor(Domain, AST, Penalty) query and print it
-            (   Query = censor(_, _, _, Penalty)
+            (   Query = score_regression(_, _, _, Penalty)
+            ->  format('score ~w~n', [Penalty])
+            ;   Query = censor(_, _, _, Penalty)
             ->  format('~w~n', [Penalty])
             ;   write('0.0\n')
             )

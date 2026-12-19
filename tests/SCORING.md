@@ -22,11 +22,35 @@ A score of zero means the selected evaluator found no penalty under its own rule
 - **v10** uses the v7 worker for Boolean search. [Logos Cell](../v10/logos_cell/engine.py) counts differences between observed and requested truth tables. The [service tests](../v10/tests/test_cell.py) also cover radio and quarry examples. The [Lean examples](../proofs/README.md) cover specific Boolean statements.
 - **Historical reports** have not been independently reproduced. The v8 and v9 chart generators for LENR, singularities, the Hamiltonian and entropy synthesize curves from formulas and noise. The plots illustrate scenarios. They cannot establish convergence. Existing image files remain unchanged.
 
+## Regression in v8 and v9
+
+The [shared evaluator](../shared/regression.pl) reads the last column as the
+target. Numeric tables retain their first row. Inputs are available by position
+(`v1`, `v2`, ...) and by CSV header or an optional adjacent `.columns` file
+with a single row of input names. Explicit schemas must match in order.
+Only the regression schema, never the mutation vocabulary, travels with the
+candidate. The daemon prefixes each regression reply with `score `.
+
+Use `regression_metrics(Path, Names, AST, SSE, Complexity, Penalty)` with an
+atom path and a list of input names (or `[]` for automatic binding) to inspect
+the sum of squared residuals and size charge separately. Each AST node costs
+`0.01 * (1 + sigma)` in v8 and `0.01 * log(1 + sigma)` in v9, where sigma is
+the population standard deviation of the target. Repeated subexpressions
+pay for their nodes. They do not invalidate a fit.
+
+For total cost C up to 500 the penalty is C. Above 500 the monotone transform
+`1000 - 500 / (1 + log(C / 500))` leaves room for large finite costs below
+the failure value 1000. Missing inputs, unsupported operations and undefined
+values on any row fail the entire candidate. Workers retain the lowest
+penalty seen, including the starting expression. Use independent RMSE and
+compare with that start when measuring what the search actually learned.
+
 ## Reproduce the checks
 
 Run from the repository root with Python, SWI-Prolog and SBCL on PATH. Keep the shared directory next to the version directories. The service tests also require uv.
 
 ```sh
+python tests/test_regression.py -v
 python tests/test_scoring.py -v
 sbcl --noinform --no-sysinit --no-userinit --script v7/tests/domain_smoke.lisp
 sbcl --noinform --no-sysinit --no-userinit --script tests/operator_smoke.lisp v8

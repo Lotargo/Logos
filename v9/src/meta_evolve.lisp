@@ -85,6 +85,7 @@
               (when (inject-prolog-rule proc-cell rule)
                 (if (= score (funcall check-fn candidate domain proc-cell :target))
                     (progn
+                      (push (cons candidate body) *worker-expansions*)
                       (pushnew op *current-operators*)
                       (push rule *discovered-axioms*)
                       (values candidate score rule))
