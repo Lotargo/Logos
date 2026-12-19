@@ -22,6 +22,51 @@ A score of zero means the selected evaluator found no penalty under its own rule
 - **v10** uses the v7 worker for Boolean search. [Logos Cell](../v10/logos_cell/engine.py) counts differences between observed and requested truth tables. The [service tests](../v10/tests/test_cell.py) also cover radio and quarry examples. The [Lean examples](../proofs/README.md) cover specific Boolean statements.
 - **Historical reports** have not been independently reproduced. The v8 and v9 chart generators for LENR, singularities, the Hamiltonian and entropy synthesize curves from formulas and noise. The plots illustrate scenarios. They cannot establish convergence. Existing image files remain unchanged.
 
+## Unified search in v7, v8 and v9
+
+The [task checker](../shared/unified_task.pl) receives the fixed starting
+expression and the proposed solution on every evaluation. Its goal is to
+preserve the specified behavior while repairing broken components.
+The earlier extensible grammar remains available for diagnostics only.
+
+| Call | Meaning |
+| --- | --- |
+| `censor(structure,unified,AST,P)` | Structural score, including registered aliases |
+| `censor(target,unified,AST,P)` | Missing task, returns 1000 |
+| `censor(target,unified(Goal),AST,P)` | Check AST against Goal |
+| `score_unified(Goal,AST,P)` | Same check, with a tagged reply in the daemon |
+
+The Lisp worker binds `*unified-goal*` to the serialized seed and retains its
+best measured candidate independently of exploratory moves. The parent
+checks candidates in a fresh daemon before collecting winners, creating ADFs
+or reporting discoveries. Hybrid checks keep the same goal. For a standalone
+call to `check-with-prolog`, bind `*unified-goal*` to `(lisp-to-prolog seed)`.
+Use `:structure` for a standalone grammar check with no goal.
+
+Supported obligations include the following.
+
+- `add` represents two required components in either order. `sub` keeps
+  their order. Both components must pass. Dropping the outer operation fails.
+- A circuit must prepare the same two-qubit state from |00⟩ up to global
+  phase. Supported gates are H, X, Y, Z, CNOT, oracle and sequential
+  composition. The checker uses integer amplitudes and cross products.
+  It does not certify equality of two unitaries on arbitrary inputs.
+- A Carnot pair must preserve both reservoir values and have hot > cold > 0.
+  Following [thermo.pl](../v7/engine/thermo.pl), t_hot and t_cold denote
+  500 K and 300 K. Only the broken zero hot slot in a goal means repair to
+  the defined hot reservoir. An explicitly positive hot value stays fixed.
+- Logic over p and q is compared on all four truth assignments. Numeric
+  literals compare by value. Unrecognized obligations cannot earn zero.
+
+For example, the grand experiment provides a working Bell circuit and a
+broken Carnot pair. Its input receives 500. Keeping the state and repairing
+the hot reservoir earns zero. A lone sine, a cosine or an invented operator
+with no verified expansion cannot replace the pair. A winning repair does
+not constitute discovery of a Bell circuit. The score is a fraction of
+failed obligations, scaled by 1000. A partial candidate is diagnostic only.
+This interface does not infer a goal from free text or from an arbitrary
+malformed seed. New task families require explicit semantics and tests.
+
 ## Regression in v8 and v9
 
 The [shared evaluator](../shared/regression.pl) reads the last column as the
@@ -50,6 +95,10 @@ compare with that start when measuring what the search actually learned.
 Run from the repository root with Python, SWI-Prolog and SBCL on PATH. Keep the shared directory next to the version directories. The service tests also require uv.
 
 ```sh
+python tests/test_unified.py -v
+sbcl --noinform --no-sysinit --no-userinit --script tests/unified_smoke.lisp v7
+sbcl --noinform --no-sysinit --no-userinit --script tests/unified_smoke.lisp v8
+sbcl --noinform --no-sysinit --no-userinit --script tests/unified_smoke.lisp v9
 python tests/test_regression.py -v
 python tests/test_scoring.py -v
 sbcl --noinform --no-sysinit --no-userinit --script v7/tests/domain_smoke.lisp

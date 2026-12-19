@@ -62,7 +62,7 @@ LATER = [
 class Scoring(unittest.TestCase):
     def check_version(self, daemon, extra):
         cases = COMMON + extra
-        queries = [f"censor(target,{d},{ast},P)." for d, ast, _ in cases]
+        queries = [f"censor({'structure' if d == 'unified' else 'target'},{d},{ast},P)." for d, ast, _ in cases]
         for (domain, ast, expected), actual in zip(cases, scores(daemon, queries)):
             with self.subTest(domain=domain, ast=ast):
                 self.assertEqual(actual, expected)
@@ -114,7 +114,7 @@ class Scoring(unittest.TestCase):
     def test_registered_rules(self):
         # The unknown operator must fail again once its actual rule is removed.
         rule = "(unified_eval(probe(X),P) :- unified_eval(add(X,0),P))"
-        query = "censor(target,unified,probe(2),P)."
+        query = "censor(structure,unified,probe(2),P)."
         for version in ("v8", "v9"):
             with self.subTest(version=version):
                 self.assertEqual(scores(f"{version}/prolog/daemon.pl", [

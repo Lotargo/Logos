@@ -365,6 +365,8 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
           (simd-regression-eligible-p (second ast))
           (simd-regression-eligible-p (third ast))))))
 
+(load "shared/unified_task.lisp")
+
 (defun check-with-prolog (ast domain proc-cell &optional (mode :target))
   "Sends the AST to the running SWI-Prolog daemon with a 1.0s timeout.
    Returns the penalty score (a float between 0.0 and 1000.0) if successful, or 1000.0 if failed.
@@ -392,18 +394,25 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
           1000.0))))
   ;; Standard Prolog path for all other domains/modes
   (let* ((proc (car proc-cell))
-         (prepared-ast (if (eq domain :curry_howard) (generate-proof ast) ast))
+         (task-p (and (eq domain :unified) *unified-goal*))
+         (prepared-ast (cond ((eq domain :curry_howard) (generate-proof ast))
+                             (t ast)))
          (prolog-term (lisp-to-prolog prepared-ast))
-         (query (format nil "censor(~A, ~A, ~A, Penalty)." (string-downcase (symbol-name mode)) (string-downcase (symbol-name domain)) prolog-term)))
+         (query (if task-p
+                    (task-query prolog-term)
+                    (format nil "censor(~A, ~A, ~A, Penalty)."
+                            (string-downcase (symbol-name mode))
+                            (string-downcase (symbol-name domain)) prolog-term))))
     (handler-case
         (sb-ext:with-timeout 1.0 ; 1.0 second (1000 milliseconds)
           (format (uiop:process-info-input proc) "~A~%" query)
           (force-output (uiop:process-info-input proc))
           (let ((response (read-line (uiop:process-info-output proc) nil :eof)))
-            (if (and (stringp response) (not (eq response :eof)))
-                (or (ignore-errors (read-from-string (string-trim '(#\Space #\Tab #\Return #\Newline #\") response)))
-                    1000.0)
-                1000.0)))
+            (cond (task-p (task-response response prepared-ast))
+                  ((stringp response)
+                   (or (ignore-errors (read-from-string (string-trim '(#\Space #\Tab #\Return #\Newline #\") response)))
+                       1000.0))
+                  (t 1000.0))))
       (sb-ext:timeout ()
         (format t "[TIMEOUT] Prolog daemon hung on query: ~A. Forcefully restarting...~%" query)
         (ignore-errors (uiop:terminate-process proc :urgent t))
@@ -472,6 +481,8 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
                                       :input :stream
                                       :output :stream))
            (proc-cell (list proc))
+           (*unified-goal* (when (eq domain :unified) (lisp-to-prolog base-ast)))
+           (*unified-best* (when *unified-goal* (make-task-best :ast base-ast)))
             (best-ast base-ast)
             ;; Saved target best — protected from novelty mode overwrites
             (saved-best-ast base-ast)
@@ -612,7 +623,7 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
         (format (uiop:process-info-input active-proc) "quit~%")
         (ignore-errors (force-output (uiop:process-info-input active-proc)))
         (uiop:wait-process active-proc))
-      (cons best-ast actual-iters))))
+      (cons (if *unified-best* (task-best-ast *unified-best*) best-ast) actual-iters))))
 
 (defun synthesize-hybrids (winners domain desired-hybrids max-iterations)
   (when (< (length winners) 2)
@@ -653,7 +664,8 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
   (format t "Base AST: ~A~%" base-ast)
   (format t "Threads: ~D~%" num-threads)
 
-  (let* ((start-time (get-internal-real-time))
+  (let* ((*unified-goal* (when (eq domain :unified) (lisp-to-prolog base-ast)))
+         (start-time (get-internal-real-time))
          (migration-pools (make-array num-threads :initial-element nil))
          (migration-mutexes (map 'vector (lambda (x) (declare (ignore x)) (sb-thread:make-mutex)) (make-list num-threads)))
          (threads (loop for i from 1 to num-threads
@@ -665,7 +677,7 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
          (end-time (get-internal-real-time))
          (elapsed-seconds (/ (- end-time start-time) (coerce internal-time-units-per-second 'double-float)))
          (total-iterations (loop for res in thread-results sum (cdr res)))
-         (winners (remove-duplicates (remove nil (mapcar #'car thread-results)) :test #'equal)))
+         (winners (verified-winners thread-results domain "v7/engine/daemon.pl")))
 
     ;; Dynamic Subroutine Extraction: Register successful island winners as new ADF symbols
     ;; Skip for synthesis — gate args must be atom qubits, not subexpressions

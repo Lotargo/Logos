@@ -16,7 +16,9 @@ daemon :-
     ->  halt
     ;   (term_string(Query, Line) -> true ; Query = fail),
         (   catch(Query, Error, (print_message(error, Error), write(user_error, 'Error executing query\n'), fail))
-        ->  (   Query = censor(_, _, _, Penalty)
+        ->  (   Query = score_unified(_, _, Penalty)
+            ->  format('task ~w~n', [Penalty])
+            ;   Query = censor(_, _, _, Penalty)
             ->  format('~w~n', [Penalty])
             ;   write('0.0\n')
             )

@@ -148,24 +148,31 @@
                             (t (string-downcase (symbol-name op))))))
            (format nil "~A(~{~A~^, ~})" prolog-op (mapcar #'lisp-to-prolog args))))))))
 
+(load "shared/unified_task.lisp")
+
 (defun check-with-prolog (ast domain proc-cell &optional (mode :target))
   "Evaluate once. A transport error invalidates the process and the candidate."
   (let* ((proc (car proc-cell))
-         (prepared-ast (if (eq domain :curry_howard) (generate-proof ast) ast))
+         (task-p (and (eq domain :unified) *unified-goal*))
+         (prepared-ast (cond ((eq domain :curry_howard) (generate-proof ast))
+                             (task-p (portable-candidate ast))
+                             (t ast)))
          (term (lisp-to-prolog prepared-ast))
          (regression-p (eq domain :regression))
-         (query (if regression-p
-                    (regression-query (or *current-dataset* "v8/data/anomaly_data.csv")
-                                      *regression-vars* term)
-                    (format nil "censor(~A, ~A, ~A, Penalty)."
-                            (string-downcase (symbol-name mode))
-                            (string-downcase (symbol-name domain)) term))))
+         (query (cond (task-p (task-query term))
+                      (regression-p
+                       (regression-query (or *current-dataset* "v8/data/anomaly_data.csv")
+                                         *regression-vars* term))
+                      (t (format nil "censor(~A, ~A, ~A, Penalty)."
+                                 (string-downcase (symbol-name mode))
+                                 (string-downcase (symbol-name domain)) term)))))
     (handler-case
         (sb-ext:with-timeout 1.0
           (write-line query (uiop:process-info-input proc))
           (force-output (uiop:process-info-input proc))
-          (checked-penalty (read-line (uiop:process-info-output proc) nil :eof)
-                           regression-p ast))
+          (let ((response (read-line (uiop:process-info-output proc) nil :eof)))
+            (if task-p (task-response response prepared-ast)
+                (checked-penalty response regression-p ast))))
       (sb-ext:timeout ()
         (format t "[TIMEOUT] Prolog daemon hung on query: ~A. Forcefully restarting...~%" query)
         (ignore-errors (uiop:terminate-process proc :urgent t))
@@ -206,6 +213,8 @@
                                       :input :stream
                                       :output :stream))
            (proc-cell (list proc))
+           (*unified-goal* (when (eq domain :unified) (lisp-to-prolog base-ast)))
+           (*unified-best* (when *unified-goal* (make-task-best :ast base-ast)))
            (*worker-expansions* nil)
            (*regression-best* (when (eq domain :regression)
                                 (make-regression-best :ast base-ast)))
@@ -308,9 +317,9 @@
         (format (uiop:process-info-input active-proc) "quit~%")
         (ignore-errors (force-output (uiop:process-info-input active-proc)))
         (uiop:wait-process active-proc))
-      (cons (if *regression-best*
-                (regression-best-ast *regression-best*)
-                (portable-candidate best-ast))
+      (cons (cond (*unified-best* (task-best-ast *unified-best*))
+                  (*regression-best* (regression-best-ast *regression-best*))
+                  (t (portable-candidate best-ast)))
             actual-iters))))
 
 (defun synthesize-hybrids (winners domain desired-hybrids max-iterations)
@@ -350,7 +359,8 @@
   (format t "Base AST: ~A~%" base-ast)
   (format t "Threads: ~D~%" num-threads)
 
-  (let* ((start-time (get-internal-real-time))
+  (let* ((*unified-goal* (when (eq domain :unified) (lisp-to-prolog base-ast)))
+         (start-time (get-internal-real-time))
          (migration-pools (make-array num-threads :initial-element nil))
          (migration-mutexes (map 'vector (lambda (x) (declare (ignore x)) (sb-thread:make-mutex)) (make-list num-threads)))
          (threads (loop for i from 1 to num-threads
@@ -362,7 +372,7 @@
          (end-time (get-internal-real-time))
          (elapsed-seconds (/ (- end-time start-time) (coerce internal-time-units-per-second 'double-float)))
          (total-iterations (loop for res in thread-results sum (cdr res)))
-         (winners (remove-duplicates (remove nil (mapcar #'car thread-results)) :test #'equal)))
+         (winners (verified-winners thread-results domain "v8/prolog/daemon.pl")))
 
     ;; Dynamic Subroutine Extraction: Register successful island winners as new ADF symbols
     (dolist (w winners)

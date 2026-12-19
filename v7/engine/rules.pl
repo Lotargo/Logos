@@ -20,7 +20,13 @@
 :- dynamic unified_eval/2.
 :- use_module('../../shared/score_checks.pl').
 
-% Master dispatcher entry point from daemon
+% A structural check alone cannot certify a task. Keep that API explicit.
+:- use_module('../../shared/unified_task.pl').
+
+censor(structure, unified, AST, Penalty) :- !, unified_censor(AST,Penalty).
+censor(Mode, unified(Goal), AST, Penalty) :- !,
+    (memberchk(Mode,[target,novelty]) -> score_unified(Goal,AST,Penalty) ; Penalty = 1000.0).
+
 censor(Mode, Domain, AST, Penalty) :-
     (   Mode == target
     ->  target_censor(Domain, AST, Penalty)
@@ -155,9 +161,7 @@ target_censor(synthesis, AST, Penalty) :-
     !,
     synthesis_censor(AST, Penalty).
 
-target_censor(unified, AST, Penalty) :-
-    !,
-    unified_censor(AST, Penalty).
+target_censor(unified, _, 1000.0) :- !.  % No goal supplied
 
 unified_censor(AST, Penalty) :-
     % Reject missing rules at the boundary, after registered extensions can run.

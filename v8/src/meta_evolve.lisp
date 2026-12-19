@@ -83,7 +83,8 @@
                    (rule (format nil "unified_eval(~A, P) :- unified_eval(~A, P)"
                                  (lisp-to-prolog candidate) (lisp-to-prolog body))))
               (when (inject-prolog-rule proc-cell rule)
-                (if (= score (funcall check-fn candidate domain proc-cell :target))
+                (if (let ((*worker-expansions* (acons candidate body *worker-expansions*)))
+                    (= score (funcall check-fn candidate domain proc-cell :target)))
                     (progn
                       (push (cons candidate body) *worker-expansions*)
                       (pushnew op *current-operators*)

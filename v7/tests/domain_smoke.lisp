@@ -48,7 +48,7 @@
                          (:unified (add 1 2) 0)
                          (:unified (add 1 (carnot 0 300)) 1000)))
            (destructuring-bind (domain ast expected) test
-             (let ((penalty (check-with-prolog ast domain cell :target)))
+             (let ((penalty (check-with-prolog ast domain cell (if (eq domain :unified) :structure :target))))
                (format t "CHECK ~a ~s => ~a~%" domain ast penalty)
                (assert (= expected penalty))))))
     (let ((active (car cell)))
