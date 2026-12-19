@@ -363,4 +363,4 @@ When selecting which discovered ADF (Automatic Defined Function) to inject into 
 
 ## License
 
-Internal research project. All rights reserved.
+Logos v9 is available under the [MIT License](../LICENSE).

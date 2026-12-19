@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use Logos in your work, please credit Lotargo and cite the version or commit you used."
+title: "Logos"
+type: software
+authors:
+  - name: "Lotargo"
+    website: "https://github.com/Lotargo"
+repository-code: "https://github.com/Lotargo/Logos"
+url: "https://github.com/Lotargo/Logos"
+license: MIT

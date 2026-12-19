@@ -1,318 +1,85 @@
-# Logos Research Engine
+# Logos
 
-> Experimental neuro-symbolic and evolutionary synthesis research project.
+Logos searches for programs, formulas and plans that satisfy a set of constraints. You define what a good answer looks like, which operations the search can use and how many candidates it can try.
 
-**Repository:** [`Lotargo/Logos`](https://github.com/Lotargo/Logos)  
-**Status:** research prototype family  
-**Primary stable line:** `v7`  
-**Experimental line:** `v9`
+In a Boolean synthesis task, the input is a truth table and the output is an expression. In a radio planning task, the input is a map and an installation budget. The output is a set of rooftop sites and antenna settings, with coverage estimates for three scenarios.
 
-**HTTP service prototype:** [`v10`](v10/README.md)
+## Try Logos locally
 
-Logos is a family of experimental engines for structured hypothesis search, program/formula synthesis, and neuro-symbolic verification. The project explores how candidate structures can be generated, mutated, evaluated, repaired, and audited using a combination of symbolic representations, formal validators, evolutionary search, and numerical backends.
+The [v10 service](v10/README.md) includes two interactive maps and an HTTP API. The example datasets ship with the repository.
 
-The research focuses on AST search, formal validators, penalty functions, program synthesis, symbolic regression, integrity auditing, and reproducible verification.
+Install [uv](https://docs.astral.sh/uv/), Python 3.11 or later with SQLite 3.35 or later, [SBCL](https://www.sbcl.org/) and [SWI-Prolog](https://www.swi-prolog.org/). Make sure `sbcl` and `swipl` are on your `PATH`.
 
----
-
-## Project map
-
-```text
-Logos/
-├── v7/    # Stable neuro-symbolic evolutionary engine line
-├── v8/    # Intermediate audit / vulnerability exploration line
-├── v9/    # Experimental first-principle Logos-oriented line
-├── v10/   # Standalone HTTP cell backed by v7
-└── docs/  # Reports, audits, figures, and supporting material
+```sh
+git clone https://github.com/Lotargo/Logos.git
+cd Logos
+uv run --project v10 --locked python -m v10.logos_cell
 ```
 
-### v7
+With the service running, open one of these pages on your machine.
 
-`v7` is the most portfolio-ready and operationally stable line. It is built around a native triple-stack approach:
+| Local page | Experiment |
+| --- | --- |
+| [Radio coverage](http://127.0.0.1:8710/radio) | Choose a tower count and a budget. Compare antenna layouts on a map of Helsinki. |
+| [Quarry planning](http://127.0.0.1:8710/quarry) | Select blocks in the Powder River Basin. Compare a greedy plan and a mutation search with an exact solution under the same rock limit. |
+| [Interactive API](http://127.0.0.1:8710/docs) | Submit a task and inspect its inputs, result and verification data. |
 
-```text
-Common Lisp generator / AST mutator
-        ↓
-SWI-Prolog mathematical censor
-        ↓
-Sonata numerical backend for regression-style scoring
+## Find XOR starting from OR
+
+In the interactive API, expand `POST /v1/tasks`, choose **Try it out**, paste the request below and select **Execute**.
+
+```json
+{
+  "operation": "boolean.synthesize",
+  "input": {
+    "seed_ast": ["or", "p", "q"],
+    "truth_table": [false, true, true, false]
+  },
+  "max_evaluations": 128,
+  "seed": 42
+}
 ```
 
-v7 is best understood as a **domain-specified neuro-symbolic evolutionary synthesis engine**. It can use domain operators, axioms, constraints, and task-specific evaluators as part of the problem specification.
+Copy the returned `task_id` into `GET /v1/tasks/{task_id}` and run it until the task finishes. Look for `result.outcome` and `result.verification.mismatches`.
 
-### v9
+The starting expression gets one row wrong. When both inputs are true, OR returns true and the target requires false. The [Common Lisp worker](v10/native/worker.lisp) mutates expressions and [SWI-Prolog](v10/native/boolean.pl) evaluates each candidate on all four input pairs. XOR is one of the allowed operators.
 
-`v9` is the more experimental line. Its goal is to reduce hardcoded scaffolding and move closer to first-principle emergence. This increases scientific interest but also increases instability, search cost, and the need for stronger verification.
+Try the same request with `max_evaluations` set to 1. In a local run with seed 42, the two budgets produced these results.
 
-### v10
+| Budget | Evaluations used | Expression | Mismatches | Outcome |
+| ---: | ---: | --- | ---: | --- |
+| 1 | 1 | `["or", "p", "q"]` | 1 | `best_effort` |
+| 128 | 27 | `["xor", "p", "q"]` | 0 | `match` |
 
-[`Logos Cell`](v10/README.md) exposes v7's Boolean mutation and evaluation primitives through a task-based HTTP/JSON API. A host can discover capabilities, submit a budgeted search, and retrieve the candidate and truth-table verification from a persistent task store.
+The search stops on an exact match. If it runs out of evaluations first, it returns the closest candidate it found.
 
----
+## Explore the code
 
-## Core idea
+| Version | Where to start |
+| --- | --- |
+| [v10 · Logos Cell](v10/README.md) | [Task definitions](v10/logos_cell/contract.py), [HTTP routes](v10/logos_cell/service.py) and [integration tests](v10/tests/test_cell.py). The Boolean worker uses v7. |
+| [v9 · Parallel search](v9/README.md) | [Search islands](v9/src/engine.lisp), [operator evolution](v9/src/meta_evolve.lisp) and [persistent memory](v9/src/lsma/). |
+| [v8 · Symbolic regression](v8/README.md) | [Experiments](v8/experiments/) with [generated datasets](v8/data/) and [Prolog constraints](v8/prolog/). |
+| [v7 · Synthesis engine](v7/README.md) | [Expression generation and mutation](v7/engine/engine.lisp) in Common Lisp and [Boolean evaluation](v7/engine/logic.pl) in Prolog. |
 
-Logos uses a search-and-evaluate loop:
+[Download the archive of versions 1 through 6](archive.zip).
 
-```text
-candidate AST / formula / program
-        ↓
-mutation / crossover / repair
-        ↓
-formal or numerical evaluator
-        ↓
-penalty / fitness / verdict
-        ↓
-selection and next generation
+## Reproduce a run
+
+Record the commit, input data revision, allowed operators, seed and evaluation budget. Compare the candidate against the original task. A Boolean truth table covers every input for two variables. A formula fitted to a finite dataset still needs testing on new data.
+
+Run the service tests from the repository root.
+
+```sh
+uv run --project v10 --locked python -m unittest discover -s v10/tests -v
 ```
 
-The important part is not simply generating candidates. The important part is that every candidate must be evaluated, logged, and classified.
+## Giving credit
 
----
+If you use Logos in a project or publication, we’d appreciate a mention of [Logos by Lotargo](https://github.com/Lotargo/Logos). For research, please include the version or commit you used. This public credit is optional. [Citation details](CITATION.cff)
 
-## What the project is
+## License and data
 
-Logos is:
+Logos code and documentation are available under the [MIT License](LICENSE).
 
-- an experimental neuro-symbolic research engine;
-- an AST-level evolutionary search system;
-- a testbed for formal censors and penalty functions;
-- a platform for comparing domain-specified search against more open-ended first-principle search;
-- a research artifact for studying failures, shortcuts, overfitting, and integrity limits.
-
-Logos is not:
-
-- a production AGI system;
-- a replacement for formal proof assistants;
-- a fully validated scientific discovery engine;
-- a claim that all generated results are discoveries by default;
-- a benchmark result unless the exact run, seed, evaluator, manifest, and verification artifacts are preserved.
-
----
-
-## Verification and analytics stack
-
-The next development layer is a reproducible verification and ML/DS pipeline. The goal is to turn Logos runs into structured experimental data rather than isolated terminal logs.
-
-Recommended stack:
-
-| Layer | Tooling | Purpose |
-|---|---|---|
-| Execution harness | SBCL / project scripts | Run v7/v9 experiments with fixed configs and seeds |
-| Formal validation | SWI-Prolog censors, domain checkers | Validate candidate ASTs and reject invalid structures |
-| Numerical validation | Sonata backend, Python reference checks | Compare regression/fitness outputs against independent reference paths |
-| Metrics storage | ClickHouse | Store append-only run, candidate, metric, and evaluator events |
-| Local analysis | Python + Polars/Pandas | Analyze convergence, bloat, penalties, failures, and evaluator behavior |
-| Reports | Markdown + CSV/JSONL | Produce reproducible experiment summaries |
-| Artifact repository | `Lotargo/verification-lab-1` | Store result bundles, manifests, exported datasets, and audit reports |
-
-### Minimum ClickHouse event model
-
-A first version can be event-based instead of over-normalized:
-
-```text
-ts
-run_id
-project = logos
-version = v7 | v9
-commit_sha
-domain
-experiment
-seed
-iteration
-candidate_id
-event_type
-ast_size
-ast_depth
-penalty
-fitness
-verdict = accept | reject | timeout | error | converged
-error_type
-evaluator = prolog | sonata | python_reference | internal
-integrity_mode = normal | trusted | benchmark | experimental
-config_json
-payload_json
-```
-
-### Recommended event types
-
-```text
-run_started
-candidate_generated
-candidate_mutated
-candidate_evaluated
-candidate_rejected
-candidate_accepted
-best_candidate_updated
-prolog_timeout
-backend_error
-integrity_warning
-convergence_detected
-run_finished
-artifact_exported
-```
-
-### Verification bundle format
-
-Every serious experiment should export a bundle that can later be stored in `verification-lab-1`:
-
-```text
-verification-lab-1/
-└── logos/
-    └── <version>/
-        └── <experiment_id>/
-            ├── MANIFEST.json
-            ├── config.json
-            ├── results.csv
-            ├── events.jsonl
-            ├── best_candidate.lisp
-            ├── audit.md
-            └── hashes.txt
-```
-
-A run should be considered reportable only if it includes:
-
-- code commit SHA;
-- run configuration;
-- seed or seed policy;
-- evaluator version;
-- domain configuration;
-- candidate/result artifacts;
-- final verdict;
-- failure cases, if any;
-- manifest with hashes.
-
----
-
-## Suggested verification phases
-
-### Phase 1: v7 stable benchmark mode
-
-Goal: make v7 reproducible and auditable.
-
-Recommended checks:
-
-- fixed seeds;
-- disabled or explicitly documented shortcuts;
-- domain config exported with every run;
-- candidate-level event logging;
-- best candidate export;
-- penalty and verdict history;
-- timeout and error classification;
-- ClickHouse ingestion;
-- final bundle export to `verification-lab-1`.
-
-### Phase 2: evaluator cross-checks
-
-Goal: detect evaluator bugs and shortcut paths.
-
-Recommended checks:
-
-- compare Prolog verdicts against small Python reference checks where possible;
-- compare Sonata numerical penalties against a slower reference implementation;
-- log evaluator disagreement as a first-class event;
-- keep rejected candidates for failure analysis.
-
-### Phase 3: v9 first-principle audit mode
-
-Goal: test whether v9 improvements survive without hidden scaffolding.
-
-Recommended checks:
-
-- no monkey-patching during benchmark runs;
-- no preloaded target solutions;
-- no undocumented zero-penalty paths;
-- strict timeout handling;
-- explicit domain assumptions;
-- separation between discovery runs and demonstration runs.
-
----
-
-## What should go to ClickHouse
-
-ClickHouse should store structured experimental telemetry:
-
-- run metadata;
-- per-candidate metrics;
-- penalties and fitness curves;
-- AST size/depth over time;
-- evaluator verdicts;
-- timeout/error events;
-- convergence events;
-- backend selection;
-- integrity warnings;
-- artifact export status.
-
-ClickHouse is not the artifact archive. Large files, reports, manifests, and exported result bundles should go to `verification-lab-1`. ClickHouse stores the queryable event stream; `verification-lab-1` stores reproducibility evidence.
-
----
-
-## Integrity policy
-
-Logos results should be classified before publication or portfolio use:
-
-| Class | Meaning |
-|---|---|
-| Demonstration | Shows that a mechanism runs, but does not prove discovery |
-| Domain-specified result | Uses explicit operators, axioms, templates, or constraints as part of the task specification |
-| Benchmark result | Reproducible run with fixed config, seed policy, manifest, and independent verification |
-| Candidate discovery | Interesting result that passed internal checks but still needs external validation |
-| Invalid / contaminated | Result affected by hidden templates, shortcut penalties, evaluator bugs, or undocumented assumptions |
-
-This distinction is important: Logos is strongest when it reports not only successes, but also failures, contaminated runs, overfitting, and evaluator weaknesses.
-
----
-
-## Relationship to `verification-lab-1`
-
-`Lotargo/verification-lab-1` is the intended place for public or semi-public verification outputs:
-
-```text
-Logos repository      = engine source, experiments, internal reports
-verification-lab-1      = exported evidence, manifests, result tables, reproducibility bundles
-ClickHouse              = local analytical database for querying run/event history
-```
-
-The clean workflow is:
-
-```text
-run experiment
-    ↓
-write events to ClickHouse
-    ↓
-export CSV/JSONL + manifest
-    ↓
-store final bundle in verification-lab-1
-    ↓
-write audit summary / portfolio-safe result
-```
-
----
-
-## Portfolio positioning
-
-A cautious public description:
-
-> Logos is a neuro-symbolic evolutionary synthesis research project. It explores AST-level candidate generation, formal and numerical evaluators, integrity auditing, and reproducible verification workflows for structured hypothesis search.
-
-A stronger but still honest description:
-
-> Logos is a small-scale algorithmic discovery lab: it combines symbolic program mutation, formal censors, numerical scoring, and verification artifacts to study how machines can generate, test, and refine structured candidates.
-
----
-
-## Current priority
-
-The immediate priority is not to add more claims. The priority is to make experiments measurable:
-
-1. define run/candidate/event schemas;
-2. write ClickHouse ingestion;
-3. export reproducibility bundles;
-4. store final artifacts in `verification-lab-1`;
-5. separate demonstration runs from benchmark-grade runs.
-
----
-
-## Repository visibility
-
-Logos is publicly accessible on GitHub.
+The example maps and datasets retain their source terms. The [radio example](v10/README.md#radio-coverage-in-helsinki) uses building, elevation and map data from the City of Helsinki under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [quarry example](v10/README.md#anderson-seam-field-review-in-the-powder-river-basin) uses USGS geology and elevation data, Wyoming DEQ permit boundaries and a cropped satellite scene. Contains modified Copernicus Sentinel data (2026).
