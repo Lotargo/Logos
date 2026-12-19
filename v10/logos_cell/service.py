@@ -19,6 +19,7 @@ from .contract import (
     TRUTH_TABLE_ORDER,
     EvaluationInput,
     EvaluationTask,
+    QuarryTask,
     RadioTask,
     Task,
     TaskError,
@@ -26,6 +27,8 @@ from .contract import (
     TaskView,
 )
 from .engine import TASK_TIMEOUT_SECONDS, EngineFailure, V7BooleanEngine
+from .quarry.runner import WEB_DIR as QUARRY_WEB_DIR
+from .quarry.runner import QuarryPlanner
 from .radio.runner import WEB_DIR, RadioPlanner
 from .store import QUEUE_CAPACITY, QueueFull, TaskConflict, TaskStore
 
@@ -35,10 +38,11 @@ TASK_ADAPTER = TypeAdapter(Task)
 
 
 class TaskWorker:
-    def __init__(self, store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner):
+    def __init__(self, store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner, quarry: QuarryPlanner):
         self.store = store
         self.engine = engine
         self.radio = radio
+        self.quarry = quarry
         self.stopping = Event()
         self.thread = Thread(target=self._run, name="logos-cell-worker", daemon=True)
 
@@ -49,7 +53,12 @@ class TaskWorker:
                 if claim is not None:
                     try:
                         task = TASK_ADAPTER.validate_json(claim.request_json)
-                        outcome = self.radio.run(task) if isinstance(task, RadioTask) else self.engine.run(task)
+                        if isinstance(task, QuarryTask):
+                            outcome = self.quarry.run(task)
+                        elif isinstance(task, RadioTask):
+                            outcome = self.radio.run(task)
+                        else:
+                            outcome = self.engine.run(task)
                     except EngineFailure as error:
                         outcome = TaskError(code=error.code, message=str(error))
                     except Exception:
@@ -88,14 +97,14 @@ class TaskBodyLimit:
         await self.app(scope, bounded_receive, send)
 
 
-def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner) -> FastAPI:
+def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner, quarry: QuarryPlanner) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app):
         probe = EvaluationTask(operation="boolean.evaluate", input=EvaluationInput(ast="p"))
         result = await asyncio.to_thread(engine.run, probe)
         if result.truth_table != [True, True, False, False]:
             raise RuntimeError("The native Logos engine failed its startup check.")
-        worker = TaskWorker(store, engine, radio)
+        worker = TaskWorker(store, engine, radio, quarry)
         worker.thread.start()
         try:
             yield
@@ -105,6 +114,8 @@ def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner) -
     app = FastAPI(title="Logos Cell", version="10.0.0a1", lifespan=lifespan)
     app.add_middleware(TaskBodyLimit)
     app.mount("/radio/assets", StaticFiles(directory=WEB_DIR), name="radio-assets")
+    app.mount("/quarry/assets", StaticFiles(directory=QUARRY_WEB_DIR), name="quarry-assets")
+    app.include_router(quarry.routes(store))
 
     @app.get("/radio", include_in_schema=False)
     def radio_page():
@@ -162,6 +173,10 @@ def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner) -
                     "case": "/v1/radio/case",
                     "case_revision": radio.case["revision"],
                 },
+                "quarry.plan": {
+                    "description": "Choose a connected cluster of coal blocks under a rock-volume limit.",
+                    "case": "/v1/quarry/case", "case_revision": quarry.revision,
+                },
             },
             "boolean_ast": {
                 "operators": OPERATOR_ARITY,
@@ -179,6 +194,11 @@ def create_app(store: TaskStore, engine: V7BooleanEngine, radio: RadioPlanner) -
         503: {"description": "The task queue is full."},
     })
     def submit(task: Task, response: Response) -> TaskView:
+        if isinstance(task, QuarryTask):
+            if task.input.case_revision != quarry.revision:
+                raise HTTPException(409, "This quarry snapshot is unavailable. Reload /v1/quarry/case.")
+            if task.input.rock_budget_m3 < quarry.minimum_rock_m3:
+                raise HTTPException(422, f"A feasible block needs at least {quarry.minimum_rock_m3} m³ of rock capacity.")
         if isinstance(task, RadioTask):
             if task.input.case_revision != radio.case["revision"]:
                 raise HTTPException(409, "This geodata revision is unavailable. Reload /v1/radio/case.")

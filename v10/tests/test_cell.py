@@ -1,3 +1,4 @@
+import io
 import json
 import socket
 import subprocess
@@ -6,11 +7,13 @@ import tempfile
 import time
 import unittest
 from contextlib import contextmanager
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+from zipfile import ZipFile
 
 from h2.config import H2Configuration
 from h2.connection import H2Connection
@@ -110,6 +113,57 @@ def exchange_http2(sock, url):
 
 
 class LogosCellTest(unittest.TestCase):
+    def test_quarry_snapshot_and_live_plan_reconcile_with_exact_reference(self):
+        with tempfile.TemporaryDirectory() as directory, serve(Path(directory) / "quarry.sqlite3") as url:
+            status, _, case = request(url, "/v1/quarry/case")
+            self.assertEqual(status, 200)
+            self.assertEqual(case["seam"], "ANDERSON")
+            self.assertGreater(case["validation"]["samples"], 100)
+            self.assertTrue(case["field_export"])
+            self.assertEqual(len(case["observations"]) + len(case["unused_collars"]), case["collar_count"])
+            self.assertGreater(case["validation"]["adverse_error_m"][0], case["validation"]["p80_error_m"][0])
+            self.assertIn("ImageServer/exportImage", case["sources"]["terrain"]["url"])
+            quarry_input = {"case_revision": case["revision"], "max_blocks": 4, "rock_budget_m3": 64_000_000}
+            task = {"operation": "quarry.plan", "input": quarry_input}
+            wrong_case = {**task, "input": {**quarry_input, "case_revision": "prb-0000000000000000"}}
+            self.assertEqual(request(url, "/v1/tasks", wrong_case)[0], 409)
+            insufficient = {**task, "input": {**quarry_input, "rock_budget_m3": 1}}
+            self.assertEqual(request(url, "/v1/tasks", insufficient)[0], 422)
+            payload_status, _, accepted = request(url, "/v1/tasks", task)
+            self.assertEqual(payload_status, 202)
+            result = wait_for_result(url, accepted["task_id"])
+            reference = request(url, "/v1/quarry/reference")[2]
+            self.assertEqual(result["case_revision"], reference["case_revision"])
+            for method in ("greedy", "mutation", "exact"):
+                layout = result[method]
+                self.assertEqual(layout, reference[method])
+                self.assertEqual(len(layout["blocks"]), len(set(layout["blocks"])))
+                self.assertLessEqual(max(layout["rock_m3"]), quarry_input["rock_budget_m3"])
+                for uid in layout["blocks"]:
+                    self.assertEqual(case["blocks"][uid]["exclusions"], [])
+                self.assertLessEqual(min(layout["coal_t"]), min(result["exact"]["coal_t"]))
+            revision = case["revision"]
+            self.assertEqual(request(url, "/v1/quarry/export?case_revision=stale")[0], 409)
+            with urlopen(f"{url}/v1/quarry/imagery/{revision}", timeout=3) as image:
+                self.assertEqual(image.headers.get_content_type(), "image/jpeg")
+                self.assertEqual(sha256(image.read()).hexdigest(), case["sources"]["sentinel"]["files"]["sentinel.jpg"]["sha256"])
+            task_id = accepted["task_id"]
+            endpoint = f"/v1/quarry/export?case_revision={revision}&method=exact&task_id={task_id}"
+            with urlopen(url + endpoint, timeout=3) as download:
+                self.assertEqual(download.headers.get_content_type(), "application/zip")
+                content = download.read()
+            with ZipFile(io.BytesIO(content)) as bundle:
+                self.assertIsNone(bundle.testzip())
+                manifest = json.loads(bundle.read("manifest.json"))
+                selected = json.loads(bundle.read("selected.geojson"))["features"]
+                self.assertEqual(manifest["task_id"], task_id)
+                self.assertEqual(manifest["result"]["exact"], result["exact"])
+                self.assertEqual([item["properties"]["block_id"] for item in selected], result["exact"]["blocks"])
+                self.assertTrue(all(item["geometry"]["coordinates"][0][0] == item["geometry"]["coordinates"][0][-1]
+                                    for item in selected))
+                self.assertEqual(sha256(bundle.read("sentinel.tif")).hexdigest(),
+                                 manifest["sources"]["sentinel"]["files"]["sentinel.tif"]["sha256"])
+
     def test_adaptive_mutation_only_adopts_a_better_completed_seed(self):
         model = Mock(site_ids=[0, 1], cheapest_roofs=[0, 1], roof_costs=[15, 17])
         model.layout_cost.return_value = 15

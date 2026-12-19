@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logos · Проверка пласта Anderson</title>
+  <link rel="stylesheet" href="/quarry/assets/quarry.css">
+  <script src="/quarry/assets/quarry.js" defer></script>
+</head>
+<body>
+  <header><a href="/quarry" class="brand">LOGOS <span> / </span> ГОРНОЕ ПЛАНИРОВАНИЕ</a><nav><a href="/radio">Радиосценарий</a><a href="/docs">API ↗</a></nav></header>
+  <main>
+    <section class="intro">
+      <div><p class="location">GILLETTE · POWDER RIVER BASIN</p><h1>Пласт Anderson</h1></div>
+      <p id="facts">Загружаем геологические данные…</p>
+    </section>
+    <div class="workspace">
+      <div class="visuals">
+        <section class="panel" aria-labelledby="map-title">
+          <div class="toolbar">
+            <h2 id="map-title">Блоки и скважины</h2>
+            <label>Сценарий<select id="scenario"><option value="0">Благоприятный</option><option value="1">Центральный</option><option value="2" selected>Консервативный</option></select></label>
+            <label>План<select id="method"><option value="mutation">Мутации</option><option value="greedy">Жадный</option><option value="exact" selected>Полный перебор</option></select></label>
+            <label id="basemap-control" hidden>Подложка<select id="basemap"><option value="relief">Рельеф</option><option value="satellite">Снимок</option></select></label>
+          </div>
+          <div class="map-frame" id="map-frame"><canvas id="map" role="img" aria-label="Скважины, блоки, контуры выемки и разрешений"></canvas><span class="north">↑ N</span></div>
+          <div class="key"><span><i class="coal"></i> Блок-кандидат</span><span><i class="chosen"></i> Выбранный блок</span><span><i class="mined"></i> Архивная выемка</span><span id="permit-key" hidden><i class="permit"></i> Контур разрешения</span><span id="survey-key" hidden><i class="survey"></i> Выемка по съёмке</span><span><i class="well"></i> Скважина</span><span><i class="line"></i> Профиль</span></div>
+          <p id="imagery-note" class="imagery-note" hidden></p>
+        </section>
+        <section class="panel" aria-labelledby="profile-title">
+          <div class="toolbar profile-header"><div><h2 id="profile-title">Геологический профиль</h2><p>Глубины по журналам скважин</p></div><label>Блок<select id="block"></select></label></div>
+          <div class="profile-frame" id="profile-frame"><canvas id="profile" role="img" aria-label="Интерполированная глубина и мощность пласта, отметки скважин на выбранном ряду"></canvas></div>
+          <div class="block-info"><p id="block-info"></p><p id="block-evidence"></p></div>
+        </section>
+      </div>
+      <aside>
+        <section class="panel section">
+          <h2>Подбор участка</h2>
+          <form id="plan-form">
+            <div class="fields">
+              <label>Макс. блоков<select id="count"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
+              <label>Лимит породы, млн м³<input id="rock" type="number" min="1" max="1000" step="0.1" value="64" required></label>
+            </div>
+            <button id="submit" disabled>Запустить поиск</button>
+            <p id="status" role="status"></p>
+          </form>
+        </section>
+        <section class="panel section"><h2>Результаты поиска</h2><div id="result"><p class="muted">Загружаем сохранённый прогон…</p></div></section>
+        <section class="panel section field" id="field" hidden>
+          <h2>Проверка участка</h2>
+          <p id="field-summary"></p>
+          <a class="download" id="download" hidden>Скачать пакет для QGIS</a>
+        </section>
+        <section class="panel section"><h2>Контроль модели</h2><div id="validation"></div></section>
+        <section class="panel section sources">
+          <h2>Источники и допущения</h2>
+          <ul><li><a href="https://pubs.usgs.gov/ds/0912/">USGS DS 912 · скважины и архивная выемка ↗</a></li><li><a href="https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer">USGS 3DEP · рельеф ↗</a></li><li id="permit-source" hidden><a href="https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/2">Wyoming DEQ · разрешения ↗</a></li><li id="satellite-source" hidden><a id="satellite-link">Copernicus Sentinel‑2 · снимок ↗</a></li></ul>
+          <p id="assumptions"></p>
+          <p id="survey-status"></p>
+          <p id="revision"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

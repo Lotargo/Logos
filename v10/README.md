@@ -1,6 +1,6 @@
 # Logos v10 Cell
 
-Logos v10 is an HTTP service that runs bounded search tasks for a host application. It has a Boolean synthesis and evaluation profile and a radio siting profile for urban coverage scenarios. A host discovers capabilities, submits a task, and retrieves its candidate and evaluation as JSON. It can pass Boolean candidates to another instance using the same contract.
+Logos v10 is an HTTP service that runs bounded search tasks for a host application. Its profiles cover Boolean synthesis, urban radio siting, and coal-block selection under geological uncertainty. A host discovers capabilities, submits a task, and retrieves its candidate and evaluation as JSON. It can pass Boolean candidates to another instance using the same contract.
 
 The service runs the [`mutate` function in v7](../v7/engine/engine.lisp) inside a separate SBCL process for each task. Its search archives the smallest candidate seen for each truth table and selects the best candidate by Hamming distance, with AST size as a tie-breaker. The task sends each candidate over a private pipe to SWI-Prolog, which runs the [`eval_bool/4` predicate in v7](../v7/engine/logic.pl) on all four input rows. This task-specific adapter uses a caller-supplied truth table. The historical CLI supplies its own target and produces human-readable logs.
 
@@ -26,7 +26,7 @@ uv run --project v10 --locked python -m v10.logos_cell --port 8711 --database v1
 | --- | --- |
 | `GET /healthz` | Available after the startup probe against the real SBCL and SWI-Prolog workers. |
 | `GET /v1/capabilities` | Returns the supported operations, AST grammar, truth-table order, and service limits. |
-| `POST /v1/tasks` | Accepts `boolean.synthesize`, `boolean.evaluate` or `radio.plan`. Returns `202` and a `Location` header while the task is pending. |
+| `POST /v1/tasks` | Accepts `boolean.synthesize`, `boolean.evaluate`, `radio.plan` or `quarry.plan`. Returns `202` and a `Location` header while the task is pending. |
 | `GET /v1/tasks/{task_id}` | Returns `queued`, `running`, `succeeded`, or `failed` with the result or an error. |
 
 ## Radio coverage in Helsinki
@@ -82,6 +82,40 @@ SQLite holds the request, status, and result. A worker claims a task for 20 seco
 Expressions use `"p"`, `"q"`, JSON `true` and `false`, and prefix arrays such as `["not", ["and", "p", "q"]]`. The four truth-table rows are `(true, true)`, `(true, false)`, `(false, true)`, and `(false, false)`. Synthesis uses v7's binary mutation operators `and`, `or`, `xor`, and `implies`. `not` is supported when evaluating an expression and can appear in a seed AST. The maximum AST depth is 6. A synthesis task evaluates up to 128 candidates by default, configurable up to 512. The outer native process budget is 10 seconds.
 
 `outcome: "match"` means zero mismatches across the four input rows. `outcome: "best_effort"` includes the closest candidate and its mismatch count when the search finishes without an exact match. `outcome: "evaluated"` returns the table for an existing AST. The random seed makes the search repeatable within the tested runtime.
+
+## Anderson seam field review in the Powder River Basin
+
+Open `http://127.0.0.1:8710/quarry`. Select a block to see its coordinates, supporting USGS well IDs, estimate, and any permit intersection. The map toggles between USGS 3DEP relief and a Sentinel-2 color image. It overlays the reported well locations, historical extraction and restrictions, and WDEQ permit boundaries.
+
+`GET /v1/quarry/case` provides data provenance and SHA-256 hashes. The importer reads `drill_holes`, `drill_hole_strat`, `prb_prev_mine` and `prb_restric` from the official DS 912 archive. It checks intervals against the logged borehole length where available, merges overlapping coal intervals, and retains the original well IDs and references. The logs use their reported depth datum. USGS metadata identifies the kelly bushing of the drill rig as a possible reference for oil wells. The independent 3DEP terrain contributes the relief test and the map background. [USGS DS 912](https://pubs.usgs.gov/ds/0912/) · [USGS drill-hole metadata](https://pubs.usgs.gov/ds/713/downloads/metadata/PRBdrillholes.htm) · [USGS 3DEP](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer)
+
+The bundled revision `prb-905d85843130ad3c` covers 7.2 km by 7.2 km. Anderson intervals are usable in 127 of 132 collar records: 89 coalbed methane, 35 oil and gas, and 3 coal test holes. The published active permits touching the study area are Belle Ayr (PT0214, polygon dated 2025-03-26) and Caballo (PT0433, polygon dated 2024-12-17). Each block records its overlap area. The permit data guide which adjudication files and operator's data to check. The Sentinel-2 L2A crop has a 10 m grid and was acquired on 2026-11-11. The scene classification marks 99.979% of the study area as vegetation, exposed ground or water. The satellite image supports visual review of the ground. [WDEQ permit layer](https://gis.deq.wyo.gov/arcgis/rest/services/LQD_DATA/Permits/FeatureServer/2) · [Sentinel-2 scene](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_13TDJ_20261111_0_L2A)
+
+The model aggregates 16 subcell predictions across each 400 m block. Each prediction uses the eight closest wells and inverse-distance weighting. For eligibility, the full block must lie inside the convex hull of observations, each sample point must have a well within 1.2 km, and 3DEP relief across the cell must be at most 45 m. The model excludes blocks intersecting archived extraction or restrictions by over 1 m². It applies the same test to a surveyed disturbance layer when supplied. This leaves 148 candidate blocks in the bundled revision.
+
+Spatial validation holds out the observation's entire 1.2 km grid cell. Mean absolute errors for depth, net coal thickness, and partings are 9.747 m, 2.045 m, and 0.274 m. The nearest-well baseline gives 11.680 m, 2.552 m, and 0.276 m. A separate check holds out all three coal test holes from model fitting. The largest roof-depth discrepancy on these holes is 33.625 m. The favorable scenario uses the spatial 80th-percentile absolute errors. The adverse scenario uses the greater of those errors and the worst observed error on the source-held-out coal test holes for each quantity. These are sensitivity cases. Each comparison reports the estimated rock volume and in-place coal at an assumed density of 1.3 t/m³.
+
+The reference run found the same four blocks for all three methods at a 64 million m³ rock cap. In the adverse case they contain 14.98 million t of modeled in-place coal and 60.80 million m³ of rock. All four blocks fall within published permit PT0433. The estimate supports desk review with the permit holder or site geologist. Confirm remaining coal with a current extraction survey, field control, site assays, measured density, recovery and geotechnical limits. The nearest geolocated assay rows in the WSGS historical workbook are about 1.35 km outside the study area. [WSGS coal data](https://main.wsgs.wyo.gov/energy/coal/coal-data)
+
+```json
+{
+  "operation": "quarry.plan",
+  "input": { "case_revision": "prb-905d85843130ad3c", "max_blocks": 4, "rock_budget_m3": 64000000 },
+  "max_evaluations": 700,
+  "seed": 42
+}
+```
+
+Search maximizes conservative in-place coal under the rock limit in all three scenarios. It then prefers higher central coal and lower maximum rock. The saved comparison is at `GET /v1/quarry/reference`. The dashboard downloads a ZIP for the selected method. Read `selected.geojson`, `wells.geojson`, `permits.geojson`, `blocks.geojson`, `exclusions.geojson`, and the Sentinel GeoTIFF in QGIS. `holdouts.csv` gives the measured and predicted values per well and `manifest.json` records the build inputs and plan. Use `GET /v1/quarry/export?case_revision=<revision>&method=exact` for the reference, or add `task_id` for a completed run. The server checks that the snapshot and result share a revision.
+
+To refresh online sources and build the comparison in a separate directory, run these commands from the repository root. `--archive` can reuse the official USGS ZIP. `--sentinel-item` accepts an Earth Search Sentinel-2 L2A item ID with full study-area coverage. Set `--surveyed-disturbance` to a WGS84 GeoJSON FeatureCollection of measured extraction polygons and `--surveyed-on` to the survey date (YYYY-MM-DD) to add a surveyed exclusion. The snapshot records its SHA-256 and date. Start the service against the resulting directory.
+
+```powershell
+$quarryCase = 'v10/.state/quarry-review'
+uv run --project v10 --locked --group geo python -m v10.logos_cell.quarry.ingest --sentinel-item S2C_13TDJ_20261111_0_L2A --output $quarryCase
+uv run --project v10 --locked python -m v10.logos_cell.quarry.search --case $quarryCase --output "$quarryCase/reference.json"
+uv run --project v10 --locked python -m v10.logos_cell --quarry-case $quarryCase
+```
 
 ## Find XOR starting from OR
 

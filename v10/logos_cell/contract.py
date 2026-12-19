@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, JsonValue
 
+from .quarry.model import DEFAULT_EVALUATIONS as QUARRY_DEFAULT_EVALUATIONS
+from .quarry.model import DEFAULT_ROCK_BUDGET_M3, MAX_BLOCKS
 from .radio.model import MAX_EVALUATIONS as RADIO_MAX_EVALUATIONS
 from .radio.model import MAX_TOWERS
 
@@ -35,7 +37,7 @@ Ast = Annotated[
 ]
 TruthTable = Annotated[list[bool], Field(min_length=4, max_length=4)]
 TaskId = Annotated[str, Field(pattern=TASK_ID_PATTERN)]
-Operation = Literal["boolean.evaluate", "boolean.synthesize", "radio.plan"]
+Operation = Literal["boolean.evaluate", "boolean.synthesize", "radio.plan", "quarry.plan"]
 TaskStatus = Literal["queued", "running", "succeeded", "failed"]
 
 
@@ -80,8 +82,22 @@ class RadioTask(StrictModel):
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
 
 
+class QuarryInput(StrictModel):
+    case_revision: str = Field(pattern=r"^prb-[0-9a-f]{16}$")
+    max_blocks: int = Field(default=MAX_BLOCKS, ge=1, le=MAX_BLOCKS)
+    rock_budget_m3: int = Field(default=DEFAULT_ROCK_BUDGET_M3, ge=1, le=1_000_000_000)
+
+
+class QuarryTask(StrictModel):
+    task_id: TaskId | None = None
+    operation: Literal["quarry.plan"]
+    input: QuarryInput
+    max_evaluations: int = Field(default=QUARRY_DEFAULT_EVALUATIONS, ge=1, le=5000)
+    seed: int = Field(default=42, ge=0, le=2**32 - 1)
+
+
 BooleanTask = EvaluationTask | SynthesisTask
-Task = Annotated[BooleanTask | RadioTask, Field(discriminator="operation")]
+Task = Annotated[BooleanTask | RadioTask | QuarryTask, Field(discriminator="operation")]
 
 
 class Verification(StrictModel):
@@ -133,7 +149,29 @@ class RadioResult(StrictModel):
     baseline_duration_ms: float | None = None
 
 
-Result = Annotated[BooleanResult | RadioResult, Field(discriminator="engine")]
+class QuarryLayout(StrictModel):
+    blocks: list[int]
+    coal_t: list[int] = Field(min_length=3, max_length=3)
+    rock_m3: list[int] = Field(min_length=3, max_length=3)
+
+
+class QuarryResult(StrictModel):
+    engine: Literal["logos-quarry-v1"]
+    case_revision: str
+    rock_budget_m3: int
+    max_blocks: int
+    seed: int
+    max_evaluations: int
+    greedy: QuarryLayout
+    mutation: QuarryLayout
+    exact: QuarryLayout
+    evaluations: int
+    exact_evaluations: int
+    trace: list[list[int]]
+    duration_ms: float
+
+
+Result = Annotated[BooleanResult | RadioResult | QuarryResult, Field(discriminator="engine")]
 
 
 class TaskView(StrictModel):
