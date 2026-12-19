@@ -1,5 +1,7 @@
 # Experiment 1: Cooperative Evolution and Swarm Intelligence (NSPL)
 
+> **Historical demonstration.** Packet acceptance checks the grammar only. A missing counterexample or a match on operator names cannot verify a solution. See the [scoring audit](../../tests/SCORING.md).
+
 ## 1. Abstract
 This experiment validates the Neuro-Symbolic Propositional Logic (NSPL) network protocol as a decentralized mechanism for Cooperative Evolution. We hypothesize that sharing fitness-validated Abstract Syntax Trees (ASTs) as functional macros (Automatically Defined Functions, ADFs) across a distributed network of cognitive engines dramatically reduces the time required for a target engine to converge on a complex physical or mathematical solution.
 

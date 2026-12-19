@@ -1,3 +1,4 @@
+:- use_module('../../shared/score_checks.pl').
 % calculus.pl - Prolog Calculus invariants (Derivatives and Integrals)
 :- dynamic valid_calculus_structure/1.
 
@@ -11,7 +12,9 @@ valid_calculus_structure(neg(X)) :- valid_calculus_structure(X).
 valid_calculus_structure(add(X, Y)) :- valid_calculus_structure(X), valid_calculus_structure(Y).
 valid_calculus_structure(sub(X, Y)) :- valid_calculus_structure(X), valid_calculus_structure(Y).
 valid_calculus_structure(mul(X, Y)) :- valid_calculus_structure(X), valid_calculus_structure(Y).
-valid_calculus_structure(div(X, Y)) :- valid_calculus_structure(X), valid_calculus_structure(Y).
+valid_calculus_structure(div(X, Y)) :-
+    valid_calculus_structure(X), valid_calculus_structure(Y),
+    \+ zero_divisor(Y).
 valid_calculus_structure(sin(X)) :- valid_calculus_structure(X).
 valid_calculus_structure(cos(X)) :- valid_calculus_structure(X).
 

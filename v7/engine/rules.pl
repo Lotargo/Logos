@@ -18,6 +18,7 @@
 
 :- dynamic novelty_archive/2.
 :- dynamic unified_eval/2.
+:- use_module('../../shared/score_checks.pl').
 
 % Master dispatcher entry point from daemon
 censor(Mode, Domain, AST, Penalty) :-
@@ -159,7 +160,11 @@ target_censor(unified, AST, Penalty) :-
     unified_censor(AST, Penalty).
 
 unified_censor(AST, Penalty) :-
-    unified_eval(AST, Penalty).
+    % Reject missing rules at the boundary, after registered extensions can run.
+    (   ground(AST), once(unified_eval(AST, Score)), number(Score)
+    ->  Penalty = Score
+    ;   Penalty = 1000.0
+    ).
 
 % Base cases
 unified_eval(X, 0.0) :- atom(X), !.
@@ -227,7 +232,7 @@ unified_eval(add(A, B), Penalty) :-
     !,
     unified_eval(A, PA),
     unified_eval(B, PB),
-    (   (A == 0 ; B == 0)
+    (   (same_value(A, 0) ; same_value(B, 0))
     ->  PR = 20.0
     ;   PR = 0.0
     ),
@@ -237,7 +242,7 @@ unified_eval(sub(A, B), Penalty) :-
     !,
     unified_eval(A, PA),
     unified_eval(B, PB),
-    (   (B == 0 ; A == B)
+    (   (same_value(B, 0) ; same_value(A, B))
     ->  PR = 20.0
     ;   PR = 0.0
     ),
@@ -245,11 +250,11 @@ unified_eval(sub(A, B), Penalty) :-
 
 unified_eval(mul(A, B), Penalty) :-
     !,
-    (   (A == 0 ; B == 0)
+    (   (same_value(A, 0) ; same_value(B, 0))
     ->  Penalty = 1000.0
     ;   unified_eval(A, PA),
         unified_eval(B, PB),
-        (   (A == 1 ; B == 1)
+        (   (same_value(A, 1) ; same_value(B, 1))
         ->  PR = 20.0
         ;   PR = 0.0
         ),
@@ -258,29 +263,16 @@ unified_eval(mul(A, B), Penalty) :-
 
 unified_eval(div(A, B), Penalty) :-
     !,
-    (   B == 0
+    (   zero_divisor(B)
     ->  Penalty = 1000.0
     ;   unified_eval(A, PA),
         unified_eval(B, PB),
-        (   (B == 1 ; A == B)
+        (   (same_value(B, 1) ; same_value(A, B))
         ->  PR = 20.0
         ;   PR = 0.0
         ),
         Penalty is PA + PB + PR
     ).
-
-% Catch-all fallback for other compound terms
-unified_eval(AST, Penalty) :-
-    compound(AST),
-    !,
-    AST =.. [_|Args],
-    map_unified_eval(Args, Penalty).
-
-map_unified_eval([], 0.0).
-map_unified_eval([H|T], Penalty) :-
-    unified_eval(H, P1),
-    map_unified_eval(T, P2),
-    Penalty is P1 + P2.
 
 % Helper Domain Classifiers
 is_quantum_expr(seq(_, _)).
@@ -318,7 +310,6 @@ is_calc_expr(int(_, _)).
 is_calc_expr(sin(_)).
 is_calc_expr(cos(_)).
 is_calc_expr(limit(_, _, _)).
-is_calc_expr(div(_, _)).
 
 is_logic_expr(and(_, _)).
 is_logic_expr(or(_, _)).

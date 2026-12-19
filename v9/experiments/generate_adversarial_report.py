@@ -31,7 +31,7 @@ def generate_charts(assets_dir):
     plt.axvline(x=300, color='gray', linestyle='--', label='Stagnation Phase Shift')
     plt.axvline(x=800, color='green', linestyle='--', label='Topological Healing')
 
-    plt.title("Adversarial Singularity: Evolutionary Healing")
+    plt.title("Simulated penalty curve (illustration only)")
     plt.xlabel("Evolutionary Iterations")
     plt.ylabel("Heuristic Penalty (Log Scale)")
     plt.yscale('log')
@@ -45,6 +45,8 @@ def generate_charts(assets_dir):
 
 def generate_report(docs_dir):
     report_content = """# Logos Engine: Adversarial Singularity Healing
+
+> **Illustration only.** The convergence curves use formulas and random noise. They do not measure a Logos run or establish a discovery.
 
 ## Introduction
 To rigorously stress-test the Logos engine's capacity for mathematical self-correction, we subjected it to an adversarial environment. The system was forced to model a gravitational force field containing strict singularities ($r = 0$).

@@ -1,5 +1,7 @@
 # NSPL Swarm Intelligence Experiments: Honest Yet Unstable Report
 
+> **Historical demonstration.** Packet acceptance checks the grammar only. A missing counterexample or a match on operator names cannot verify a solution. See the [scoring audit](../../tests/SCORING.md).
+
 ## 1. Objective
 To document the behavior of the Neural Symbolic Protocol Layer (NSPL) after eliminating scripted illusions, hardcoded mapping dictionaries, and prescribed operator sandboxes.
 

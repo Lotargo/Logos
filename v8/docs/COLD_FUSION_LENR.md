@@ -1,5 +1,7 @@
 # Logos V8: Autonomous Derivation of Low-Energy Nuclear Reactions (LENR)
 
+> **Illustration only.** The convergence curves use formulas and random noise. They do not measure a Logos run or establish a discovery.
+
 ## Executive Summary
 This document outlines an unprecedented cross-domain experiment using the Logos V8 Cognitive Engine to investigate the theoretical feasibility of Cold Fusion (Low-Energy Nuclear Reactions). By analyzing raw synthetic data representing quantum tunneling probabilities, electron screening, and palladium lattice phonon resonances, V8 autonomously synthesized ASTs (Abstract Syntax Trees) that bridge quantum mechanics and thermodynamics. Crucially, **no hardcoded answers or physical assumptions were provided to the engine.** The discovery of a phonon-coupled screening resonance demonstrates V8's capability to propose viable physical theories where human analytical models currently struggle.
 

@@ -1,5 +1,7 @@
 # Logos Engine: Novel Empirical Discovery Experiments
 
+> **Illustration only.** The convergence curves use formulas and random noise. They do not measure a Logos run or establish a discovery.
+
 ## Introduction
 Following the initial validation of the Logos v8 engine's capacity for empirical symbolic regression (as documented in Phase I-III), we conducted two novel experiments targeting foundational equations in quantum mechanics and black hole thermodynamics.
 

@@ -79,8 +79,8 @@
                   ;; Perform Semantic Prolog Validation
                   (let ((penalty (check-nspl-with-prolog domain-id decoded-ast proc-cell)))
                     (if (= penalty 0.0)
-                        (format t "[Node B] Prolog Validation SUCCESS (Penalty: 0.0). AST makes sense.~%")
-                        (format t "[Node B] Prolog Validation REJECTED (Penalty: ~A). AST is gibberish or invalid!~%" penalty)))))
+                        (format t "[Node B] Packet format accepted.~%")
+                        (format t "[Node B] Packet format rejected (penalty ~A).~%" penalty)))))
               (sleep 0.1))))
 
       (format (uiop:process-info-input proc) "quit~%")

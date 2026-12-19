@@ -1,5 +1,7 @@
 # Logos Engine: Adversarial Singularity Healing
 
+> **Illustration only.** The convergence curves use formulas and random noise. They do not measure a Logos run or establish a discovery.
+
 ## Introduction
 To rigorously stress-test the Logos engine's capacity for mathematical self-correction, we subjected it to an adversarial environment. The system was forced to model a gravitational force field containing strict singularities ($r = 0$).
 

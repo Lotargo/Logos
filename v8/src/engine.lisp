@@ -4,8 +4,7 @@
   (:use :cl))
 (in-package :cognitive-engine)
 
-;; Load Meta-Evolution extensions
-(load "v8/src/meta_evolve.lisp")
+;; Load reporting and code generation helpers
 (load "v8/src/ontology_generator.lisp")
 (load "v8/src/verilog_emitter.lisp")
 (load "v8/src/curry_howard.lisp")
@@ -21,6 +20,10 @@
 (defvar *current-operators* *unified-operators*)
 (defvar *current-variables* *unified-variables*)
 (defvar *current-constants* *unified-constants*)
+(defvar *current-dataset* nil)
+(defvar *regression-vars* nil)
+
+(load "v8/src/meta_evolve.lisp")
 
 (defun detect-regression-vars (csv-file)
   "Reads the first line of the CSV file and returns a list of generic symbols (v1 v2 ... vn)."
@@ -144,8 +147,6 @@
                             (t (string-downcase (symbol-name op))))))
            (format nil "~A(~{~A~^, ~})" prolog-op (mapcar #'lisp-to-prolog args))))))))
 
-(defvar *current-dataset* nil)
-
 (defun check-with-prolog (ast domain proc-cell &optional (mode :target))
   "Sends the AST to the running SWI-Prolog daemon with a 1.0s timeout.
    Returns the penalty score (a float between 0.0 and 1000.0) if successful, or 1000.0 if failed."
@@ -246,9 +247,11 @@
                         (penalty (check-with-prolog hypothesis domain proc-cell current-mode)))
 
                    ;; Attempt Meta-Evolution mutation
-                   (when (and (> penalty 0.0) (< (random 100) 20)) ; Trigger Meta-Evolution 20% of the time on invalid ASTs
-                     (multiple-value-bind (meta-ast meta-penalty meta-axiom)
-                         (meta-mutate-axiom proc-cell domain current-ast best-penalty #'check-with-prolog)
+                   ;; Generated rules extend unified_eval/2 only. Never mix target and novelty scores.
+                   (when (and (eq domain :unified) (eq current-mode :target)
+                              (> penalty 0.0) (< (random 100) 20))
+                     (multiple-value-bind (meta-ast meta-penalty)
+                         (meta-mutate-axiom proc-cell domain (min penalty best-penalty) #'check-with-prolog)
                        (when meta-ast
                          (setf hypothesis meta-ast)
                          (setf penalty meta-penalty))))

@@ -1,5 +1,7 @@
 (require :asdf)
 
+(defpackage :cognitive-engine (:use :cl))
+(defvar cognitive-engine::*is-cli* t)
 (load "v9/src/engine.lisp")
 (load "v9/src/nspl.lisp")
 (use-package :nspl)
@@ -62,8 +64,8 @@
               ;; we just verify that it received a packet. The versioning is conceptually represented here.
               (let* ((attack-data counter-example)
                      (edge-case attack-data))
-                (format t "[Node A (Generator)] Received edge-case from Adversary: ~A (verified against target hash ~D)~%" edge-case *generator-hash*)
-                (format t "[Node A (Generator)] FATAL ERROR: HARDWARE DIVISION-BY-ZERO detected at ~A!~%" edge-case)
+                (format t "[Node A (Generator)] Received edge-case from Adversary: ~A~%" edge-case)
+                (format t "[Node A (Generator)] Candidate denominator vanishes at ~A!~%" edge-case)
                 (format t "[Node A (Generator)] Adversarial Singularity Healing triggered... applying dimensional censor constraints...~%")
                 (sleep 0.2)
 
@@ -76,14 +78,14 @@
                        (parsimony-penalty (calculate-parsimony-penalty healed-size))
                        (healed-hash (sxhash (format nil "~A" healed-hypothesis))))
 
-                  (format t "[Node A (Generator)] New Regularized Equation: ~A (Size: ~D, Parsimony Penalty: ~,2F)~%"
+                  (format t "[Node A (Generator)] Candidate equation: ~A (Size: ~D, Parsimony Penalty: ~,2F)~%"
                           healed-hypothesis healed-size parsimony-penalty)
 
                   ;; Update current hash
                   (setf *generator-hash* healed-hash)
                   (setf *final-ast-size* healed-size)
 
-                  (format t "[Node A (Generator)] Sending healed equation (Hash: ~D)...~%" *generator-hash*)
+                  (format t "[Node A (Generator)] Sending candidate equation (Hash: ~D)...~%" *generator-hash*)
                   (ltp-send (serialize-nspl (ast-to-nspl :arithmetic healed-hypothesis)) '*queue-a-to-b* *mutex-a-b*)
                   (return))))))))))
 
@@ -124,9 +126,9 @@
   (let ((proc (uiop:launch-program (list "swipl" "-q" "-s" "v9/prolog/daemon.pl")
                                    :input :stream
                                    :output :stream))
-        (healed nil))
+        (finished nil))
     (let ((proc-cell (list proc)))
-      (loop while (not healed) do
+      (loop repeat 16 while (not finished) do
         (let ((bytes (ltp-receive '*queue-a-to-b* *mutex-a-b*)))
           (when bytes
             (let* ((packet (deserialize-nspl bytes))
@@ -158,12 +160,13 @@
                                    (attack-bytes (serialize-nspl attack-packet)))
                               (ltp-send attack-bytes '*queue-b-to-a* *mutex-b-a*)))
                           (progn
-                            (format t "[Node B (Adversary)] CLP(R) Solver Analysis: {Denominator = 0}. No real (R) roots exist.~%")
-                            (format t "[Node B (Adversary)] AST ~A resists all real boundary attacks. No singularity found.~%" decoded-ast)
-                            (setf healed t)))))
+                            (format t "[Node B (Adversary)] No numeric root returned. The search is inconclusive.~%")
+                            (format t "[Node B (Adversary)] Unverified candidate ~A.~%" decoded-ast)
+                            (setf finished t)))))
                   (format t "[Node B (Adversary)] Rejected invalid syntax. Penalty: ~A~%" penalty)))))
         (sleep 0.5))
 
+      (unless finished (format t "[Node B] Budget exhausted. No verified solution.~%"))
       (format (uiop:process-info-input proc) "quit~%")
       (ignore-errors (force-output (uiop:process-info-input proc)))
       (uiop:wait-process proc))))

@@ -44,16 +44,13 @@ calculate_error(AST, [row(M1, M2, R_val, TargetF)|T], Error) :-
 
 % Entry point for regression domain censor
 regression_censor(AST, Penalty) :-
-    % Include basic Occam's Razor penalty to penalize bloated trees like m1 * m2 / r / r + 0
-    (   catch(csv_read_file('v7/engine/gravity_data.csv', Rows, [functor(row), arity(4)]), _, fail)
-    ->  calculate_error(AST, Rows, TotalError),
-        (   TotalError > 1000.0
-        ->  Penalty = 1000.0
-        ;   % Add a small ast_size penalty if error is extremely low (meaning we found it, but want the simplest one)
-            ast_size(AST, Size),
-            (TotalError < 0.1 -> Penalty is TotalError + (Size * 0.01) ; Penalty = TotalError)
-        )
-    ;   Penalty = 1000.0 % Fallback if file read fails
+    % Use the same complexity cost across the entire SSE range as the Lisp backend.
+    (   catch(csv_read_file('v7/engine/gravity_data.csv', Rows, [functor(row), arity(4)]), _, fail),
+        Rows = [_|_],
+        calculate_error(AST, Rows, TotalError)
+    ->  ast_size(AST, Size),
+        Penalty is min(1000.0, TotalError + Size * 0.01)
+    ;   Penalty = 1000.0
     ).
 
 % Simple AST node counter

@@ -70,6 +70,8 @@ The [public Lean proofs](proofs/README.md) show why four rows cover every pair o
 
 Record the commit, input data revision, allowed operators, seed and evaluation budget. Compare the candidate against the original task. A Boolean truth table covers every input for two variables. A formula fitted to a finite dataset still needs testing on new data.
 
+See the [scoring audit and regression checks](tests/SCORING.md) for historical results that need rechecking and commands for v7 through v9. Keep [shared](shared/) alongside the version directories when running Prolog.
+
 Run the service tests from the repository root.
 
 ```sh

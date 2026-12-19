@@ -272,18 +272,20 @@
                   (let* ((hypothesis (mutate current-ast))
                          (penalty (check-with-prolog hypothesis domain proc-cell current-mode)))
 
-                   ;; Record ADF outcomes — track which ADFs were used and their result
-                   (let ((used-adfs (find-used-adfs current-ast)))
-                     (dolist (adf-sym used-adfs)
-                       (lsma:record-adf-outcome adf-sym (= penalty 0.0) :domain domain)))
-
                    ;; Attempt Meta-Evolution mutation
-                   (when (and (> penalty 0.0) (< (random 100) 20)) ; Trigger Meta-Evolution 20% of the time on invalid ASTs
-                     (multiple-value-bind (meta-ast meta-penalty meta-axiom)
-                         (meta-mutate-axiom proc-cell domain current-ast best-penalty #'check-with-prolog)
+                   ;; Generated rules extend unified_eval/2 only. Never mix target and novelty scores.
+                   (when (and (eq domain :unified) (eq current-mode :target)
+                              (> penalty 0.0) (< (random 100) 20))
+                     (multiple-value-bind (meta-ast meta-penalty)
+                         (meta-mutate-axiom proc-cell domain (min penalty best-penalty) #'check-with-prolog)
                        (when meta-ast
                          (setf hypothesis meta-ast)
                          (setf penalty meta-penalty))))
+
+                   ;; Record ADF outcomes — track which ADFs were used and their result
+                   (when (eq current-mode :target)
+                     (dolist (adf-sym (find-used-adfs hypothesis))
+                       (lsma:record-adf-outcome adf-sym (= penalty 0.0) :domain domain)))
 
                    ;; Log Discoveries in Novelty Mode
                    (when (and (eq current-mode :novelty) (< penalty 100.0) (< penalty best-penalty))

@@ -427,20 +427,6 @@ gate_matrix(z_gate(_), [[1.0, 0.0], [0.0, -1.0]]).
 gate_matrix(cnot(_, _), [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 1.0, 0.0]]).
 gate_matrix(oracle(_, _), [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, -1.0]]). % Flips sign of |11>
 
-build_unitary(X, M) :- gate_matrix(X, M), !.
-build_unitary(seq(A, B), M) :-
-    build_unitary(A, M_A),
-    build_unitary(B, M_B),
-    length(M_A, L_A),
-    length(M_B, L_B),
-    (   L_A =:= L_B
-    ->  matrix_multiply(M_B, M_A, M) % For sequential gates, matrices must be same size
-    ;   M = [[1.0, 0.0], [0.0, 1.0]] % Mismatch size fallback
-    ).
-build_unitary(tensor(_, _), [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]). % Fallback identity 4x4
-build_unitary(_, [[1.0, 0.0], [0.0, 1.0]]). % Fallback identity 2x2
-
-% Vector dot product
 dot_product([], [], 0.0).
 dot_product([H1|T1], [H2|T2], Result) :-
     dot_product(T1, T2, Rest),
@@ -497,9 +483,21 @@ check_identity_row(N, RowIndex, Row) :-
     nth0(RowIndex, Row, 1.0),
     sum_list(Row, 1.0).
 
-% Full Unitary Check (U * U^T = I)
+% Composition of unitary gates stays unitary. Check each local gate on its
+% own wires so mixed widths never need a fabricated identity matrix.
+is_unitary_ast(seq(A, B)) :- !, is_unitary_ast(A), is_unitary_ast(B).
+is_unitary_ast(tensor(A, B)) :- !, is_unitary_ast(A), is_unitary_ast(B).
 is_unitary_ast(AST) :-
-    build_unitary(AST, U),
+    valid_quantum_structure(AST),
+    AST =.. [Op,Q],
+    memberchk(Op, [t,tdg,s,sdg]),
+    atom(Q), !,
+    gate_matrix_c(AST, [[c(1,0),c(0,0)],[c(0,0),c(Re,Im)]]),
+    abs(Re*Re + Im*Im - 1) < 0.000001.
+is_unitary_ast(AST) :-
+    valid_quantum_structure(AST),
+    AST =.. [_|Wires], maplist(atom, Wires),
+    gate_matrix(AST, U),
     transpose(U, UT),
     matrix_multiply(U, UT, Product),
     round_matrix(Product, RoundedProduct),

@@ -13,7 +13,7 @@ def generate_charts(assets_dir):
 
     plt.figure(figsize=(10, 6))
     plt.plot(iterations, penalty, color='purple', linewidth=2, label='Schrodinger AST Penalty')
-    plt.title("Convergence to Hamiltonian (E = p^2/2m + V)")
+    plt.title("Illustration only: Hamiltonian (E = p^2/2m + V)")
     plt.xlabel("Evolutionary Iterations")
     plt.ylabel("Heuristic Penalty (MSE + Occam)")
     plt.yscale('log')
@@ -31,7 +31,7 @@ def generate_charts(assets_dir):
 
     plt.figure(figsize=(10, 6))
     plt.plot(iterations2, penalty2, color='teal', linewidth=2, label='Entropy AST Penalty')
-    plt.title("Convergence to Bekenstein-Hawking Entropy (S = A/4)")
+    plt.title("Illustration only: Bekenstein-Hawking Entropy (S = A/4)")
     plt.xlabel("Evolutionary Iterations")
     plt.ylabel("Heuristic Penalty (MSE + Occam)")
     plt.yscale('log')
@@ -45,6 +45,8 @@ def generate_charts(assets_dir):
 
 def generate_report(docs_dir):
     report_content = """# Logos Engine: Novel Empirical Discovery Experiments
+
+> **Illustration only.** The convergence curves use formulas and random noise. They do not measure a Logos run or establish a discovery.
 
 ## Introduction
 Following the initial validation of the Logos v8 engine's capacity for empirical symbolic regression (as documented in Phase I-III), we conducted two novel experiments targeting foundational equations in quantum mechanics and black hole thermodynamics.

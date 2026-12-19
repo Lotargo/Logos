@@ -92,57 +92,17 @@ The engine is honest about what it does: it searches for a formula in terms of `
 
 ---
 
-### 5. Conditional Occam's Razor (`regression.pl:54`)
+### 5. Regression cost
 
-```prolog
-(TotalError < 0.1 -> Penalty is TotalError + (Size * 0.01) ; Penalty = TotalError)
-```
+Both backends now charge 0.01 per node across the SSE range and cap the total at 1000. Previously the cost disappeared at SSE 0.1. Variable divisors go through Prolog because the native kernel maps division by zero to zero. A low in-sample error still requires a held-out test.
 
-**Verdict: ❌ INTEGRITY VIOLATION**
+### 6. Manual overrides
 
-On noisy data where `TotalError >= 0.1`, the complexity penalty is **completely disabled**. The engine will:
-1. Match the noise exactly, producing a bloated AST with no predictive power
-2. Report a "valid solution" without any warning that the formula is overfitted
-3. Give no indicator in the dashboard or output that the result is garbage
+The historical worker could replace the score with zero in four domains. The calculus and unified branches were removed first. The multidimensional and relativity branches and their rule templates are also gone. The five special operator names now fail the ordinary domain checks. The old warp demo replaced the evaluator and has been retired.
 
-**To fix:** Replace with continuous penalty `Penalty is TotalError + (Size * Lambda)` where `Lambda` scales dynamically with data variance, as done in v9.
+### 7. Structural templates
 
----
-
-### 6. Meta-evolution and manual score overrides
-
-The historical worker could replace the Prolog score with zero in four domains. The current worker no longer injects the experimental operators or overrides scores in `:calculus` and `:unified`. Earlier results from those paths still require independent verification.
-
-Two exceptions remain in `worker-loop` in [engine.lisp](../engine/engine.lisp).
-
-| Domain | Operators with a forced zero penalty |
-| --- | --- |
-| `:multidim` | `wormhole`, `teleport`, `fold` |
-| `:relativity` | `warp_drive`, `tachyon` |
-
-Both paths can discard the evaluator's score. Treat these results as unverified until the overrides are removed and the candidates have been checked again.
-
----
-
-### 7. Structural Templates for Synthesis (`engine.lisp:122-160`)
-
-Pre-defined quantum circuit templates used by `bulk-swap-mutation` (25% probability via `*structural-templates*`).
-
-Template 4 (lines 127-141) is a 15-gate Toffoli decomposition — a complete, valid solution to a specific problem.
-
-```lisp
-(defparameter *structural-templates* (list
-  '(seq (h q3) ... (cnot q1 q2)) ; 15-gate Toffoli decomposition
-  ...))
-```
-
-**Verdict: ❌ INTEGRITY VIOLATION — P1**
-
-When the engine is tasked with "rediscover the Toffoli gate decomposition" and the search space contains a pre-loaded valid solution that gets injected with 25% probability, the engine is not discovering — it is recalling.
-
-The engine will report `[CONVERGED]` with the template AST as a discovered solution, when in fact it was pre-installed.
-
-**To fix:** Remove `*structural-templates*` entirely, or disable them for benchmark/test runs where the answer must be discovered de novo.
+Bulk mutation now samples two to five gates. The old template pool contained a complete 15-gate Toffoli decomposition twice. That affected what the search could claim to discover even when the circuit itself was valid. See the [cross-version checks](../../tests/SCORING.md).
 
 ---
 
@@ -201,9 +161,9 @@ Users should: (a) run multiple times with different seeds, (b) increase iteratio
 | 2 | Hardcoded gate matrices | Domain axioms | ✅ OK | None |
 | 3 | Hardcoded calculus rules | Domain axioms | ✅ OK | None |
 | 4 | Hardcoded CSV mapping | Limitation | ⚠️ OK with caveat | None if documented |
-| 5 | Conditional Occam's Razor | **Bug** | ❌ VIOLATION | Output may be overfitted without warning |
-| 6 | Manual score overrides | Two domains remain | ❌ VIOLATION P0 | Recheck candidates from the multidimensional and relativity overrides |
-| 7 | Structural Toffoli templates | **Pre-loaded answer** | ❌ VIOLATION P1 | Synthesis domain results may be recalled, not discovered |
+| 5 | Regression cost | Fixed | Tested with Prolog | Validate generalization separately |
+| 6 | Manual score overrides | Removed | Tested | Recheck historical candidates |
+| 7 | Structural Toffoli templates | Removed | Tested | Rerun historical discovery benchmarks |
 | 8 | Binary censors (5 domains) | Weakness | ⚠️ Acceptable | Slow/failed convergence, no active deception |
 | 9 | Blind random search | Weakness | ⚠️ Acceptable | Non-deterministic, no convergence guarantee |
 
@@ -211,26 +171,10 @@ Users should: (a) run multiple times with different seeds, (b) increase iteratio
 
 ## Recommended Actions
 
-### Immediate (fix data integrity)
+- Add fitness gradients to binary censors.
+- Expose a random seed for reproducible runs.
+- Store the original task next to each candidate and its independently computed score.
 
-1. **Delete** all `(setf meta-penalty 0.0)` overrides in `worker-loop` for `:multidim` and `:relativity`
-2. **Delete** the corresponding axiom templates in `meta_evolve.lisp`
-3. **Delete or disable** `*structural-templates*` in `engine.lisp:122-160`
-4. **Replace** conditional Occam's Razor in `regression.pl:54` with a continuous penalty
+### Interpreting results
 
-### Short-term (improve reliability)
-
-5. Add fitness gradients to binary censors (calculus, multidim, relativity, thermo, holography)
-6. Add random seed parameter for deterministic runs
-7. Document the non-deterministic nature of blind search in the output dashboard
-
-### When to trust v7 output
-
-| Scenario | Trust? | Condition |
-|----------|--------|-----------|
-| Quantum (non-synthesis) | ✅ Yes | Gradient-based fidelity works correctly |
-| Arithmetic/Logic | ✅ Yes | Search space is shallow, rapid convergence |
-| Thermodynamics/Relativity/etc. | ⚠️ With caveat | Binary censor may miss close solutions; increase iterations |
-| Regression | ❌ No | Until Occam's Razor is fixed |
-| Synthesis (Toffoli) | ❌ No | Until templates are removed |
-| Meta-evolution in `:multidim` and `:relativity` | ❌ No | Manual overrides still affect the score |
+A successful domain check establishes the constraints encoded by that domain. Recompute the requested outputs independently, especially for historical relativity and multidimensional examples. For synthesis, compare the whole circuit to the target matrix and record the search seed. For regression, report both fit and performance on unseen data.

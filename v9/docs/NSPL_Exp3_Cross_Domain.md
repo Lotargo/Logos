@@ -1,5 +1,7 @@
 # Experiment 3: Cross-Domain Telepathy (Isomorphism Mapping)
 
+> **Historical demonstration.** Packet acceptance checks the grammar only. A missing counterexample or a match on operator names cannot verify a solution. See the [scoring audit](../../tests/SCORING.md).
+
 ## 1. Abstract
 This experiment tests the most speculative and advanced capability of the Logos Cognitive Engine: **Cross-Domain Telepathy**. By utilizing the Curry-Howard Isomorphism, the system attempts to translate mathematical concepts from one scientific domain (e.g., Quantum Mechanics) into another (e.g., Classical Electrodynamics) without manual human intervention.
 

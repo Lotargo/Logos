@@ -13,13 +13,15 @@
 % Part 1: Arithmetic & Occam's Razor (First-Principle Simplification)
 % =======================================================================
 
+:- use_module('../../shared/score_checks.pl').
+
 % Basic expressions
 expr(X) :- integer(X).
 expr(X) :- atom(X).
 expr(add(A, B)) :- expr(A), expr(B).
 expr(sub(A, B)) :- expr(A), expr(B).
 expr(mul(A, B)) :- expr(A), expr(B).
-expr(div(A, B)) :- expr(A), expr(B).
+expr(div(A, B)) :- expr(A), expr(B), \+ zero_divisor(B).
 expr(sin(A)) :- expr(A).
 expr(cos(A)) :- expr(A).
 expr(deriv(A, V)) :- expr(A), atom(V).
@@ -197,8 +199,8 @@ build_unitary(matrix(row(A, B), row(C, D)), [[A, B], [C, D]]) :-
 build_unitary(seq(A, B), M) :-
     build_unitary(A, M_A), build_unitary(B, M_B),
     length(M_A, L_A), length(M_B, L_B),
-    ( L_A =:= L_B -> matrix_multiply(M_B, M_A, M) ; M = [[1.0, 0.0], [0.0, 1.0]] ).
-build_unitary(_, [[1.0, 0.0], [0.0, 1.0]]).
+    L_A =:= L_B,
+    matrix_multiply(M_B, M_A, M).
 
 dot_product([], [], 0.0).
 dot_product([H1|T1], [H2|T2], Result) :-

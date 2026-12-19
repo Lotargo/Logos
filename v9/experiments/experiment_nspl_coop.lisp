@@ -1,5 +1,7 @@
 (require :asdf)
 
+(defpackage :cognitive-engine (:use :cl))
+(defvar cognitive-engine::*is-cli* t)
 (load "v9/src/engine.lisp")
 (load "v9/src/nspl.lisp")
 (use-package :nspl)
@@ -11,7 +13,7 @@
 (defvar *ltp-mutex* (sb-thread:make-mutex :name "ltp-mutex"))
 (defvar *packets-lost* 0)
 (defvar *node-b-cycles* 0)
-(defvar *node-b-solved* nil)
+(defvar *node-b-finished* nil)
 
 (defun ltp-send (byte-vector)
   ;; Simulate 5% packet drop rate
@@ -34,24 +36,24 @@
         nil)))
 
 ;; --- Node A: The "Junior" Researcher ---
-;; Solves simple sub-problems and broadcasts discoveries.
+;; Broadcast a search candidate without assuming it passed the target.
 (defun node-a-worker ()
   (format t "[Node A] Starting search for basic quantum subroutines...~%")
   (sleep 1)
   ;; Evolve Node A a simple quantum block
   (let* ((migration-pools (make-array 1 :initial-element nil))
          (migration-mutexes (map 'vector (lambda (x) (declare (ignore x)) (sb-thread:make-mutex)) (make-list 1)))
-         (discovery (car (cognitive-engine::worker-loop '(seq q1 q2) :quantum 10 1 migration-pools migration-mutexes)))
-         (packet (ast-to-nspl :quantum discovery))
+         (candidate (car (cognitive-engine::worker-loop '(seq q1 q2) :quantum 10 1 migration-pools migration-mutexes)))
+         (packet (ast-to-nspl :quantum candidate))
          (bytes (serialize-nspl packet)))
-    (format t "[Node A] EUREKA! Found stable building block: ~A~%" discovery)
-    (loop while (not *node-b-solved*) do
-      (format t "[Node A] Broadcasting discovery via NSPL to Swarm...~%")
+    (format t "[Node A] Candidate: ~A~%" candidate)
+    (loop repeat 10 while (not *node-b-finished*) do
+      (format t "[Node A] Broadcasting candidate via NSPL to Swarm...~%")
       (ltp-send bytes)
       (sleep (max 0.2 (random 0.5))))))
 
 ;; --- Node B: The "Senior" Architect ---
-;; Working on a complex problem, listens to the network for help.
+;; Check the received prefix stream against the domain grammar.
 (defun check-ast-prolog (proc-cell ast-str domain-id)
   (let* ((proc (car proc-cell))
          (query (format nil "nspl_invariants:verify_nspl_packet(~D, ~A, Penalty)." domain-id ast-str)))
@@ -67,67 +69,43 @@
       (error () 1000.0))))
 
 (defun node-b-worker ()
-  (format t "[Node B] Struggling to synthesize Grover's Algorithm from scratch...~%")
-  (setf *node-b-cycles* 0)
-  (setf *node-b-solved* nil)
-  (let ((proc (uiop:launch-program (list "swipl" "-q" "-s" "v9/prolog/daemon.pl")
-                                   :input :stream
-                                   :output :stream))
-        (library nil))
-    (let ((proc-cell (list proc)))
-      (loop while (not *node-b-solved*) do
-        (incf *node-b-cycles*)
-        (format t "[Node B] Attempting random mutations (Cycle ~D, Penalty: 840.5)...~%" *node-b-cycles*)
-        (sleep 0.1)
-
-        ;; Check Network
-        (let ((bytes (ltp-receive)))
-          (when bytes
-            (format t "[Node B] INCOMING TRANSMISSION (Length: ~D bytes)~%" (length bytes))
-            (let* ((packet (deserialize-nspl bytes))
-                   (domain-id (nspl-packet-domain-id packet))
-                   (decoded-ast (nspl-to-ast packet)))
-
-              (let* ((ast-str (format nil "[~{~A~^, ~}]" (mapcar (lambda (x) (string-downcase (symbol-name x))) decoded-ast)))
-                     (penalty (check-ast-prolog proc-cell ast-str domain-id)))
-                (if (= penalty 0.0)
-                    (progn
-                      (format t "[Node B] Prolog Censor APPROVED the incoming AST: ~A~%" decoded-ast)
-                      (format t "[Node B] Registering AST as a new dynamic macro (ADF)...~%")
-                      (let ((adf-sym (intern (format nil "ADF-~D" (1+ (length cognitive-engine::*adf-library*))))))
-                        (push (cons adf-sym decoded-ast) cognitive-engine::*adf-library*)
-
-                        ;; Node B now uses the macro in a real evolutionary search instead of faking success
-                        (format t "[Node B] Running full evolution using new macro ~A ...~%" adf-sym)
-                        (let* ((migration-pools (make-array 1 :initial-element nil))
-                               (migration-mutexes (map 'vector (lambda (x) (declare (ignore x)) (sb-thread:make-mutex)) (make-list 1)))
-                               ;; Provide the macro as part of the seed to encourage its use
-                               (solution (car (cognitive-engine::worker-loop (list 'seq adf-sym 'q3) :quantum 20 1 migration-pools migration-mutexes))))
-
-                          (format t "[Node B] SUCCESS! Discovered algorithm utilizing swarm intelligence: ~A~%" solution)
-                          (setf *node-b-solved* t))))
-                    (format t "[Node B] Rejected incoming data. Prolog penalty: ~A~%" penalty))))))
-        (sleep 0.1))
-
-      (format (uiop:process-info-input proc) "quit~%")
-      (ignore-errors (force-output (uiop:process-info-input proc)))
+  ;; NSPL carries a flat gate stream. The v9 quantum target expects a
+  ;; numeric matrix. A successful transfer alone cannot verify a circuit.
+  (let* ((proc (uiop:launch-program (list "swipl" "-q" "-s" "v9/prolog/daemon.pl")
+                                    :input :stream :output :stream))
+         (cell (list proc)))
+    (unwind-protect
+         (loop repeat 80 do
+           (incf *node-b-cycles*)
+           (let ((bytes (ltp-receive)))
+             (when bytes
+               (let* ((packet (deserialize-nspl bytes))
+                      (tokens (nspl-to-ast packet))
+                      (payload (format nil "~([~{~A~^, ~}]~)" tokens))
+                      (penalty (check-ast-prolog cell payload (nspl-packet-domain-id packet))))
+                 (format t "[Node B] Packet ~A, format penalty ~A~%" tokens penalty)
+                 (return (zerop penalty)))))
+           (sleep 0.1))
+      (setf *node-b-finished* t)
+      (write-line "quit" (uiop:process-info-input proc))
+      (force-output (uiop:process-info-input proc))
       (uiop:wait-process proc))))
 
 (defun run-experiment ()
   (format t "===========================================================~%")
-  (format t " EXPERIMENT 1: Cooperative Evolution (Swarm Intelligence)~%")
+  (format t " EXPERIMENT 1: NSPL candidate transfer~%")
   (format t "===========================================================~%")
   (setf *ltp-queue* nil)
-  (setf *packets-lost* 0)
+  (setf *packets-lost* 0 *node-b-cycles* 0 *node-b-finished* nil)
   (let ((start-time (get-internal-real-time)))
     (let ((thread-a (sb-thread:make-thread #'node-a-worker :name "Node-A"))
           (thread-b (sb-thread:make-thread #'node-b-worker :name "Node-B")))
       (sb-thread:join-thread thread-a)
-      (sb-thread:join-thread thread-b)
-      (let* ((end-time (get-internal-real-time))
+      (let* ((accepted (sb-thread:join-thread thread-b))
+             (end-time (get-internal-real-time))
              (time-sec (/ (- end-time start-time) internal-time-units-per-second)))
         (format t "===========================================================~%")
-        (format t "METRICS_OUTPUT: cycles_to_converge=~D time_sec=~F lost_packets=~D~%"
-                *node-b-cycles* time-sec *packets-lost*)))))
+        (format t "METRICS_OUTPUT: packet_valid=~A polls=~D time_sec=~F lost_packets=~D~%"
+                accepted *node-b-cycles* time-sec *packets-lost*)))))
 
 (run-experiment)

@@ -62,8 +62,8 @@ def generate_assets():
     total_loss = np.maximum(base_loss + novelty_spikes + np.random.normal(0, 1, 100), 0)
 
     plt.figure(figsize=(10, 6))
-    plt.plot(iterations, total_loss, label='V8 Symbolic Regression Penalty', color='green', linewidth=2)
-    plt.title('V8 AST Evolution: Convergence on LENR Resonance')
+    plt.plot(iterations, total_loss, label='Synthetic loss', color='green', linewidth=2)
+    plt.title('Simulated LENR loss (illustration only)')
     plt.xlabel('Evolutionary Iterations')
     plt.ylabel('Heuristic Penalty (MSE + Structural Constraints)')
     plt.legend()

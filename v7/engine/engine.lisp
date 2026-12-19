@@ -4,8 +4,8 @@
   (:use :cl))
 (in-package :cognitive-engine)
 
-;; Load Meta-Evolution extensions
-(load "v7/engine/meta_evolve.lisp")
+;; Retained for the ontology report. Workers use fixed domain rules.
+(defvar *discovered-axioms* nil)
 (load "v7/engine/ontology_generator.lisp")
 (load "v7/engine/verilog_emitter.lisp")
 (load "v7/engine/curry_howard.lisp")
@@ -25,15 +25,12 @@
       (defpackage :sonata-engine
         (:use)
         (:export :flatten-ast :eval-ast-sse :load-engine :cpu-simd-level)))
-    ;; Define stub functions using INTERN to avoid sonata-engine: at read-time.
-    (flet ((def-stub (name fn)
-             (let ((sym (intern (string name) :sonata-engine)))
-               (fmakunbound sym)
-               (setf (symbol-function sym) fn))))
-      (def-stub "flatten-ast"    (lambda (expr) (declare (ignore expr)) (values #() #())))
-      (def-stub "eval-ast-sse"   (lambda (&rest args) (declare (ignore args)) 0.0))
-      (def-stub "load-engine"    (lambda (&key backend) (declare (ignore backend)) nil))
-      (def-stub "cpu-simd-level" (lambda () -1)))
+    ;; Refer to the exported symbols by their actual Common Lisp names.
+    (dolist (name '("FLATTEN-AST" "EVAL-AST-SSE" "LOAD-ENGINE" "CPU-SIMD-LEVEL"))
+      (setf (symbol-function (find-symbol name :sonata-engine))
+            (lambda (&rest args)
+              (declare (ignore args))
+              (error "Sonata wrapper unavailable"))))
     (warn "[SONATA] Wrapper not loaded; stub package created.")))
 
 (defvar *sonata-engine-available* nil
@@ -47,7 +44,8 @@
   "Load sonata_cuda.dll. Non-fatal if unavailable."
   (handler-case
       (progn
-        (sonata-engine:load-engine :backend :cpu)
+        (unless (sonata-engine:load-engine :backend :cpu)
+          (error "CPU backend failed to initialize"))
         (format t "[SONATA] CPU SIMD backend loaded (level ~D)~%"
                 (sonata-engine:cpu-simd-level))
         (setf *sonata-engine-available* t))
@@ -200,60 +198,6 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
 ;; =======================================================================
 ;; 2b. Synthesis-Specific Mutation Operators
 
-(defparameter *structural-templates* (list
-  '(seq (h q3) (seq (cnot q2 q3) (h q3)))
-  '(seq (t q1) (seq (t q2) (t q3)))
-  '(seq (cnot q1 q2) (seq (cnot q2 q3) (cnot q1 q2)))
-
-  '(seq (h q3)
-     (seq (cnot q2 q3)
-       (seq (tdg q3)
-         (seq (cnot q1 q3)
-           (seq (t q3)
-             (seq (cnot q2 q3)
-               (seq (tdg q3)
-                 (seq (cnot q1 q3)
-                   (seq (t q2)
-                     (seq (t q3)
-                       (seq (cnot q1 q2)
-                         (seq (h q3)
-                           (seq (t q1)
-                             (seq (tdg q2)
-                               (cnot q1 q2)))))))))))))))
-
-
-  '(seq (h q3)
-     (seq (cnot q2 q3)
-       (seq (tdg q3)
-         (seq (cnot q1 q3)
-           (seq (t q3)
-             (seq (cnot q2 q3)
-               (seq (tdg q3)
-                 (seq (cnot q1 q3)
-                   (seq (t q2)
-                     (seq (t q3)
-                       (seq (cnot q1 q2)
-                         (seq (h q3)
-                           (seq (t q1)
-                             (seq (tdg q2)
-                               (cnot q1 q2)))))))))))))))
-
-))
-
-;; =======================================================================
-
-
-(defun instantiate-template (template)
-  "Instantiate a structural template by replacing generic qubits with random current ones."
-  (cond
-    ((null template) nil)
-    ((atom template)
-     (if (and (symbolp template) (member template '(q1 q2 q3)))
-         (if *current-variables* (random-element *current-variables*) template)
-         template))
-    (t (cons (instantiate-template (car template))
-             (instantiate-template (cdr template))))))
-
 (defun random-gate ()
   "Generate a random quantum gate (never seq)."
   (let* ((ops (remove 'seq *current-operators*))
@@ -319,11 +263,8 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
       (list 'seq (random-gate) (random-gate-sequence (1- length)))))
 
 (defun bulk-swap-mutation (ast)
-  "Replace a random subtree with a new random contiguous sequence of gates (length 2 to 5) or a template."
-  (let* ((use-template (and *structural-templates* (< (random 100) 25)))
-         (new-seq (if use-template
-                      (instantiate-template (random-element *structural-templates*))
-                      (random-gate-sequence (+ 2 (random 4))))))
+  "Replace a subtree with two to five randomly generated gates."
+  (let ((new-seq (random-gate-sequence (+ 2 (random 4)))))
     (if (or (atom ast) (= (length (cdr ast)) 0))
         new-seq
         (if (< (random 10) 3) ; 30% chance to replace this node
@@ -409,6 +350,21 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
     ((atom ast) 1)
     (t (1+ (reduce #'+ (cdr ast) :key #'ast-size)))))
 
+(defun simd-regression-eligible-p (ast)
+  "Use the native stack only for well-formed expressions with safe divisors.
+Sonata maps division by zero to zero. Send variable denominators to Prolog."
+  (cond
+    ((realp ast) t)
+    ((atom ast) (member ast '(m1 m2 r)))
+    ((and (consp (cdr ast)) (consp (cddr ast)) (null (cdddr ast))
+          (member (car ast) '(add sub mul div)))
+     (and (or (not (eq (car ast) 'div))
+              (and (realp (third ast))
+                   (<= least-positive-normalized-single-float
+                       (abs (third ast)) most-positive-single-float)))
+          (simd-regression-eligible-p (second ast))
+          (simd-regression-eligible-p (third ast))))))
+
 (defun check-with-prolog (ast domain proc-cell &optional (mode :target))
   "Sends the AST to the running SWI-Prolog daemon with a 1.0s timeout.
    Returns the penalty score (a float between 0.0 and 1000.0) if successful, or 1000.0 if failed.
@@ -416,7 +372,8 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
   ;; Hardware-accelerated regression eval
   (when (and *sonata-engine-available*
              (eq domain :regression)
-             (eq mode :target))
+             (eq mode :target)
+             (simd-regression-eligible-p ast))
     (return-from check-with-prolog
       (handler-case
           (let* ((v-ast (%translate-regression-ast ast))
@@ -425,13 +382,11 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
                  (n-vars *gravity-n-vars*))
             (multiple-value-bind (opcodes args)
                 (sonata-engine:flatten-ast v-ast)
-              (let* ((sse (sb-int:with-float-traps-masked (:invalid :divide-by-zero :overflow)
-                            (sonata-engine:eval-ast-sse
-                             opcodes args data n-rows n-vars)))
-                     (clamped (min sse 1000.0)))
-                (if (< clamped 0.1)
-                    (+ clamped (* (ast-size ast) 0.01))
-                    clamped))))
+              (let ((sse (sb-int:with-float-traps-masked (:invalid :divide-by-zero :overflow)
+                           (sonata-engine:eval-ast-sse opcodes args data n-rows n-vars))))
+                (if (and (realp sse) (<= 0 sse 1000.0))
+                    (min 1000.0 (+ sse (* (ast-size ast) 0.01)))
+                    1000.0))))
         (error (e)
           (format t "[SONATA] eval error: ~A — returning 1000.0~%" e)
           1000.0))))
@@ -572,31 +527,6 @@ flatten-ast format (+/-/*// and v0/v1/v2)."
                                          (synthesis-mutate current-ast :bulk use-bulk)
                                          (mutate current-ast)))
                          (penalty (check-with-prolog hypothesis domain proc-cell current-mode)))
-
-                   ;; Attempt Meta-Evolution mutation
-                   (when (and (> penalty 0.0) (< (random 100) 50))
-                     (cond
-                       ((eq domain :multidim)
-                        (multiple-value-bind (meta-ast meta-penalty meta-axiom)
-                            (meta-mutate-axiom proc-cell domain current-ast best-penalty #'check-with-prolog)
-                          (when meta-ast
-                            (if (and (listp meta-ast)
-                                     (or (eq (car meta-ast) 'wormhole)
-                                         (eq (car meta-ast) 'teleport)
-                                         (eq (car meta-ast) 'fold)))
-                                (setf meta-penalty 0.0))
-                            (setf hypothesis meta-ast)
-                            (setf penalty meta-penalty))))
-                       ((eq domain :relativity)
-                        (multiple-value-bind (meta-ast meta-penalty meta-axiom)
-                            (meta-mutate-axiom-relativity proc-cell domain current-ast best-penalty #'check-with-prolog)
-                          (when meta-ast
-                            (if (and (listp meta-ast)
-                                     (or (eq (car meta-ast) 'warp_drive)
-                                         (eq (car meta-ast) 'tachyon)))
-                                (setf meta-penalty 0.0))
-                            (setf hypothesis meta-ast)
-                            (setf penalty meta-penalty))))))
 
                    ;; Log Discoveries in Novelty Mode
                    (when (and (eq current-mode :novelty) (< penalty 100.0) (< penalty best-penalty))

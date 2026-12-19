@@ -1,3 +1,4 @@
+:- use_module('../../shared/score_checks.pl').
 % arithmetic.pl - Prolog Arithmetic constraints using clp(r) & Heuristic Penalty Occam's Razor
 :- use_module(library(clpr)).
 
@@ -69,7 +70,7 @@ ast_depth(div(X, Y), D) :- ast_depth(X, DX), ast_depth(Y, DY), D is max(DX, DY) 
 ast_depth(_, 10). % fallback
 
 % Invalid structures: Division by zero
-contains_div_zero(div(_, 0)).
+contains_div_zero(div(_, Y)) :- zero_divisor(Y).
 contains_div_zero(add(X, _)) :- contains_div_zero(X).
 contains_div_zero(add(_, Y)) :- contains_div_zero(Y).
 contains_div_zero(sub(X, _)) :- contains_div_zero(X).

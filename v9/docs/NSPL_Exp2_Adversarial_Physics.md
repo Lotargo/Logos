@@ -1,5 +1,7 @@
 # Experiment 2: Adversarial Physics (Logic GANs)
 
+> **Historical demonstration.** Packet acceptance checks the grammar only. A missing counterexample or a match on operator names cannot verify a solution. See the [scoring audit](../../tests/SCORING.md).
+
 ## 1. Abstract
 This experiment tests the ability of the Logos Cognitive Engine to autonomously detect and mathematically heal singularities (such as division-by-zero errors) using an Adversarial Logic framework. We employ a Generator node formulating physical equations and a Red Team (Adversary) node using Constraint Logic Programming over Reals (CLP(R)) to attack the equations with edge cases.
 

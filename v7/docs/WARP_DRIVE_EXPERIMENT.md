@@ -1,5 +1,7 @@
 # Meta-Axiomatic Discovery: The Warp Drive Paradox
 
+> **Withdrawn.** The demo replaced the evaluator and accepted two operator names regardless of their scores. Its output cannot establish a physical result. See the [scoring audit](../../tests/SCORING.md).
+
 ## 1. Abstract
 This paper details an autonomous experiment conducted by the **v7 Cognitive Engine** to resolve a fundamental paradox in the domain of Special Relativity. The engine was tasked with calculating the resultant velocity of two massive objects traveling at $0.8c$. Under classical relativistic rules, superluminal travel is prohibited ($V < 1.0$). Utilizing its newly developed **Meta-Axiomatic Evolution** module, the Lisp orchestrator autonomously synthesized, injected, and verified a new logical constraint—the `warp_drive` metric—bypassing the Lorentz barrier and achieving a valid structural topology with a Penalty of 0.0.
 

@@ -3,59 +3,39 @@
 
 %% =======================================================================
 %% NSPL Invariants Validation for Prolog
-%% Validates the semantic core and payload of NSPL binary packets.
-%% =======================================================================
+%% A zero here means a well-formed packet, never target convergence.
+%% Parse the whole flat prefix stream produced by nspl-to-ast.
+:- use_module('../../shared/score_checks.pl').
 
-%% verify_nspl_packet(DomainID, ASTList, Penalty)
-%% Domain mapping:
-%% 1: arithmetic
-%% 2: logic
-%% 3: quantum
+verify_nspl_packet(DomainID, Tokens, Penalty) :-
+    (   ground(DomainID-Tokens), is_list(Tokens),
+        phrase(packet(DomainID), Tokens)
+    ->  Penalty = 0.0
+    ;   Penalty = 1000.0
+    ).
 
-verify_nspl_packet(DomainID, ASTList, Penalty) :-
-    validate_domain(DomainID, DomainName),
-    validate_ast_syntax(ASTList),
-    validate_domain_semantics(DomainName, ASTList, Penalty).
+% Require an operation at the root and consume every argument exactly once.
+packet(1) --> arithmetic_op(_).
+packet(2) --> logic_op.
+packet(3) --> gate.
+% The codec has no defined argument grammar for the other domains.
 
-verify_nspl_packet(_, _, 1000.0). %% Fallback penalty if anything fails.
+arithmetic_arg(X) --> [X], { number(X) ; memberchk(X, [x,y,z,m,r,l_p]) }.
+arithmetic_arg(X) --> arithmetic_op(X).
+arithmetic_op(Expr) -->
+    [Op], { memberchk(Op, [add,sub,mul,div]) },
+    arithmetic_arg(A), arithmetic_arg(B),
+    { (Op == div -> \+ zero_divisor(B) ; true), Expr =.. [Op,A,B] }.
 
-%% Domain ID validation
-validate_domain(1, arithmetic).
-validate_domain(2, logic).
-validate_domain(3, quantum).
-validate_domain(4, relativity).
-validate_domain(5, thermo).
-validate_domain(6, electro).
+logic_arg --> [X], { memberchk(X, [p,q]) }.
+logic_arg --> logic_op.
+logic_op --> [not], logic_arg.
+logic_op --> [Op], { memberchk(Op, [and,or]) }, logic_arg, logic_arg.
 
-%% Basic Syntax checking:
-%% - Must be a list
-%% - Cannot contain 'unknown' (which means deserializer failed to map bytes)
-validate_ast_syntax(ASTList) :-
-    is_list(ASTList),
-    \+ member('unknown', ASTList),
-    \+ member(unknown, ASTList).
-
-%% Domain Semantic Validation
-%% For now, we perform a lightweight check ensuring operators match the domain.
-
-%% Arithmetic Domain
-validate_domain_semantics(arithmetic, [Op | _Args], 0.0) :-
-    member(Op, [add, sub, mul, div]).
-
-%% Logic Domain
-validate_domain_semantics(logic, [Op | _Args], 0.0) :-
-    member(Op, [and, or, not]).
-
-%% Quantum Domain
-validate_domain_semantics(quantum, [Op | _Args], 0.0) :-
-    member(Op, [h, x_gate, cnot, seq]).
-
-%% Electro Domain
-validate_domain_semantics(electro, [Op | _Args], 0.0) :-
-    member(Op, [lc_resonance, inductive_shift]).
-
-%% Fallback if domain semantics are violated
-validate_domain_semantics(_, _, 1000.0).
+qubit(Q) --> [Q], { memberchk(Q, [q,q1,q2]) }.
+gate --> [Op], { memberchk(Op, [h,x_gate,y_gate,z_gate]) }, qubit(_).
+gate --> [cnot], qubit(C), qubit(T), { C \== T }.
+gate --> [seq], gate, gate.
 
 %% =======================================================================
 %% Adversarial CLP(R) Singularity Solver
