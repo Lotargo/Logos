@@ -53,6 +53,8 @@ Try the same request with `max_evaluations` set to 1. In a local run with seed 4
 
 The search stops on an exact match. If it runs out of evaluations first, it returns the closest candidate it found.
 
+The [public Lean proofs](proofs/README.md) show why four rows cover every pair of Boolean inputs, check the XOR candidate and give a counterexample for OR.
+
 ## Explore the code
 
 | Version | Where to start |

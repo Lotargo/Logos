@@ -239,6 +239,8 @@ A 7-phase Python verification suite for rigorous statistical validation of exper
 
 ### Output
 
+The verification tools create the local `verification_report/` directory on demand. Git ignores these run outputs. Reproducible public proofs live in [proofs](../proofs/README.md).
+
 ```
 verification_report/
 ├── dashboard.html           # Interactive Plotly dashboard

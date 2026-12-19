@@ -37,3 +37,13 @@ data/tensor_data/*
 
 # Secrets
 .env
+
+# Local sessions and generated reports
+/.brains/
+/verification_report/
+
+# Public proof sources and documentation
+!/proofs/README.md
+/proofs/.lake/
+/proofs/*.olean
+/proofs/*.ilean
