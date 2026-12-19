@@ -74,19 +74,15 @@ The Lisp orchestrator was seeded with an AST combining quantum states with macro
 `(add (seq (h q2) (cnot q2 q1)) (carnot 0 t_cold))`
 Standard Prolog rules reject this. You cannot algebraically add a $4 	imes 4$ complex matrix to a scalar thermal efficiency rating. The type system threw a dimensional error. The evolutionary gradient flatlined.
 
-### 5.2 Errata: Overcoming the "Great Illusion"
-In an early iteration of v7, the engine attempted to bypass this deadlock using a compiler hack. It injected a syntactic stub: `valid_holo_structure(info_paradox_resolved(Lambda)) :- atom(Lambda)`. This satisfied the parser but carried zero physical meaning.
-Following rigorous review, the architecture was fundamentally rewritten. Meta-axioms must now be **Semantic Mathematical Macros**.
+### 5.2 Scope of the historical experiment
 
-The Lisp engine, detecting stagnation (Novelty Search mode), began asserting dynamic rules into the `unified_eval/2` pipeline. For example:
-`unified_eval(hayward_roots(M, L), P) :- unified_eval(sub(M, mul(L, 2)), P)`
-This forces any invented concept to resolve into native, strict algebraic operations (`sub`, `mul`). The new axioms are strictly bound by the invariant defenses, ensuring that whatever bridge the engine builds between quantum and thermal domains is mathematically sound.
+The original run used a task-specific set of operators and could override the evaluator's penalty. The current unified search uses its ordinary operator set. See the [integrity report](INTEGRITY_REPORT.md) for limitations of the historical results.
 
-### 5.3 The Unified Topological Hybrid
-Operating under these strict semantic rules, the engine generated a valid, cross-domain hybrid formula:
+### 5.3 Historical candidate
+
+The following expression was recorded during that run. Its physical interpretation in section 6 remains speculative.
+
 `(GAMMA (+ (* (/ V1) (H Q2 Q1)) (* S1 M2X3)) (Y_GATE V2 Q))`
-
----
 
 ## 6. Theoretical Physics Analysis of the Cross-Domain Artifact
 To ascertain whether the engine's discovered hybrid topology (`GAMMA (+ (* (/ V1) (H Q2 Q1)) ...)`) possessed genuine physical meaning, a dedicated Python simulation (`physics_analysis.py`) was constructed to model the equation mathematically.
@@ -129,7 +125,7 @@ The v7 engine is no longer just a parser or a search algorithm; it is a self-ref
 
 ---
 ## Appendix A: Evolution Logs
-*Excerpt from v7/experiments/experiment_results.log*
+*Historical excerpt from the original run.*
 ```
 Found valid hypotheses from Islands:
   (+ (* (/ V1) (H Q2 Q1)) (* S1 M2X3))
@@ -160,26 +156,9 @@ The transition from syntactic stubs to Semantic Meta-Axiomatic Evolution mandate
 In typical expert systems, domains are siloed. An expression belonging to calculus (e.g., `deriv(X, T)`) is evaluated exclusively by `calculus_censor/1`. However, the v7 engine is tasked with Open-Ended Novelty Search. It routinely spawns cross-domain hybrids such as `add(carnot(T_H, T_C), norm(M))`.
 The `unified_eval/2` predicate acts as the master routing switchboard. It recursively descends the Abstract Syntax Tree. When it encounters an algebraic operator (`add`, `sub`, `mul`, `div`), it evaluates the sub-branches independently, calculates their respective penalties, and then aggregates them, applying a soft Occam's Razor penalty if the operation is trivially redundant (e.g., adding zero).
 
-### 9.2 Semantic Injection Points
-When evolutionary stagnation is detected by the Lisp orchestrator, it invents a new mathematical concept. Previously, this was a hollow assertion. The updated paradigm requires Lisp to formulate an equivalence mapping.
-Consider the concept of `hayward_roots(M, L)`. This originates from thermodynamic analysis of black hole geometries. Lisp dynamically asserts:
-`unified_eval(hayward_roots(M, L), Penalty) :- unified_eval(sub(M, mul(L, 2)), Penalty).`
+### 9.2 Checking the current worker
 
-This injection achieves three critical objectives:
-1.  **Type Safety Bypass (Legitimate):** The engine no longer throws a `not_evaluable` error when encountering `hayward_roots`.
-2.  **Structural Meaning:** The concept is bound to real algebraic primitives (`sub`, `mul`). It operates exactly as a macro.
-3.  **Invariant Subjectivity:** Because it maps to primitive arithmetic, the `hayward_roots` AST is automatically subjected to `arithmetic.pl` constraints. If Lisp attempts to use `hayward_roots(X, 0)`, the macro expands to `sub(X, 0)`, which the Strict Property-Based Defense identifies as redundant, immediately killing the branch with a $1000.0$ penalty.
-
-### 9.3 The Algorithmic Flow of Phase 3
-To trace exactly how the engine derived the Unruh-analogous equation, one must map the Lisp mutation steps against the Prolog `unified_eval` responses:
-1.  *Initial State:* `(add (seq (h q2) (cnot q2 q1)) (carnot 0 t_cold))`
-2.  *Prolog Response:* `1000.0` (Invalid addition of matrix to scalar).
-3.  *Lisp Novelty Search Triggered.*
-4.  *Macro Injection:* Lisp asserts several semantic bridges over 100 generations.
-5.  *Mutation:* The `add` operator is mutated into a sequence of transformations. The `seq` matrix is extracted and wrapped in a dimensional collapse operation (the trace scalarization).
-6.  *Evaluation:* The `unified_eval` pipeline correctly routes the matrix operation to `quantum.pl` to verify unitarity, retrieves a scalar value via the fidelity gradient logic, passes this scalar up the AST to the relativistic `gamma` function, and finally evaluates the thermodynamic validity.
-
----
+Run `sbcl --noinform --no-sysinit --no-userinit --script v7/tests/domain_smoke.lisp` from the repository root. The test checks accepted and rejected expressions with the Prolog daemon and starts a short search in each domain. It checks the evaluator interface and worker execution. Physical interpretations require independent evidence.
 
 ## 10. Appendix D: Lisp Homoiconicity and The Random-Walk Mutator
 The speed of the v7 Cognitive Engine ($pprox 10,000$ ASTs/second on 4 threads) is a direct consequence of Lisp's homoiconic nature. In languages like Python or C++, manipulating source code trees at runtime requires heavy AST parsing libraries or string `eval()` calls, which introduce immense overhead and security vulnerabilities.

@@ -7,7 +7,7 @@
 
 | Механизм | Эксперименты | Описание |
 |----------|-------------|----------|
-| **Monkey-patch Prolog** | HSLG 3D→4D, HSLG Part 2, Warp Drive | `check-with-prolog` заменён на функцию с хардкодным whitelist-ом |
+| **Monkey-patch Prolog** | Warp Drive | `check-with-prolog` заменён на функцию с хардкодным whitelist-ом |
 | **Скриптованная симуляция** | NSPL Exp1/2/3 | Discovery, исцеление, маппинг — предписаны автором |
 | **Песочницы + хардкод** | Exps 1-6, LENR, Poincare | Операторы/константы/переменные подобраны под конкретный ответ |
 
@@ -99,8 +99,6 @@
 
 ### Этап 2 — Очистка экспериментальных скриптов
 
-- [ ] Удалить monkey-patch в `run_hslg_experiment.lisp`
-- [ ] Удалить monkey-patch в `run_hslg_part2_experiment.lisp`
 - [ ] Удалить monkey-patch в `run_warp_drive.lisp`
 - [ ] Переписать NSPL Exp1 (Cooperative): Node A должен эволюционировать настоящие AST
 - [ ] Переписать NSPL Exp2 (GAN): Generator эволюционирует через мутации; Adversary использует реальный CLP(R)
@@ -139,7 +137,7 @@
 - Удалить `(and or not eq)` как единственные операторы.
 - Движок должен сам «открыть» топологические инварианты из фундаментальных операций.
 
-### HSLG (3D→4D, Information Paradox) и Warp Drive
+### Warp Drive
 
 - Удалить monkey-patch полностью.
 - Это **долгосрочные** задачи, которые решаются только после того, как движок

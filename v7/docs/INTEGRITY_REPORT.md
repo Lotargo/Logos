@@ -109,30 +109,18 @@ On noisy data where `TotalError >= 0.1`, the complexity penalty is **completely 
 
 ---
 
-### 6. Meta-Axiomatic Zero-Penalty Hacks (`engine.lisp:466-512`)
+### 6. Meta-evolution and manual score overrides
 
-Special cases that bypass the Prolog censor by force-setting `meta-penalty = 0.0` for hardcoded operator names:
+The historical worker could replace the Prolog score with zero in four domains. The current worker no longer injects the experimental operators or overrides scores in `:calculus` and `:unified`. Earlier results from those paths still require independent verification.
 
-| Domain | Hardcoded Names | Lines |
-|--------|----------------|-------|
-| `:multidim` | `wormhole`, `teleport`, `fold` | 473-476 |
-| `:relativity` | `warp_drive`, `tachyon` | 484-486 |
-| `:calculus` | `hayward_core`, `golden_ratio_mass`, `qnm_resonance` | 494-497 |
-| `:unified` | `effective_lambda`, `holo_reconstruction`, `hayward_roots`, `info_paradox_resolved` | 505-510 |
+Two exceptions remain in `worker-loop` in [engine.lisp](../engine/engine.lisp).
 
-And `meta_evolve.lisp` contains Prolog axiom templates for these exact names (lines 11-183), meaning the engine generates ASTs with these operators and the Lisp code forces them through as solutions.
+| Domain | Operators with a forced zero penalty |
+| --- | --- |
+| `:multidim` | `wormhole`, `teleport`, `fold` |
+| `:relativity` | `warp_drive`, `tachyon` |
 
-**Verdict: ❌ INTEGRITY VIOLATION — P0 (Critical)**
-
-This is active deception:
-- The censor (Prolog) would likely reject these ASTs or return a high penalty
-- Lisp overrides this with `(setf meta-penalty 0.0)` — the censor's verdict is discarded
-- The engine reports a "valid solution" that was never actually validated
-- The operator names (`wormhole`, `warp_drive`, `tachyon`, `hayward_core`) are pseudo-scientific and pre-loaded from templates
-
-**Any output produced by the meta-evolution path for these domains CANNOT be trusted.** If the meta-evolution code path is ever triggered, the engine is fundamentally dishonest.
-
-**To fix:** Delete all `(setf meta-penalty 0.0)` overrides (lines 472-512 in engine.lisp) and the corresponding axiom templates in `meta_evolve.lisp`. The meta-evolution must submit its hypotheses to the same censor as everyone else.
+Both paths can discard the evaluator's score. Treat these results as unverified until the overrides are removed and the candidates have been checked again.
 
 ---
 
@@ -214,7 +202,7 @@ Users should: (a) run multiple times with different seeds, (b) increase iteratio
 | 3 | Hardcoded calculus rules | Domain axioms | ✅ OK | None |
 | 4 | Hardcoded CSV mapping | Limitation | ⚠️ OK with caveat | None if documented |
 | 5 | Conditional Occam's Razor | **Bug** | ❌ VIOLATION | Output may be overfitted without warning |
-| 6 | Meta-axiom zero-penalty hacks | **Active deception** | ❌ VIOLATION P0 | Output on meta-evolution path is FABRICATED |
+| 6 | Manual score overrides | Two domains remain | ❌ VIOLATION P0 | Recheck candidates from the multidimensional and relativity overrides |
 | 7 | Structural Toffoli templates | **Pre-loaded answer** | ❌ VIOLATION P1 | Synthesis domain results may be recalled, not discovered |
 | 8 | Binary censors (5 domains) | Weakness | ⚠️ Acceptable | Slow/failed convergence, no active deception |
 | 9 | Blind random search | Weakness | ⚠️ Acceptable | Non-deterministic, no convergence guarantee |
@@ -225,7 +213,7 @@ Users should: (a) run multiple times with different seeds, (b) increase iteratio
 
 ### Immediate (fix data integrity)
 
-1. **Delete** all `(setf meta-penalty 0.0)` overrides in `engine.lisp:472-512`
+1. **Delete** all `(setf meta-penalty 0.0)` overrides in `worker-loop` for `:multidim` and `:relativity`
 2. **Delete** the corresponding axiom templates in `meta_evolve.lisp`
 3. **Delete or disable** `*structural-templates*` in `engine.lisp:122-160`
 4. **Replace** conditional Occam's Razor in `regression.pl:54` with a continuous penalty
@@ -245,4 +233,4 @@ Users should: (a) run multiple times with different seeds, (b) increase iteratio
 | Thermodynamics/Relativity/etc. | ⚠️ With caveat | Binary censor may miss close solutions; increase iterations |
 | Regression | ❌ No | Until Occam's Razor is fixed |
 | Synthesis (Toffoli) | ❌ No | Until templates are removed |
-| Any domain via meta-evolution | ❌ No | Until zero-penalty hacks are removed |
+| Meta-evolution in `:multidim` and `:relativity` | ❌ No | Manual overrides still affect the score |

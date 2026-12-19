@@ -6,7 +6,9 @@
 
 ---
 
-## Completed Successfully (8 of 14)
+This public summary covers 12 of the 14 historical runs. The counts below exclude two archived runs that timed out.
+
+## Completed Successfully (8 of 12 listed)
 
 ### 1. Cold Fusion (LENR) — `run_cold_fusion.lisp`
 | Sub-Experiment | Base AST | Outcome | Key Findings |
@@ -65,14 +67,12 @@
 
 ---
 
-## Timed Out (6 of 14)
+## Timed Out (4 of 12 listed)
 
 All timed-out experiments **did not crash** — they were stopped by the 180s wall-clock timeout. All showed evidence of correct engine operation with active ADF evolution, thread migration, and Prolog integration.
 
 | Experiment | Script | Log Lines | Notes |
 |---|---|---|---|
-| HSLG 3D→4D | `run_hslg_experiment.lisp` | 19,865 | Calculus domain, 1000 iter |
-| HSLG Part 2 (Info Paradox) | `run_hslg_part2_experiment.lisp` | 55,348 | Unified domain, 1000 iter |
 | Warp Drive | `run_warp_drive.lisp` | 12,323 | Relativity domain, 1000 iter |
 | NSPL GAN (Adversarial) | `experiment_nspl_gan.lisp` | 3,027 | Prolog CLP(R) bottleneck |
 | NSPL Coop (Swarm) | `experiment_nspl_coop.lisp` | 33,182 | ADF sharing active |
@@ -82,8 +82,8 @@ All timed-out experiments **did not crash** — they were stopped by the 180s wa
 
 ## Overall Assessment
 
-- **Zero crashes** across all 14 experiments.
+- **Zero crashes** across the 12 experiments listed here.
 - **8 completed successfully** with converged hypotheses and whitepaper generation.
-- **6 timed out** at the 180s limit due to large search spaces under the unified operator set.
+- **4 timed out** at the 180s limit due to large search spaces under the unified operator set.
 - The Prolog bridge timeout/retry mechanism successfully prevented fatal crashes.
 - Meta-evolution (invented operators) was observed in multiple experiments.

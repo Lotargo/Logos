@@ -47,3 +47,8 @@ data/tensor_data/*
 /proofs/.lake/
 /proofs/*.olean
 /proofs/*.ilean
+
+# Local tooling and ad hoc integration checks
+/run_opencode.sh
+/test_mcp_plugin.py
+/test_sbcl.lisp
