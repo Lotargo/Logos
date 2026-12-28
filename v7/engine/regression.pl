@@ -42,11 +42,24 @@ calculate_error(AST, [row(M1, M2, R_val, TargetF)|T], Error) :-
         Error = 1000.0
     ).
 
+:- dynamic cached_gravity_data/2.
+
+% Cache CSV rows in memory keyed by file modification time so repeated
+% evaluations avoid re-reading gravity_data.csv from disk on every AST.
+load_gravity_rows(Path, Rows) :-
+    time_file(Path, MTime),
+    (   cached_gravity_data(MTime, Rows)
+    ->  true
+    ;   csv_read_file(Path, Rows, [functor(row), arity(4)]),
+        Rows = [_|_],
+        retractall(cached_gravity_data(_, _)),
+        assertz(cached_gravity_data(MTime, Rows))
+    ).
+
 % Entry point for regression domain censor
 regression_censor(AST, Penalty) :-
     % Use the same complexity cost across the entire SSE range as the Lisp backend.
-    (   catch(csv_read_file('v7/engine/gravity_data.csv', Rows, [functor(row), arity(4)]), _, fail),
-        Rows = [_|_],
+    (   catch(load_gravity_rows('v7/engine/gravity_data.csv', Rows), _, fail),
         calculate_error(AST, Rows, TotalError)
     ->  ast_size(AST, Size),
         Penalty is min(1000.0, TotalError + Size * 0.01)

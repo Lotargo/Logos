@@ -13,6 +13,9 @@
    #:shutdown-engine
    #:eval-ast-sse
    #:eval-ast-sse-batch
+   #:eval-ast-soa-masked
+   #:eval-ast-soa-batch
+   #:aos-to-soa
    #:cpu-simd-level
    #:cpu-force-simd-level
    #:ast-op-add
@@ -78,6 +81,15 @@
   (data :pointer) (n-datasets :int) (n-rows-per-ds :int) (n-vars :int)
   (opcodes :pointer) (args :pointer) (ast-len :int)
   (out-errors :pointer))
+(defcfun ("sonata_cpu_eval_ast_soa_masked" %cpu-eval-ast-soa-masked) :int
+  (soa-data :pointer) (n-rows :int) (n-vars :int)
+  (opcodes :pointer) (args :pointer) (ast-len :int)
+  (out-error :pointer))
+(defcfun ("sonata_cpu_eval_ast_soa_batch" %cpu-eval-ast-soa-batch) :int
+  (soa-data :pointer) (n-rows :int) (n-vars :int)
+  (opcodes-all :pointer) (args-all :pointer)
+  (offsets :pointer) (lens :pointer)
+  (n-asts :int) (out-errors :pointer))
 (defcfun ("sonata_cpu_simd_level" %cpu-simd-level) :int)
 (defcfun ("sonata_cpu_force_simd_level" %cpu-force-simd-level) :int (level :int))
 
@@ -199,6 +211,77 @@ Returns a list of SSE values, one per dataset."
                                                 results)))
               (assert (= ret 0) () "CPU batch eval returned error: ~d" ret))))
       (loop for i below n-datasets collect
+            (cffi:mem-aref results :float i)))))
+
+(defun aos-to-soa (data-array n-rows n-vars)
+  "Convert row-major AoS single-float vector to column-major SoA vector."
+  (check-type data-array (vector single-float))
+  (let* ((n-floats (* n-rows n-vars))
+         (soa (make-array n-floats :element-type 'single-float)))
+    (dotimes (r n-rows soa)
+      (dotimes (v n-vars)
+        (setf (aref soa (+ (* v n-rows) r))
+              (aref data-array (+ (* r n-vars) v)))))))
+
+(defun eval-ast-soa-masked (opcodes args soa-data n-rows n-vars)
+  "Evaluate flattened AST against column-major SoA data with exact invalid masking.
+Returns SSE as single-float, or 1000.0f0 on div/0, sqrt<0, log<=0, non-finite, or bad var."
+  (check-type opcodes (vector (signed-byte 32)))
+  (check-type args (vector single-float))
+  (check-type soa-data (vector single-float))
+  (let ((ast-len (length opcodes))
+        (n-floats (* n-rows n-vars)))
+    (assert (>= (length soa-data) n-floats) ()
+            "soa-data too small: need ~d floats, have ~d" n-floats (length soa-data))
+    (cffi:with-foreign-objects ((ast-opcodes :int ast-len)
+                                (ast-args :float ast-len)
+                                (data-ptr :float n-floats)
+                                (result :float))
+      (loop for i below ast-len do
+        (setf (cffi:mem-aref ast-opcodes :int i) (aref opcodes i))
+        (setf (cffi:mem-aref ast-args :float i) (aref args i)))
+      (loop for i below n-floats do
+        (setf (cffi:mem-aref data-ptr :float i) (aref soa-data i)))
+      (setf (cffi:mem-ref result :float) 1000.0f0)
+      (let ((ret (%cpu-eval-ast-soa-masked data-ptr n-rows n-vars
+                                           ast-opcodes ast-args ast-len
+                                           result)))
+        (assert (= ret 0) () "CPU SoA masked eval returned error: ~d" ret))
+      (cffi:mem-ref result :float))))
+
+(defun eval-ast-soa-batch (opcodes-list args-list soa-data n-rows n-vars)
+  "Evaluate multiple independent ASTs against one column-major SoA dataset.
+Returns a list of SSE single-floats (1000.0f0 for invalid candidates)."
+  (check-type soa-data (vector single-float))
+  (let* ((n-asts (length opcodes-list))
+         (total-nodes (reduce #'+ opcodes-list :key #'length))
+         (n-floats (* n-rows n-vars)))
+    (assert (= n-asts (length args-list)) () "opcodes-list and args-list length mismatch")
+    (assert (>= (length soa-data) n-floats) () "soa-data too small")
+    (cffi:with-foreign-objects ((ops-all :int total-nodes)
+                                (args-all :float total-nodes)
+                                (offsets :int n-asts)
+                                (lens :int n-asts)
+                                (data-ptr :float n-floats)
+                                (results :float n-asts))
+      (loop for i below n-floats do
+        (setf (cffi:mem-aref data-ptr :float i) (aref soa-data i)))
+      (let ((pos 0) (k 0))
+        (mapc (lambda (ops args)
+                (let ((len (length ops)))
+                  (setf (cffi:mem-aref offsets :int k) pos)
+                  (setf (cffi:mem-aref lens :int k) len)
+                  (loop for i below len do
+                    (setf (cffi:mem-aref ops-all :int (+ pos i)) (aref ops i))
+                    (setf (cffi:mem-aref args-all :float (+ pos i)) (aref args i)))
+                  (incf pos len)
+                  (incf k)))
+              opcodes-list args-list))
+      (let ((ret (%cpu-eval-ast-soa-batch data-ptr n-rows n-vars
+                                          ops-all args-all offsets lens
+                                          n-asts results)))
+        (assert (= ret 0) () "CPU SoA batch eval returned error: ~d" ret))
+      (loop for i below n-asts collect
             (cffi:mem-aref results :float i)))))
 
 ;;; --- SIMD level query / control ---

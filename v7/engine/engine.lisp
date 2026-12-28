@@ -24,9 +24,11 @@
     (unless (find-package :sonata-engine)
       (defpackage :sonata-engine
         (:use)
-        (:export :flatten-ast :eval-ast-sse :load-engine :cpu-simd-level)))
+        (:export :flatten-ast :eval-ast-sse :eval-ast-soa-masked :eval-ast-soa-batch
+                 :aos-to-soa :load-engine :cpu-simd-level)))
     ;; Refer to the exported symbols by their actual Common Lisp names.
-    (dolist (name '("FLATTEN-AST" "EVAL-AST-SSE" "LOAD-ENGINE" "CPU-SIMD-LEVEL"))
+    (dolist (name '("FLATTEN-AST" "EVAL-AST-SSE" "EVAL-AST-SOA-MASKED"
+                    "EVAL-AST-SOA-BATCH" "AOS-TO-SOA" "LOAD-ENGINE" "CPU-SIMD-LEVEL"))
       (setf (symbol-function (find-symbol name :sonata-engine))
             (lambda (&rest args)
               (declare (ignore args))
@@ -35,8 +37,12 @@
 
 (defvar *sonata-engine-available* nil
   "T when the sonata_cuda DLL loaded successfully.")
+(defvar *sonata-soa-available* nil
+  "T when the masked SoA register-bytecode CPU backend is active.")
 (defvar *gravity-data* nil
   "Float vector of gravity data, row-major: [M1, M2, r, F] per row.")
+(defvar *gravity-data-soa* nil
+  "Float vector of gravity data, column-major SoA: [M1..][M2..][r..][F..].")
 (defvar *gravity-n-rows* 20)
 (defvar *gravity-n-vars* 4)
 
@@ -46,27 +52,38 @@
       (progn
         (unless (sonata-engine:load-engine :backend :cpu)
           (error "CPU backend failed to initialize"))
-        (format t "[SONATA] CPU SIMD backend loaded (level ~D)~%"
-                (sonata-engine:cpu-simd-level))
-        (setf *sonata-engine-available* t))
+        (setf *sonata-engine-available* t)
+        (setf *sonata-soa-available* t)
+        (format t "[SONATA] CPU SIMD backend loaded (level ~D, SoA masked enabled)~%"
+                (sonata-engine:cpu-simd-level)))
     (error (e)
       (format t "[SONATA] DLL not available: ~A — falling back to Prolog~%" e)
-      (setf *sonata-engine-available* nil))))
+      (setf *sonata-engine-available* nil)
+      (setf *sonata-soa-available* nil))))
 
 (defun %load-gravity-data ()
-  "Read gravity_data.csv into *gravity-data* float vector."
-  (setf *gravity-data*
-        (with-open-file (s "v7/engine/gravity_data.csv")
+  "Read gravity_data.csv into *gravity-data* (AoS) and *gravity-data-soa* (SoA)."
+  (let ((vec (with-open-file (s "v7/engine/gravity_data.csv")
+               (let* ((n-rows *gravity-n-rows*)
+                      (n-vars *gravity-n-vars*)
+                      (arr (make-array (* n-rows n-vars) :element-type 'single-float))
+                      (idx 0))
+                 (loop for line = (read-line s nil nil) while line
+                       do (let ((line-lisp (substitute #\Space #\, line)))
+                            (loop for val in (read-from-string (concatenate 'string "(" line-lisp ")"))
+                                  do (setf (aref arr idx) (coerce val 'single-float))
+                                     (incf idx))))
+                 arr))))
+    (setf *gravity-data* vec)
+    (setf *gravity-data-soa*
           (let* ((n-rows *gravity-n-rows*)
                  (n-vars *gravity-n-vars*)
-                 (vec (make-array (* n-rows n-vars) :element-type 'single-float))
-                 (idx 0))
-            (loop for line = (read-line s nil nil) while line
-                  do (let ((line-lisp (substitute #\Space #\, line)))
-                       (loop for val in (read-from-string (concatenate 'string "(" line-lisp ")"))
-                             do (setf (aref vec idx) (coerce val 'single-float))
-                                (incf idx))))
-            vec))))
+                 (soa (make-array (* n-rows n-vars) :element-type 'single-float)))
+            (dotimes (r n-rows soa)
+              (dotimes (v n-vars)
+                (setf (aref soa (+ (* v n-rows) r))
+                      (aref vec (+ (* r n-vars) v)))))))
+    vec))
 
 (defun %translate-regression-ast (ast)
   "Map regression AST operators (add/sub/mul/div) and vars (m1/m2/r) to
@@ -371,7 +388,27 @@ Sonata maps division by zero to zero. Send variable denominators to Prolog."
   "Sends the AST to the running SWI-Prolog daemon with a 1.0s timeout.
    Returns the penalty score (a float between 0.0 and 1000.0) if successful, or 1000.0 if failed.
    For :regression domain with :target mode, uses hardware-accelerated eval if available."
-  ;; Hardware-accelerated regression eval
+  ;; Hardware-accelerated regression eval (masked SoA handles variable divisors honestly)
+  (when (and *sonata-soa-available*
+             (eq domain :regression)
+             (eq mode :target))
+    (return-from check-with-prolog
+      (handler-case
+          (let* ((v-ast (%translate-regression-ast ast))
+                 (soa (progn (unless *gravity-data-soa* (%load-gravity-data))
+                             *gravity-data-soa*))
+                 (n-rows *gravity-n-rows*)
+                 (n-vars *gravity-n-vars*))
+            (multiple-value-bind (opcodes args)
+                (sonata-engine:flatten-ast v-ast)
+              (let ((sse (sb-int:with-float-traps-masked (:invalid :divide-by-zero :overflow)
+                           (sonata-engine:eval-ast-soa-masked opcodes args soa n-rows n-vars))))
+                (if (and (realp sse) (<= 0 sse 1000.0))
+                    (min 1000.0 (+ sse (* (ast-size ast) 0.01)))
+                    1000.0))))
+        (error ()
+          1000.0))))
+  ;; Legacy AoS path (safe divisors only; variable denominators fall through to Prolog)
   (when (and *sonata-engine-available*
              (eq domain :regression)
              (eq mode :target)

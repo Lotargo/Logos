@@ -6,6 +6,7 @@
 // Import from DLL
 typedef int (*eval_fn)(const float*, int, int, const int*, const float*, int, float*);
 typedef int (*batch_fn)(const float*, int, int, int, const int*, const float*, int, float*);
+typedef int (*soa_batch_fn)(const float*, int, int, const int*, const float*, const int*, const int*, int, float*);
 typedef int (*simd_level_fn)();
 typedef int (*force_simd_fn)(int);
 
@@ -18,10 +19,12 @@ int main() {
 
     eval_fn eval   = (eval_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_sse");
     batch_fn batch = (batch_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_sse_batch");
+    eval_fn eval_soa = (eval_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_soa_masked");
+    soa_batch_fn soa_batch = (soa_batch_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_soa_batch");
     simd_level_fn simd_level = (simd_level_fn)GetProcAddress(dll, "sonata_cpu_simd_level");
     force_simd_fn force_simd = (force_simd_fn)GetProcAddress(dll, "sonata_cpu_force_simd_level");
 
-    if (!eval || !batch || !simd_level || !force_simd) {
+    if (!eval || !batch || !eval_soa || !soa_batch || !simd_level || !force_simd) {
         printf("FAIL: cannot find exports\n");
         FreeLibrary(dll);
         return 1;
@@ -130,6 +133,63 @@ int main() {
             if (ret!=0 || fabs(result)>=1e-3) pass = 0;
         }
         free(ldata);
+    }
+
+    // SoA masked tests: accuracy (tiled T=128 & tiny row8), batch, and honesty checks
+    {
+        int n_rows = 1000, nv = 4;
+        float* soa = (float*)malloc(n_rows * nv * sizeof(float));
+        for (int i = 0; i < n_rows; i++) {
+            float m1 = 1.0f + (float)(i % 10);
+            float m2 = 2.0f + (float)((i * 3) % 7);
+            float r  = 1.0f + (float)(i % 5);
+            soa[0 * n_rows + i] = m1;
+            soa[1 * n_rows + i] = m2;
+            soa[2 * n_rows + i] = r;
+            soa[3 * n_rows + i] = (m1 * m2) / (r * r);
+        }
+        // gravity: ((v0 * v1) / (v2 * v2)) * 1.0
+        int gops[] = {11, 11, 3, 11, 11, 3, 4, 12, 3};
+        float gargs[] = {0, 1, 0, 2, 2, 0, 0, 1.0f, 0};
+        for (int lvl = 0; lvl <= 3; lvl += 3) {
+            force_simd(lvl);
+            float res = -1.0f;
+            int ret = eval_soa(soa, n_rows, nv, gops, gargs, 9, &res);
+            printf("SoA gravity L%d: SSE=%g %s\n", lvl, res,
+                   (ret==0 && fabs(res)<1e-4)?" PASS":" FAIL");
+            if (ret!=0 || fabs(res)>=1e-4) pass = 0;
+        }
+        // SoA batch with 2 independent ASTs (exact + wrong)
+        {
+            force_simd(-1);
+            int cops[] = {11, 11, 3, 11, 11, 3, 4, 12, 3,  11, 11, 1};
+            float cargs[] = {0, 1, 0, 2, 2, 0, 0, 1.0f, 0,  0, 1, 0};
+            int offs[] = {0, 9};
+            int lens[] = {9, 3};
+            float outs[2] = {-1.0f, -1.0f};
+            int ret = soa_batch(soa, n_rows, nv, cops, cargs, offs, lens, 2, outs);
+            printf("SoA batch:     SSEs=%g,%g %s\n", outs[0], outs[1],
+                   (ret==0 && fabs(outs[0])<1e-4 && outs[1]>10.0f)?" PASS":" FAIL");
+            if (ret!=0 || fabs(outs[0])>=1e-4 || outs[1]<=10.0f) pass = 0;
+        }
+        // Honesty checks: div/0, sqrt(-1), log(0), target-column var index (OOB)
+        float zsoa[16] = {1,4,7,9,  2,-1,8,10,  3,0,2,4,  1,1,1,1};
+        int sq_ops[] = {11, 9}; float sq_args[] = {1, 0};
+        int lg_ops[] = {11, 8}; float lg_args[] = {2, 0};
+        int bv_ops[] = {11};    float bv_args[] = {3}; // target col = forbidden
+        for (int lvl = 0; lvl <= 3; lvl += 3) {
+            force_simd(lvl);
+            float r1=0, r2=0, r3=0, r4=0;
+            eval_soa(zsoa, 4, 4, gops, gargs, 9, &r1);
+            eval_soa(zsoa, 4, 4, sq_ops, sq_args, 2, &r2);
+            eval_soa(zsoa, 4, 4, lg_ops, lg_args, 2, &r3);
+            eval_soa(zsoa, 4, 4, bv_ops, bv_args, 1, &r4);
+            int ok = (r1==1000.0f && r2==1000.0f && r3==1000.0f && r4==1000.0f);
+            printf("Honesty L%d:    div=%g sqrt=%g log=%g badvar=%g %s\n",
+                   lvl, r1, r2, r3, r4, ok?" PASS":" FAIL");
+            if (!ok) pass = 0;
+        }
+        free(soa);
     }
 
     force_simd(-1);

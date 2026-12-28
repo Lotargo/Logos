@@ -157,3 +157,146 @@ int sonata_cpu_force_simd_level(int level) {
     g_forced_level = level;
     return 0;
 }
+
+// =========================================================================
+// SoA masked evaluation (exact invalid handling -> 1000.0f)
+// =========================================================================
+void sonata_eval_soa_masked_scalar(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes, const float* args, int ast_len,
+    float* out_error)
+{
+    const float* target_col = soa_data + (n_vars - 1) * n_rows;
+    double sse = 0.0;
+
+    for (int row = 0; row < n_rows; row++) {
+        float stack[64];
+        int sp = 0;
+
+        for (int i = 0; i < ast_len; i++) {
+            int op = opcodes[i];
+            switch (op) {
+                case AST_OP_ADD: {
+                    if (sp < 2) { *out_error = 1000.0f; return; }
+                    float b = stack[--sp]; float a = stack[--sp];
+                    stack[sp++] = a + b; break;
+                }
+                case AST_OP_SUB: {
+                    if (sp < 2) { *out_error = 1000.0f; return; }
+                    float b = stack[--sp]; float a = stack[--sp];
+                    stack[sp++] = a - b; break;
+                }
+                case AST_OP_MUL: {
+                    if (sp < 2) { *out_error = 1000.0f; return; }
+                    float b = stack[--sp]; float a = stack[--sp];
+                    stack[sp++] = a * b; break;
+                }
+                case AST_OP_DIV: {
+                    if (sp < 2) { *out_error = 1000.0f; return; }
+                    float b = stack[--sp]; float a = stack[--sp];
+                    if (b == 0.0f) { *out_error = 1000.0f; return; }
+                    stack[sp++] = a / b; break;
+                }
+                case AST_OP_SIN: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = sinf(stack[sp - 1]); break;
+                }
+                case AST_OP_COS: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = cosf(stack[sp - 1]); break;
+                }
+                case AST_OP_EXP: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = expf(stack[sp - 1]); break;
+                }
+                case AST_OP_LOG: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    float v = stack[sp - 1];
+                    if (!(v > 0.0f)) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = logf(v); break;
+                }
+                case AST_OP_SQRT: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    float v = stack[sp - 1];
+                    if (!(v >= 0.0f)) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = sqrtf(v); break;
+                }
+                case AST_OP_NEG: {
+                    if (sp < 1) { *out_error = 1000.0f; return; }
+                    stack[sp - 1] = -stack[sp - 1]; break;
+                }
+                case AST_OP_VAR: {
+                    if (sp >= 64) { *out_error = 1000.0f; return; }
+                    int vi = (int)args[i];
+                    if (vi < 0 || vi >= n_vars - 1) { *out_error = 1000.0f; return; }
+                    stack[sp++] = soa_data[vi * n_rows + row]; break;
+                }
+                case AST_OP_CONST: {
+                    if (sp >= 64 || !isfinite(args[i])) { *out_error = 1000.0f; return; }
+                    stack[sp++] = args[i]; break;
+                }
+                default:
+                    *out_error = 1000.0f;
+                    return;
+            }
+        }
+        if (sp != 1 || !isfinite(stack[0])) { *out_error = 1000.0f; return; }
+        float diff = stack[0] - target_col[row];
+        sse += (double)diff * (double)diff;
+    }
+
+    *out_error = isfinite(sse) ? (float)sse : 1000.0f;
+}
+
+int sonata_cpu_eval_ast_soa_masked(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes, const float* args, int ast_len,
+    float* out_error)
+{
+    if (!soa_data || !opcodes || !args || !out_error ||
+        n_rows <= 0 || n_vars <= 1 || ast_len <= 0)
+        return -1;
+
+    int level = select_level();
+    if (level == 3) {
+        sonata_eval_soa_masked_avx2(soa_data, n_rows, n_vars, opcodes, args, ast_len, out_error);
+    } else {
+        sonata_eval_soa_masked_scalar(soa_data, n_rows, n_vars, opcodes, args, ast_len, out_error);
+    }
+    return 0;
+}
+
+int sonata_cpu_eval_ast_soa_batch(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes_all, const float* args_all,
+    const int* offsets, const int* lens,
+    int n_asts, float* out_errors)
+{
+    if (!soa_data || !opcodes_all || !args_all || !offsets || !lens || !out_errors ||
+        n_rows <= 0 || n_vars <= 1 || n_asts <= 0)
+        return -1;
+
+    int level = select_level();
+#ifdef _OPENMP
+    int use_omp = ((int64_t)n_rows * (int64_t)n_asts >= 200000LL);
+    #pragma omp parallel for schedule(static) if(use_omp)
+#endif
+    for (int k = 0; k < n_asts; k++) {
+        int off = offsets[k];
+        int len = lens[k];
+        if (off < 0 || len <= 0) {
+            out_errors[k] = 1000.0f;
+            continue;
+        }
+        if (level == 3) {
+            sonata_eval_soa_masked_avx2(
+                soa_data, n_rows, n_vars,
+                opcodes_all + off, args_all + off, len, &out_errors[k]);
+        } else {
+            sonata_eval_soa_masked_scalar(
+                soa_data, n_rows, n_vars,
+                opcodes_all + off, args_all + off, len, &out_errors[k]);
+        }
+    }
+    return 0;
+}

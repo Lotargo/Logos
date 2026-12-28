@@ -27,11 +27,30 @@ EXPORT int sonata_cpu_eval_ast_sse(
     const int* opcodes, const float* args, int ast_len,
     float* out_error);
 
-// Batch: same AST against multiple independent datasets.
+// Batch: same AST against multiple independent datasets (AoS).
 EXPORT int sonata_cpu_eval_ast_sse_batch(
     const float* data, int n_datasets, int n_rows_per_ds, int n_vars,
     const int* opcodes, const float* args, int ast_len,
     float* out_errors);
+
+// SoA (column-major: soa_data[var_idx * n_rows + row], last column = target).
+// Uses zero-copy 3-address register bytecode (const fold, SQR/FMA/FMS fusion),
+// L1-tiled T=128 AVX2 loops (fast row8 path for n_rows < 32), double-precision
+// tile SSE reduction, and exact invalid masking (div/0, sqrt<0, log<=0,
+// non-finite intermediates/output, or out-of-range var index -> 1000.0f).
+EXPORT int sonata_cpu_eval_ast_soa_masked(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes, const float* args, int ast_len,
+    float* out_error);
+
+// Batch: evaluate n_asts independent ASTs against one SoA dataset.
+// opcodes_all / args_all hold concatenated RPN arrays indexed by offsets[k], lens[k].
+// out_errors[k] receives SSE or 1000.0f if invalid.
+EXPORT int sonata_cpu_eval_ast_soa_batch(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes_all, const float* args_all,
+    const int* offsets, const int* lens,
+    int n_asts, float* out_errors);
 
 // SIMD level constants
 #define SIMD_LEVEL_SCALAR  0
