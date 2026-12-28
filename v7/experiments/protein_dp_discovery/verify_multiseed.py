@@ -42,18 +42,27 @@ def main():
 
     seed_files = [
         (42, BASE / "results_discovery.json"),
+        (42, BASE / "results_extra_s42.json"),
         (137, BASE / "results_discovery_s137.json"),
+        (137, BASE / "results_extra_s137.json"),
         (2026, BASE / "results_discovery_s2026.json"),
+        (2026, BASE / "results_extra_s2026.json"),
     ]
 
     print("=" * 124)
-    print("MULTI-SEED INDEPENDENT VERIFICATION (3 seeds x 3 arms = 9 runs, 32 768 GPU evals each) vs 6 UNSEEN BASELINES")
+    print("MULTI-SEED INDEPENDENT VERIFICATION (3 seeds x 5 arms incl. equal-time & random+prolog) vs 6 UNSEEN BASELINES")
     print("=" * 124)
-    hdr = f"{'Seed / Model':24s} | {'train':6s} | {'indist':6s} | {'ood_fl':6s} | {'advers':6s} | {'hi_ind':6s} | {'sym':3s} | {'lin':3s} | {'gap':3s} | {'rho_sw1':7s} | {'tau_sw1':7s} | {'rho_sw2':7s}"
+    hdr = f"{'Seed / Model':26s} | {'train':6s} | {'indist':6s} | {'ood_fl':6s} | {'advers':6s} | {'hi_ind':6s} | {'sym':3s} | {'lin':3s} | {'gap':3s} | {'rho_sw1':7s} | {'tau_sw1':7s} | {'rho_sw2':7s}"
     print(hdr)
     print("-" * len(hdr))
 
-    agg = {"random_no_prolog": [], "evo_no_prolog": [], "logos_full": []}
+    agg = {
+        "random_no_prolog": [],
+        "random_with_prolog": [],
+        "evo_no_prolog": [],
+        "evo_no_prolog_65k": [],
+        "logos_full": [],
+    }
     for seed, path in seed_files:
         if not path.exists():
             continue
@@ -73,7 +82,7 @@ def main():
             rho2 = spearman_rho(sc_ood, sw2_ood)
             label = f"s{seed}:{d['arm']}"
             print(
-                f"{label:24s} | {aucs['train']:6.4f} | {aucs['test_indist']:6.4f} | "
+                f"{label:26s} | {aucs['train']:6.4f} | {aucs['test_indist']:6.4f} | "
                 f"{aucs['test_ood_flanks']:6.4f} | {aucs['test_adversarial']:6.4f} | "
                 f"{aucs['test_high_indel']:6.4f} | {'Y' if sym_ok else 'N':3s} | "
                 f"{'Y' if lin_ok else 'N':3s} | {'Y' if gap_ok else 'N':3s} | "
@@ -96,7 +105,7 @@ def main():
         toks = collect_tokens(expr)
         gap_ok = ("up" in toks and "left" in toks)
         print(
-            f"{name:24s} | {aucs['train']:6.4f} | {aucs['test_indist']:6.4f} | "
+            f"{name:26s} | {aucs['train']:6.4f} | {aucs['test_indist']:6.4f} | "
             f"{aucs['test_ood_flanks']:6.4f} | {aucs['test_adversarial']:6.4f} | "
             f"{aucs['test_high_indel']:6.4f} | {'Y':3s} | {'Y':3s} | {'Y' if gap_ok else 'N':3s} | "
             f"{rho1:7.4f} | {tau1:7.4f} | {rho2:7.4f}"
@@ -110,12 +119,13 @@ def main():
         m_ood = np.mean([x["aucs"]["test_ood_flanks"] for x in items])
         m_adv = np.mean([x["aucs"]["test_adversarial"] for x in items])
         m_hi  = np.mean([x["aucs"]["test_high_indel"] for x in items])
+        m_t   = np.mean([x["elapsed_s"] for x in items])
         n_sym = sum(x["sym"] for x in items)
         n_lin = sum(x["lin"] for x in items)
         n_gap = sum(x["gap"] for x in items)
         m_rho1 = np.mean([x["rho_sw1"] for x in items])
         print(
-            f"  {arm:18s}: indist={m_ind:.4f} | ood_flanks={m_ood:.4f} | advers={m_adv:.4f} | "
+            f"  {arm:19s} ({m_t:4.1f}s): indist={m_ind:.4f} | ood_flanks={m_ood:.4f} | advers={m_adv:.4f} | "
             f"hi_indel={m_hi:.4f} | sym={n_sym}/{len(items)} | lin={n_lin}/{len(items)} | "
             f"gaps={n_gap}/{len(items)} | rho_sw1={m_rho1:.4f}"
         )

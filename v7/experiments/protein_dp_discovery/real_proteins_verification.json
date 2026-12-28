@@ -1,0 +1,98 @@
+[
+  {
+    "model": "s42:evo_no_prolog",
+    "auc_cross_fold": 0.8311453146220009,
+    "auc_shuffled": 0.7913082842915347,
+    "symmetric": false,
+    "spearman_vs_sw1": 0.6446547826861793,
+    "kendall_vs_sw1": 0.5238906759625911
+  },
+  {
+    "model": "s42:logos_full",
+    "auc_cross_fold": 0.9554096876414667,
+    "auc_shuffled": 0.9015391579900407,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.9618818046036737,
+    "kendall_vs_sw1": 0.9041320238564341
+  },
+  {
+    "model": "s137:evo_no_prolog",
+    "auc_cross_fold": 0.8968990493435944,
+    "auc_shuffled": 0.830466274332277,
+    "symmetric": false,
+    "spearman_vs_sw1": 0.7318590837558419,
+    "kendall_vs_sw1": 0.5756636516634495
+  },
+  {
+    "model": "s137:logos_full",
+    "auc_cross_fold": 0.8695110909913988,
+    "auc_shuffled": 0.8157537347215935,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.8943846128508851,
+    "kendall_vs_sw1": 0.7789955290625774
+  },
+  {
+    "model": "s2026:evo_no_prolog",
+    "auc_cross_fold": 0.8898822996831145,
+    "auc_shuffled": 0.784517881394296,
+    "symmetric": false,
+    "spearman_vs_sw1": 0.7149387148443248,
+    "kendall_vs_sw1": 0.5296090506295711
+  },
+  {
+    "model": "s2026:logos_full",
+    "auc_cross_fold": 0.9391127206880941,
+    "auc_shuffled": 0.8972385694884563,
+    "symmetric": true,
+    "spearman_vs_sw1": 1.0,
+    "kendall_vs_sw1": 1.0
+  },
+  {
+    "model": "REF:SW(+2,-1,-1)",
+    "auc_cross_fold": 0.9391127206880941,
+    "auc_shuffled": 0.8972385694884563,
+    "symmetric": true,
+    "spearman_vs_sw1": 1.0,
+    "kendall_vs_sw1": 1.0
+  },
+  {
+    "model": "REF:SW(+2,-1,-2)",
+    "auc_cross_fold": 0.9337935717519239,
+    "auc_shuffled": 0.9103666817564509,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.8855139642526284,
+    "kendall_vs_sw1": 0.781914789094295
+  },
+  {
+    "model": "REF:Ungapped-Loc",
+    "auc_cross_fold": 0.942960615663196,
+    "auc_shuffled": 0.9203259393390675,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.8543239530378547,
+    "kendall_vs_sw1": 0.7407796199867325
+  },
+  {
+    "model": "REF:LCSubstring",
+    "auc_cross_fold": 0.8684925305568131,
+    "auc_shuffled": 0.8390674513354459,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.7464668518739831,
+    "kendall_vs_sw1": 0.6478237023496342
+  },
+  {
+    "model": "REF:LCS",
+    "auc_cross_fold": 0.7651652331371661,
+    "auc_shuffled": 0.7668628338614758,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.5021537259916853,
+    "kendall_vs_sw1": 0.37697310178758986
+  },
+  {
+    "model": "REF:Needleman-W",
+    "auc_cross_fold": 0.8064735174287008,
+    "auc_shuffled": 0.8196016296966954,
+    "symmetric": true,
+    "spearman_vs_sw1": 0.5070681131520357,
+    "kendall_vs_sw1": 0.3875870885117167
+  }
+]

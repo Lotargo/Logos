@@ -51,18 +51,24 @@ uses_seq(if_eq(_, _)) :- !.
 uses_seq(Expr) :- compound(Expr), Expr =.. [_|Args], member(A, Args), uses_seq(A), !.
 
 % Reject super-linear / exponential state feedback (universal Lipschitz / tropical DP stability):
-%   - mul(S1, S2), add(S1, S2), sub(S1, S2) where both operands depend on DP state
-%     (e.g. Fibonacci diag+diag2, Pascal up+left, quadratic diag*up -> O(phi^N) / O(2^N) blowup)
-%   - mul(K, S) / mul(S, K) where K is an integer with |K| >= 2 and S depends on DP state
-%     (e.g. 2*diag -> O(2^N) blowup). Note: mul(eq, diag+1) is linear (|eq|<=1) and PASSES!
-has_explosive_feedback(mul(A, B)) :- uses_state(A), uses_state(B), !.
+%   - add(S1, S2), sub(S1, S2) where both operands depend on DP state
+%     (e.g. Fibonacci diag+diag2, Pascal up+left -> O(phi^N) / O(2^N) blowup)
+%   - mul(A, B) where one side depends on DP state and the other is NOT provably
+%     unit-bounded (|factor| <= 1). Whitelist absorbs mul(State, State), mul(K, State)
+%     with |K|>=2, mul(if_eq(3,1), diag), mul(add(1,1), diag), mul(neg(2), diag),
+%     and mul(i_pos+j_pos, diag), while allowing linear masking like mul(eq, diag+1).
+unit_bounded(eq).
+unit_bounded(K) :- integer(K), abs(K) =< 1.
+unit_bounded(neg(X)) :- unit_bounded(X).
+unit_bounded(if_eq(A, B)) :- unit_bounded(A), unit_bounded(B).
+
+has_explosive_feedback(mul(A, B)) :- uses_state(A), \+ unit_bounded(B), !.
+has_explosive_feedback(mul(A, B)) :- uses_state(B), \+ unit_bounded(A), !.
 has_explosive_feedback(add(A, B)) :- uses_state(A), uses_state(B), !.
 has_explosive_feedback(sub(A, B)) :- uses_state(A), uses_state(B), !.
-has_explosive_feedback(mul(K, B)) :- integer(K), abs(K) >= 2, uses_state(B), !.
-has_explosive_feedback(mul(A, K)) :- integer(K), abs(K) >= 2, uses_state(A), !.
 has_explosive_feedback(Expr) :- compound(Expr), Expr =.. [_|Args], member(A, Args), has_explosive_feedback(A), !.
 
-% Reject trivial tautologies / dead branches
+% Reject trivial tautologies / dead branches (surface + AC-canonicalized)
 has_tautology(add(0, _)) :- !.
 has_tautology(add(_, 0)) :- !.
 has_tautology(sub(_, 0)) :- !.
@@ -77,6 +83,20 @@ has_tautology(if_eq(X, X)) :- !.
 has_tautology(neg(0)) :- !.
 has_tautology(neg(neg(_))) :- !.
 has_tautology(Expr) :- compound(Expr), Expr =.. [_|Args], member(A, Args), has_tautology(A), !.
+
+has_adjacent_dup([X, Y|_]) :- X == Y, !.
+has_adjacent_dup([_|T]) :- has_adjacent_dup(T).
+
+has_canon_tautology(sub(X, Y)) :- X == Y, !.
+has_canon_tautology(if_eq(X, Y)) :- X == Y, !.
+has_canon_tautology(Expr) :-
+    compound(Expr), Expr =.. [Op|Args],
+    (Op == max ; Op == min),
+    has_adjacent_dup(Args), !.
+has_canon_tautology(Expr) :-
+    compound(Expr), Expr =.. [_|Args],
+    member(A, Args),
+    has_canon_tautology(A), !.
 
 % Swap sequence A <-> B: up <-> left, i_pos <-> j_pos
 swap_seq(up, left) :- !.
@@ -116,9 +136,10 @@ canonical(Expr, Canon) :-
     maplist(canonical, Args, CArgs),
     Canon =.. [Op|CArgs].
 
-is_symmetric(Expr) :-
+is_symmetric_and_clean(Expr) :-
     swap_seq(Expr, Swapped),
     canonical(Expr, C1),
+    \+ has_canon_tautology(C1),
     canonical(Swapped, C2),
     C1 == C2.
 
@@ -137,7 +158,7 @@ dp_censor(prog(Readout, Expr), Status) :-
         uses_seq(Expr),
         \+ has_explosive_feedback(Expr),
         \+ has_tautology(Expr),
-        is_symmetric(Expr),
+        is_symmetric_and_clean(Expr),
         ast_size(Expr, Sz),
         Sz =< 25
     ->  Status = accept(Sz)
@@ -152,16 +173,23 @@ self_test :-
         prog(bottom_right, if_eq(add(diag, 1), max(up, left))),
         prog(grid_max,     if_eq(add(diag, 1), 0)),
         prog(grid_max,     max(0, add(diag, if_eq(2, -1)))),
-        prog(bottom_right, min(add(diag, if_eq(0, 1)), min(add(up, 1), add(left, 1))))
+        prog(bottom_right, min(add(diag, if_eq(0, 1)), min(add(up, 1), add(left, 1)))),
+        prog(grid_max,     mul(eq, add(diag, 1)))                 % linear unit-bounded mask passes!
     ],
     MustFail = [
         prog(grid_max,     max(0, add(up, eq))),                  % asymmetric!
         prog(grid_max,     add(i_pos, j_pos)),                    % no seq, no state!
         prog(grid_max,     max(0, add(diag, 1))),                 % input-blind!
-        prog(grid_max,     mul(diag, add(up, eq))),               % explosive mul!
+        prog(grid_max,     mul(diag, add(up, eq))),               % explosive mul(State, State)!
+        prog(grid_max,     mul(if_eq(3, 1), add(diag, 1))),       % O(3^N) compound multiplier exploit!
+        prog(grid_max,     mul(add(1, 1), add(diag, eq))),        % O(2^N) compound literal exploit!
+        prog(grid_max,     mul(neg(2), add(diag, eq))),           % (-2)^N oscillating exploit!
+        prog(grid_max,     mul(add(i_pos, j_pos), add(diag, eq))),% O(N!) factorial exploit!
         prog(grid_max,     if_eq(add(diag, diag2), 0)),           % Fibonacci exponential blowup!
         prog(grid_max,     add(up, left)),                        % Pascal 2^N blowup!
-        prog(grid_max,     max(add(diag, eq), add(diag, eq)))     % tautology!
+        prog(grid_max,     max(add(diag, eq), add(diag, eq))),    % surface tautology!
+        prog(grid_max,     max(add(diag, eq), add(eq, diag))),    % AC-canonicalized max duplicate!
+        prog(grid_max,     sub(add(diag, eq), add(eq, diag)))     % AC-canonicalized self-subtraction!
     ],
     forall(member(P, MustPass), (dp_censor(P, accept(_)) -> true ; format(user_error, 'FAIL MustPass: ~w~n', [P]), halt(1))),
     forall(member(F, MustFail), (dp_censor(F, reject)    -> true ; format(user_error, 'FAIL MustFail: ~w~n', [F]), halt(2))),

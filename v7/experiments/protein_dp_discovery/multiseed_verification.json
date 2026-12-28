@@ -64,6 +64,71 @@
       "prolog_checked": 0
     }
   ],
+  "random_with_prolog": [
+    {
+      "seed": 42,
+      "aucs": {
+        "train": 0.9901562333106995,
+        "test_indist": 0.9934499859809875,
+        "test_ood_flanks": 0.9315999746322632,
+        "test_adversarial": 0.9831500053405762,
+        "test_high_indel": 0.9800999760627747
+      },
+      "sym": true,
+      "lin": true,
+      "gap": false,
+      "rho_sw1": 0.8302885829522186,
+      "tau_sw1": 0.6566602198103512,
+      "rho_sw2": 0.8732430410114318,
+      "readout": "grid_max",
+      "expr": "add(if_eq(4, -1), max(0, diag))",
+      "size": 7,
+      "elapsed_s": 71.4,
+      "prolog_checked": 992572
+    },
+    {
+      "seed": 137,
+      "aucs": {
+        "train": 0.9907031059265137,
+        "test_indist": 0.9826499819755554,
+        "test_ood_flanks": 0.9182999730110168,
+        "test_adversarial": 0.9758999943733215,
+        "test_high_indel": 0.9838500022888184
+      },
+      "sym": true,
+      "lin": true,
+      "gap": false,
+      "rho_sw1": 0.833545949958809,
+      "tau_sw1": 0.6620146294250753,
+      "rho_sw2": 0.8871895189947235,
+      "readout": "grid_max",
+      "expr": "sub(max(neg(diag2), diag), sub(-1, if_eq(4, -4)))",
+      "size": 10,
+      "elapsed_s": 71.653,
+      "prolog_checked": 989138
+    },
+    {
+      "seed": 2026,
+      "aucs": {
+        "train": 0.9976562261581421,
+        "test_indist": 0.9977499842643738,
+        "test_ood_flanks": 0.9599000215530396,
+        "test_adversarial": 0.9926999807357788,
+        "test_high_indel": 0.9994999766349792
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.8475661364076733,
+      "tau_sw1": 0.6719776195626493,
+      "rho_sw2": 0.8292248956418019,
+      "readout": "grid_max",
+      "expr": "max(if_eq(add(4, diag), add(-1, up)), if_eq(add(4, diag), add(-1, left)))",
+      "size": 15,
+      "elapsed_s": 76.089,
+      "prolog_checked": 983533
+    }
+  ],
   "evo_no_prolog": [
     {
       "seed": 42,
@@ -126,6 +191,71 @@
       "expr": "max(min(i_pos, max(add(-2, diag2), if_eq(max(add(diag, diag2), max(left, up)), 2))), min(3, left))",
       "size": 19,
       "elapsed_s": 13.568,
+      "prolog_checked": 0
+    }
+  ],
+  "evo_no_prolog_65k": [
+    {
+      "seed": 42,
+      "aucs": {
+        "train": 0.9950781464576721,
+        "test_indist": 0.9818999767303467,
+        "test_ood_flanks": 0.9250500202178955,
+        "test_adversarial": 0.9751499891281128,
+        "test_high_indel": 0.9805499911308289
+      },
+      "sym": false,
+      "lin": false,
+      "gap": false,
+      "rho_sw1": 0.8207968700882842,
+      "tau_sw1": 0.6320101940415489,
+      "rho_sw2": 0.8832023107779506,
+      "readout": "grid_max",
+      "expr": "if_eq(add(add(add(eq, diag), add(4, diag)), add(min(add(neg(left), diag), j_pos), diag2)), max(neg(left), min(1, diag2)))",
+      "size": 23,
+      "elapsed_s": 26.152,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 137,
+      "aucs": {
+        "train": 0.9998437762260437,
+        "test_indist": 0.9863499999046326,
+        "test_ood_flanks": 0.8462499976158142,
+        "test_adversarial": 0.9791499972343445,
+        "test_high_indel": 0.9883000254631042
+      },
+      "sym": false,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.619666598905391,
+      "tau_sw1": 0.4470207929789317,
+      "rho_sw2": 0.6285723654813907,
+      "readout": "grid_max",
+      "expr": "max(min(add(add(diag2, eq), -3), j_pos), if_eq(add(diag, min(max(diag, max(up, left)), i_pos)), 3))",
+      "size": 19,
+      "elapsed_s": 28.034,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 2026,
+      "aucs": {
+        "train": 1.0,
+        "test_indist": 0.9997000098228455,
+        "test_ood_flanks": 0.9267500042915344,
+        "test_adversarial": 0.996999979019165,
+        "test_high_indel": 1.0
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.8102252866853599,
+      "tau_sw1": 0.6302219813013338,
+      "rho_sw2": 0.7970435062163499,
+      "readout": "grid_max",
+      "expr": "max(max(add(-2, diag2), if_eq(add(diag, diag2), 3)), sub(max(left, up), diag))",
+      "size": 15,
+      "elapsed_s": 26.329,
       "prolog_checked": 0
     }
   ],

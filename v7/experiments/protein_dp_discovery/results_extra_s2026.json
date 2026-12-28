@@ -1,0 +1,30 @@
+[
+  {
+    "arm": "random_with_prolog",
+    "elapsed_s": 76.089,
+    "gpu_evals": 32768,
+    "prolog_checked": 983533,
+    "prolog_accepted": 32768,
+    "readout": "grid_max",
+    "expr_prolog": "max(if_eq(add(4, diag), add(-1, up)), if_eq(add(4, diag), add(-1, left)))",
+    "expr_lisp": "(MAX (IF_EQ (ADD 4 DIAG) (ADD -1 UP)) (IF_EQ (ADD 4 DIAG) (ADD -1 LEFT)))",
+    "size": 15,
+    "train_auc": 0.997656,
+    "train_margin": 1.8868,
+    "train_score": 2.756
+  },
+  {
+    "arm": "evo_no_prolog_65k",
+    "elapsed_s": 26.329,
+    "gpu_evals": 65536,
+    "prolog_checked": 0,
+    "prolog_accepted": 0,
+    "readout": "grid_max",
+    "expr_prolog": "max(max(add(-2, diag2), if_eq(add(diag, diag2), 3)), sub(max(left, up), diag))",
+    "expr_lisp": "(MAX (MAX (ADD -2 DIAG2) (IF_EQ (ADD DIAG DIAG2) 3)) (SUB (MAX LEFT UP) DIAG))",
+    "size": 15,
+    "train_auc": 1.0,
+    "train_margin": 0.6771,
+    "train_score": 0.4365
+  }
+]

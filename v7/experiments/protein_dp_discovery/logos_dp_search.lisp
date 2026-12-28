@@ -217,9 +217,14 @@
           (string-downcase (symbol-name (car prog)))
           (expr-to-prolog (cdr prog))))
 
+(defun resolve-swipl ()
+  (or (and (probe-file "C:/Program Files/swipl/bin/swipl.exe")
+           "C:/Program Files/swipl/bin/swipl.exe")
+      "swipl"))
+
 (defun launch-prolog-daemon ()
   (uiop:launch-program
-   (list "swipl" "-q" "-s" (namestring (merge-pathnames "dp_axioms.pl" *base-dir*)) "-g" "daemon")
+   (list (resolve-swipl) "-q" "-s" (namestring (merge-pathnames "dp_axioms.pl" *base-dir*)) "-g" "daemon")
    :input :stream
    :output :stream))
 
@@ -435,17 +440,26 @@
   (let* ((argv (cdr sb-ext:*posix-argv*))
          (seed (if (first argv) (parse-integer (first argv)) 42))
          (out-name (if (second argv) (second argv) "results_discovery.json"))
+         (mode (if (third argv) (third argv) "main"))
          (train-path (namestring (merge-pathnames "data/train.bin" *base-dir*)))
          (slot (%dp-load-dataset train-path))
          (prolog (launch-prolog-daemon)))
     (assert (>= slot 0) () "Failed to load train dataset: ~A (rc=~D)" train-path slot)
-    (format t "Loaded train dataset (slot ~D). Starting fair 3-arm ablation (budget=32768 GPU evals, seed=~D)...~%~%" slot seed)
     (unwind-protect
-         (let* ((r1 (run-arm "random_no_prolog" slot prolog :use-prolog nil :use-evo nil :gpu-budget 32768 :seed seed))
-                (r2 (run-arm "evo_no_prolog"    slot prolog :use-prolog nil :use-evo t   :gpu-budget 32768 :seed seed))
-                (r3 (run-arm "logos_full"       slot prolog :use-prolog t   :use-evo t   :gpu-budget 32768 :seed seed)))
-           (write-results-json (namestring (merge-pathnames out-name *base-dir*))
-                               (list r1 r2 r3)))
+         (if (string= mode "extra")
+             (progn
+               (format t "Loaded train dataset (slot ~D). Running extra reviewer controls (random_with_prolog@32k + evo_no_prolog@65k, seed=~D)...~%~%" slot seed)
+               (let* ((r4 (run-arm "random_with_prolog" slot prolog :use-prolog t   :use-evo nil :gpu-budget 32768 :seed seed))
+                      (r5 (run-arm "evo_no_prolog_65k"  slot prolog :use-prolog nil :use-evo t   :gpu-budget 65536 :seed seed)))
+                 (write-results-json (namestring (merge-pathnames out-name *base-dir*))
+                                     (list r4 r5))))
+             (progn
+               (format t "Loaded train dataset (slot ~D). Starting fair 3-arm ablation (budget=32768 GPU evals, seed=~D)...~%~%" slot seed)
+               (let* ((r1 (run-arm "random_no_prolog" slot prolog :use-prolog nil :use-evo nil :gpu-budget 32768 :seed seed))
+                      (r2 (run-arm "evo_no_prolog"    slot prolog :use-prolog nil :use-evo t   :gpu-budget 32768 :seed seed))
+                      (r3 (run-arm "logos_full"       slot prolog :use-prolog t   :use-evo t   :gpu-budget 32768 :seed seed)))
+                 (write-results-json (namestring (merge-pathnames out-name *base-dir*))
+                                     (list r1 r2 r3)))))
       (stop-prolog-daemon prolog))))
 
 (main)

@@ -57,11 +57,11 @@ The [public Lean proofs](proofs/README.md) show why four rows cover every pair o
 
 ## Autonomous algorithm discovery
 
-Beyond truth-table synthesis, Logos pairs Common Lisp AST search with universal SWI-Prolog axioms and batched CUDA evaluation to discover generalizable algorithms from coarse observable signals.
+Beyond truth-table synthesis, Logos pairs Common Lisp AST search with universal SWI-Prolog axioms, batched CUDA evaluation and Lean 4 verification to discover generalizable algorithms from coarse observable signals.
 
-In the [v7 protein sequence alignment discovery study](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md), Logos is given only 160 short sequence pairs labeled `0` or `1` for homology (with zero alignment scores and no algorithm templates) alongside algorithm-agnostic Prolog invariants (sequence symmetry and sub-exponential DP growth). Across three independent seeds under equal GPU budgets, removing the Prolog axioms causes evolutionary search to overfit training pairs and fail out-of-distribution generalization (`0.9137` mean AUC on 3.5x longer flanks, `0/3` symmetric). With universal axioms enabled, Logos reaches `0.9992` mean out-of-distribution AUC (`3/3` symmetric gapped local alignment) and independently discovers a compact 11-node recurrence that is provably isomorphic to canonical Smith-Waterman (`F = 2 * SW + 3`, 27% fewer AST nodes).
+In the [v7 protein sequence alignment discovery study](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md), Logos receives only 160 short sequence pairs labeled `0` or `1` for homology (zero alignment scores, no algorithm templates) alongside algorithm-agnostic Prolog invariants (sequence symmetry and sub-exponential DP growth). Across three independent seeds, neither unconstrained evolution at equal wall-clock time (`0.8994` mean AUC on 3.5x longer flanks, `1/3` symmetric) nor Prolog-filtered random search (`0.9366` OOD AUC) solves the task. Full Logos reaches `0.9992` mean OOD AUC (`3/3` symmetric gapped local alignment), transfers zero-shot to 24 real Swiss-Prot proteins, and independently discovers an 11-node recurrence verified in [Lean 4](proofs/SmithWaterman.lean) as part of an exact parametric Smith-Waterman family (`max(F_{k,c}, c) = k * SW + c`).
 
-Read the full report with methodology, negative-control logs, mathematical proof and reproduction scripts in [v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md).
+Read the full report with methodology, negative-control logs, Lean 4 proof and reproduction scripts in [v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md).
 
 ## Explore the code
 
