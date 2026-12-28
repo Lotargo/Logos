@@ -2,7 +2,7 @@
 
 **Разработчик:** Lotargo Pair Programming Lab  
 **Версия:** 7.4.0 (Native Triple-Stack: Lisp + Prolog + SIMD/GPU)  
-**Статус:** Исследовательская версия. [Проверки оценивания](../tests/SCORING.md).
+**Статус:** Исследовательская версия. [Проверки оценивания](../tests/SCORING.md) | [Индекс научной документации v7](docs/00.INDEX.md).
 
 ---
 

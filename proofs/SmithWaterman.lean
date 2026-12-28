@@ -3,7 +3,7 @@ import Std
 /-!
 # Exact Smith-Waterman Isomorphism for the Logos 11-Node Discovery Family
 
-Specification: v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md (seed 2026 discovery).
+Specification: v7/docs/01.PROTEIN_DP_DISCOVERY_REPORT.md (seed 2026 discovery).
 
 Logos (Common Lisp AST synthesis + SWI-Prolog universal axioms + SM75 CUDA)
 autonomously discovered the 11-node DP recurrence:
