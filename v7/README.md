@@ -1,372 +1,106 @@
-# v7: Универсальный Нейросимволический Когнитивный Движок (Common Lisp & Prolog + SIMD)
+# Logos v7: Neuro-Symbolic Synthesis Engine
 
-**Разработчик:** Lotargo Pair Programming Lab  
-**Версия:** 7.4.0 (Native Triple-Stack: Lisp + Prolog + SIMD/GPU)  
-**Статус:** Исследовательская версия. [Проверки оценивания](../tests/SCORING.md) | [Индекс научной документации v7](docs/00.INDEX.md).
+Status: **Primary scientific work**  
+Documentation index: [`docs/00.INDEX.md`](docs/00.INDEX.md) | Formal proofs: [`../proofs/README.md`](../proofs/README.md) | Scoring audit: [`../tests/SCORING.md`](../tests/SCORING.md)
+
+Logos `v7` is a native neuro-symbolic synthesis engine combining **Common Lisp (`SBCL`)** AST evolution, **SWI-Prolog** constraint verification, **C/AVX2 and CUDA** numerical evaluation (`cuda/`), and **Lean 4** formal verification (`../proofs/`).
 
 ---
 
-## 1. Аннотация (Abstract)
-
-В данном фундаментальном научном труде представлена архитектура и практическое руководство пользователя для **v7 Cognitive Engine** — седьмого поколения автономного когнитивного движка для эволюционного синтеза и исцеления алгоритмов (**Logos**).
-
-Переходя от предыдущих версий, которые опирались на внешние языковые модели (LLM) и ресурсоемкое метапрограммирование в среде Ruby, версия **v7** реализует чистый **Нейросимволический (Neuro-Symbolic) подход** на базе нативного трёхстекового решения:
-
-1. **Common Lisp (SBCL) в качестве Генератора:** Использование гомоиконичности Lisp для проведения сверхбыстрых генетических мутаций и кроссовера непосредственно над абстрактными синтаксическими деревьями (AST) в оперативной памяти без строкового парсинга.
-
-2. **SWI-Prolog в качестве Математического Цензора:** Применение унификации и логического программирования в ограничениях для формального доказательства соответствия кандидатов законам математики и физики (все домены, кроме `:regression`).
-
-3. **C/AVX2/GPU (Sonata Engine) в качестве Численного Акселератора:** Вычисление Sum of Squared Errors (SSE) для символьной регрессии выполняется на процессорных SIMD-инструкциях (AVX2, SSE2) или GPU (CUDA), полностью обходя Prolog и обеспечивая сотни миллионов операций с плавающей точкой в секунду.
-
-Благодаря параллельной островной модели (Island Model) с автоопределением ядер CPU, персистентным двунаправленным I/O пайпам и оптимизированному Windows-совместимому транспорту, движок демонстрирует феноменальную производительность. В последних тестах пиковая пропускная способность составила свыше **7 000 AST/сек** (в термодинамическом домене) с субмикросекундным временем отклика цензора (**0.14 мс**), обеспечивая мгновенную сходимость при синтезе сложнейших квантовых и физических топологий.
-
-> Для регрессии v7 использует Prolog и опциональный процессорный модуль Sonata. Выражения с переменным знаменателем проходят через Prolog, поскольку векторное ядро подставляет ноль при делении на ноль.
+## Architecture
 
 ```mermaid
 flowchart TD
-
-    subgraph LispDomain [Генеративный Стек Common Lisp]
-
-        CLI[CLI Парсер & Автодетект Доменов] -->|AST S-Выражение| IslandManager[Управление Островами: sb-thread]
-
-        IslandManager -->|Поток 1..N| Island1[Остров Мутаций 15% Рост]
-
-        Island1 -->|Случайное блуждание| AST[Кандидат AST]
+    subgraph Lisp["Common Lisp Generator (SBCL)"]
+        Seed["Seed / Grammar AST"] --> Islands["Evolutionary Islands (sb-thread)"]
+        Islands --> Cand["Candidate AST (S-expression)"]
     end
 
-
-    subgraph PrologCensor [Логический Цензор SWI-Prolog]
-
-        AST -->|Домены кроме :regression| Daemon[Prolog Daemon Worker]
-
-        Daemon -->|Унификация и CLP R| Rules{Rules Dispatcher}
-
-        Rules -->|1. arithmetic.pl| R1[Бритва Оккама & clpr]
-
-        Rules -->|2. calculus.pl| R2[Символьное дифференцирование]
-
-        Rules -->|3. quantum.pl| R3[Симулятор Гильбертова пространства]
-
-        Rules -->|4. multidim.pl| R4[Тензорные матрицы matrix R C]
-
-        Rules -->|5. relativity.pl| R5[Релятивистские скорости v < 1.0]
-
-        Rules -->|6. thermo.pl| R6[КПД Карно & Кельвины T > 0]
-
-        Rules -->|7. holography.pl| R7[Предел Бекенштейна S <= A/4]
-
-        Rules -->|8. logic.pl| R8[Булев SAT-цензор]
+    subgraph Prolog["Universal Constraint Censor (SWI-Prolog)"]
+        Cand -->|"Persistent IPC pipe (1.0s timeout)"| Daemon["daemon.pl"]
+        Daemon --> Rules["Domain & Invariant Rules (rules.pl / dp_axioms.pl)"]
+        Rules --> Verdict["ACCEPT / REJECT + Penalty"]
     end
 
-
-    R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 -->|Результат ACCEPT / REJECT| Response[Trimmed Response]
-
-
-    subgraph Sonata [Численный Акселератор Sonata Engine]
-
-        AST2[Кандидат AST :regression] -->|CFFI bridge| Flatten[flatten-ast: AST → постфикс]
-
-        Flatten --> Eval[eval-ast-sse: AVX2/SSE2/CUDA]
-
-        Eval -->|SSE float| Penalty[clamp ≤ 1000.0 + регуляризация]
+    subgraph Native["Numerical Accelerator (C/AVX2 & CUDA)"]
+        Cand -->|"CFFI / sb-alien"| RPN["RPN / 3-address reg3 bytecode"]
+        RPN --> Eval["SoA Masked AVX2 (sonata_cuda.dll) or SM75 CUDA Batch DP"]
+        Eval --> Score["Exact SSE / Binary Homology AUC"]
     end
 
-
-    AST -->|":regression, :target"| Sonata
-
-    Penalty -->|Управление Селекцией| Island1
-    Response -->|Управление Селекцией| Island1
-    Island1 -->|Ultimate Hybrid| Winner[Победившее Решение]
+    Verdict --> Islands
+    Score --> Islands
+    Islands --> Winner["Discovered Program / Recurrence"]
+    Winner --> Lean["Machine-Checked Proof (Lean 4.22.0)"]
 ```
 
-## 2. Метрики Производительности и Масштабируемость (Performance Metrics)
-
-Здесь сохранены исторические замеры до исправлений оценщика. Строки с обходом проверки требуют повторного запуска.
-
-### 2.4 Сводка экспериментальных результатов (June 2026)
-
-| Домен | AST оценено | Время (с) | Пропускная способность | Статус |
-|-------|-------------|-----------|----------------------|--------|
-| Арифметика | 18 | 0.208 | 86.5 AST/s | ✅ Конвергировал |
-| Исчисление | 25 | 0.208 | 120.2 AST/s | ✅ Конвергировал |
-| Квантовый | 800 | 0.220 | 3636.4 AST/s | ✅ Bell state открыт |
-| Многомерный | 0 | 0.192 | 0.0 AST/s | ✅ Seed уже валиден |
-| Относительность | 5 | 0.204 | 24.5 AST/s | Результат отозван из-за подмены штрафа |
-| Термодинамика | 50,037 | 17.616 | 2840.4 AST/s | ✅ Carnot найдено |
-| Голография | 361 | 0.272 | 1327.2 AST/s | ✅ Энтропия-площадь |
-| Логика | 800 | 0.264 | 3030.3 AST/s | ✅ Verilog синтез |
-| Аппаратура | 800 | 0.308 | 2597.4 AST/s | ✅ Silicon lowering |
-| Регрессия (Prolog) | ~50,000 | >10 | н/д | ⚠️ Узкое место (устранено) |
-| Регрессия (Sonata AVX2) | ~50,000 | <1 | ~50000+ AST/s | ✅ SIMD-ускорение |
-| Toffoli (50k) | 200,000 | 207.428 | 964.2 AST/s | ❌ CNOT min (F=0.75) |
-| **verify_6cnot_toffoli (Python)** | 1 | 0.03 | — | ✅ **F=1.0 подтверждена** |
-
-### 2.1 Пропускная способность по Доменам (Throughput)
-
-Как видно из графика ниже, в доменах с высокой степенью детерминированности и строгими отсечениями (Термодинамика, Квантовая физика, Логика), движок достигает пиковых показателей от 2600 до 7041 AST в секунду.
-
-![Throughput](docs/assets/throughput.png)
-
-### 2.2 Задержка Логического Валидатора (Prolog Latency)
-
-Ключевое преимущество персистентного пула демонов Prolog — это феноменально низкая задержка. В большинстве доменов валидация занимает доли миллисекунды, что недостижимо в традиционных песочницах (sandboxes).
-
-![Latency](docs/assets/latency.png)
-
-### 2.3 Сходимость Фитнеса (Heuristic Gradient Convergence)
-
-Плавное снижение штрафа (Heuristic Penalty) доказывает, что эволюция v7 направляется строгими градиентами (Quantum Fidelity, Carnival Efficiency), а не слепым случайным поиском.
-
-![Fitness Convergence](docs/assets/convergence.png)
-
-## 3. Глубокая Архитектура Движка (Core System Architecture)
-
-### 3.1 Common Lisp (SBCL) — Быстрый Мутатор AST
-
-Благодаря **гомоиконичности** Lisp, абстрактное синтаксическое дерево (AST) программы представляется нативными списками (S-expressions), например `(SEQ (H Q1) (CNOT Q1 Q2))`.
-
-- **Zero Parsing Overhead:** Отсутствует необходимость в трансляции строк в структуры данных. Операции мутации и кроссовера выполняются за $O(1)$ или $O(\log n)$ операций манипулирования списками прямо в памяти.
-
-- **Arity-Aware Tree Growth (15% Прогрессия):** В отличие от простых мутаторов, заменяющих только существующие узлы, мутатор v7 с вероятностью 15% осуществляет контролируемый рост дерева вглубь, генерируя новые вложенные вызовы функций с корректной арностью (числом аргументов), что необходимо для синтеза многослойных формул.
-
-### 3.2 SWI-Prolog — Безопасный Математический Цензор
-
-Обычные среды генетического программирования компилируют и запускают код, отлавливая падения. В v7 код **никогда не запускается в рантайме** (за исключением домена `:regression`, где численный SSE вычисляется аппаратно). Для всех доменов, кроме регрессии, AST передается в Prolog, который рассматривает его как логический терм и проверяет структуру и семантику по базе знаний.
-
-- **Persistent Daemon Pool:** Lisp-процесс при старте порождает пул долгоживущих демонов `daemon.pl` по одному на каждый поток. Общение происходит через стандартные потоки ввода-вывода (pipes). Это исключает задержку на запуск ОС-процессов (`fork/exec`), сводя ее к наносекундам.
-
-- **Windows CRLF & Buffer Trim:** Двунаправленный обмен сообщениями защищен от специфических особенностей ОС Windows за счет автоматической очистки буферов и применения строгого строкового тримминга.
-
-- **Lisp-Side Timeout & Daemon Recoverer (Монитор зависаний):** Для защиты от бесконечного бэктрекинга или переполнения стека в Prolog, все операции обмена с пайпом обернуты в Lisp в блок `sb-ext:with-timeout` с лимитом в **1.0 секунду**. При зависании цензора Lisp мгновенно убивает проблемный процесс Prolog, порождает на его месте нового чистого демона и возвращает `NIL` (REJECT).
-
-### 3.3 Островная Модель и Фаза Синтеза (Island Model & Synthesis Phase)
-
-Эволюция разбивается на несколько независимых потоков (`sb-thread`), называемых «Островами». Каждый остров исследует собственную траекторию в пространстве решений.
-
-При стагнации (определяемой автоматически), потоки переходят в режим **Новизны (Novelty Search)**. По завершении локальной эволюции, оркестратор Lisp извлекает выжившие AST из всех потоков и выполняет **Финальную Фазу Синтеза** (Final Synthesis Phase), осуществляя перекрестный кроссовер `synthesize-hybrids` для создания Ultimate Hybrids — идеальных решений.
-
-### 3.4 Автоматическое Извлечение Подпрограмм (ADF - Automatically Defined Functions)
-
-Когда один из Островов успешно находит стабильное S-выражение, Lisp-оркестратор динамически «замораживает» его структуру, присваивает уникальное имя (например, `ADF-4`) и регистрирует в библиотеке `*adf-library*`. Это позволяет движку оперировать абстракциями более высокого порядка без раздувания генома.
-
-### 3.5 Sonata Engine — Численный Акселератор Регрессии (CPU SIMD / GPU CUDA)
-
-Для домена `:regression` традиционный Prolog-конвейер заменён прямым CFFI-вызовом в нативную библиотеку `sonata_cuda.dll`:
-
-1. **Загрузка:** При старте `main()` вызывает `%load-sonata-engine`, который загружает DLL через `(sonata-engine:load-engine :backend :cpu)`. В случае недоступности (нет CFFI, бинарник не собран) флаг `*sonata-engine-available*` остаётся `nil`, и регрессия работает через Prolog-заглушку.
-
-2. **Трансляция AST:** Функция `%translate-regression-ast` отображает доменные операторы `add/sub/mul/div` в Lisp-ные `+/-/*//`, а переменные `m1/m2/r` — в `v0/v1/v2` (индексы столбцов датасета).
-
-3. **Флаттернинг:** `sonata-engine:flatten-ast` преобразует S-выражение в постфиксную запись (два вектора: `opcodes` и `args`), понятную C-коду.
-
-4. **SIMD-вычисление:** `sonata-engine:eval-ast-sse` передаёт векторы в DLL, которая выбирает оптимальный SIMD-уровень (AVX2 → SSE2 → scalar) и за одну итерацию обрабатывает 8 строк данных (AVX2: 8 × 4 float через `_mm256_i32gather_ps` + `_mm256_fmadd_ps` для SSE).
-
-5. **Постобработка.** Оба пути добавляют к SSE по 0.01 за узел дерева и ограничивают итоговый штраф значением 1000.
-
-## 4. Картография Научных Доменов (Scientific Domains Map)
-
-Диспетчер правил Prolog (`rules.pl`) перенаправляет сериализованное AST-дерево в один из специализированных проверок-доменов или задействует междисциплинарный мета-цензор. Всего поддерживается 9 уникальных доменов.
-
-### 4.1 Арифметика (`arithmetic.pl`)
-
-- **Механизм:** Анализирует алгебраические выражения, используя `clp(r)`.
-
-- **Property-Based Invariant Defense (Бритва Оккама):** Отсекает избыточные математические выражения, агрессивно борясь с раздуванием кода (AST bloat). Штрафы ($+20.0$) накладываются за `add(X, 0)`, `mul(X, 1)`, тривиальное вычитание из себя `sub(X, X)`.
-
-### 4.2 Математический анализ (`calculus.pl`)
-
-- **Механизм:** Реализует полноценный движок Символьного Дифференцирования (`diff/3`).
-
-- **Аксиомы:** Дифференцирование `deriv(Expr, Var)` строго требует атомарной переменной. Поддерживает цепное правило (chain rule), правило произведения и частного для тригонометрических и полиномиальных функций.
-
-### 4.3 Квантовая физика (`quantum.pl`)
-
-- **Механизм:** Динамический символьный симулятор гильбертова пространства состояний для N-кубитовых систем с проверкой **Унитарности (Quantum Unitarity)**.
-
-- **Аксиомы:** Математически верифицирует свойство $U U^T = I$. Моделирует суперпозицию аналитически в целых рациональных числах, полностью исключая погрешности чисел с плавающей точкой.
-
-### 4.4 Многомерные пространства (`multidim.pl`)
-
-- **Механизм:** Валидация многомерных тензоров и матриц (`matrix(Rows, Cols)`).
-
-- **Аксиомы:** Строгая согласованность размерностей при матричном умножении `matmul(M1, M2)`. Векторное произведение `cross(V1, V2)` жестко привязано к 3D-пространству.
-
-### 4.5 Теория относительности (`relativity.pl`)
-
-- **Механизм:** Применение интервальных ограничений CLP(R) к физическим скоростям.
-
-- **Аксиомы:** Скорость $v$ строго ограничена субсветовым пределом ($-1.0 < v < 1.0$). Лоренц-фактор `gamma(v)` блокируется при выходе за пределы.
-
-### 4.6 Термодинамика (`thermo.pl`)
-
-- **Механизм:** Проверка законов термодинамики и теплопередачи.
-
-- **Аксиомы:** Температура $T > 0$ (недостижимость абсолютного нуля). КПД цикла Карно строго ограничен в интервале $0 < \eta < 1$, блокируя «вечные двигатели».
-
-### 4.7 Голографический принцип (`holography.pl`)
-
-- **Механизм:** Контроль информационной емкости систем.
-
-- **Аксиомы:** Информационная энтропия пространства $S$ ограничена пределом Бекенштейна-Хокинга ($S \le A/4$). Блокирует зависимость информации от объема.
-
-### 4.8 Булева Логика (`logic.pl`)
-
-- **Механизм:** SAT-решатель и строгий линтер типов логических выражений.
-
-- **Аксиомы:** Идентифицирует выражения вида `xor(A, A)` как избыточные. Запрещает смешивание булевых типов (`true`/`false`) с числами или матрицами. Пресекает тавтологии.
-
-### 4.9 Grand Unified Cross-Domain (`unified`)
-
-- **Механизм:** Междисциплинарный рекурсивный анализатор. Позволяет связывать домены, например, используя квантовую амплитуду (Trace Density) как скалярную скорость для расчета Лоренц-фактора в теории относительности.
-
-### 4.10 Символьная Регрессия (`regression.pl` + Sonata Engine)
-
-- **Empirical Symbolic Regression:** Движок загружает датасет CSV (`gravity_data.csv`: 20 строк × 4 столбца M1, M2, r, F) и вычисляет метрику SSE (Sum of Squared Errors) для открытия макроскопических законов, таких как Ньютоновская гравитация ($F = G \frac{m_1 m_2}{r^2}$).
-
-- **Аппаратное ускорение.** Sonata используется для поддерживаемых арифметических деревьев при наличии рабочего процессорного модуля.
-
-- **Деление.** Для SIMD допустим только ненулевой числовой знаменатель. В остальных случаях Prolog проверяет деление на каждой строке набора данных.
-
-- **Прозрачная интеграция:** Внутренняя функция `check-with-prolog` в `engine.lisp` при `domain=:regression, mode=:target` перехватывает управление до Prolog-демона и направляет AST в Sonata. Все остальные домены и режимы (`:novelty`) продолжают работать через SWI-Prolog без изменений. Для отказоустойчивости при недоступности Sonata (отсутствие CFFI, DLL) создаётся заглушка, и регрессия падает обратно на Prolog-путь.
-
-## 5. Высшие Концепции: Карри-Ховард, Мета-Аксиомы и Silicon Lowering
-
-### 5.1 Изоморфизм Карри-Ховарда (Curry-Howard Isomorphism)
-
-В `curry_howard.lisp` и `curry_howard.pl` реализован мощный мост между программами и математическими доказательствами. Движок оборачивает генерируемые Lisp AST в доказательства с зависимыми типами, которые строго типизируются и верифицируются в Prolog, гарантируя, что программа логически корректна по построению.
-
-### 5.2 Проверка кандидатов
-
-Во время поиска v7 использует фиксированные правила домена. Название операции не даёт кандидату преимущества. Проверки в [domain_smoke.lisp](tests/domain_smoke.lisp) сравнивают корректные выражения и заведомо ошибочные примеры.
-
-### 5.3 Аппаратный Синтез (Silicon Lowering)
-
-Успешно провалидированная логика не просто остается программной моделью. Модуль `verilog_emitter.lisp` автоматически транслирует Lisp AST в чистый Verilog, создавая аппаратно-синтезируемые вентили. Физические характеристики (Gate count, propagation delay) дополнительно оцениваются через ограничения в `hardware.pl`.
-
-## 6. Локальный Запуск и Использование
-
-Для запуска движка требуются установленные зависимости `sbcl` и `swi-prolog`.
-
-> **Примечание:** В среде валидации (Июнь 2026) SBCL и SWI-Prolog не были установлены. Lisp-скрипты не были перезапущены; все выводы по Lisp-экспериментам основаны на архивных лог-файлах. Python-скрипты были успешно выполнены после установки numpy.
-
-```bash
-sudo apt-get update && sudo apt-get install -y sbcl swi-prolog
-```
-
-Для прогона встроенных тестов:
-
-```bash
-sbcl --noinform --no-sysinit --no-userinit --script v7/tests/domain_smoke.lisp
-```
-
-Запуск на произвольной гипотезе с автоматическим определением домена:
-
-```bash
-sbcl --script v7/engine/engine.lisp --base "(matmul m2x3 m3x2)" --iterations 500
-```
-
-## 7. Выводы (Conclusion)
-
-Версия **v7 Cognitive Engine** знаменует фундаментальный технологический сдвиг. Мы полностью исключили необходимость в тяжелых изолированных песочницах и LLM-задержках, создав полностью автономный, мгновенно реагирующий Нейросимволический генератор. Вычислительные мощности ядра Logos позволяют в реальном времени синтезировать сложнейшие физические законы и проектировать аппаратную логику, открывая горизонты для саморазвивающегося программно-аппаратного ИИ.
+### Core Components
+
+1. **Common Lisp AST generator (`engine/engine.lisp`):** represents candidate programs directly as S-expressions, avoiding parse/unparse overhead during mutation, arity-aware tree growth, subtree crossover, and multi-threaded island search.
+2. **SWI-Prolog constraint censor (`engine/daemon.pl`, `engine/rules.pl`, `experiments/protein_dp_discovery/dp_axioms.pl`):** validates structural and mathematical invariants over persistent `stdin`/`stdout` pipes with a 1.0-second Lisp-side timeout (`sb-ext:with-timeout`) and automatic daemon recovery.
+3. **Native SIMD/CUDA numerical evaluator (`../cuda/sonata_cpu_avx2.c`, `../cuda/sonata_cpu_dispatch.c`, `experiments/protein_dp_discovery/dp_gpu_eval.cu`):**
+   - For `:regression`: column-major SoA AVX2 3-address register bytecode (`T = 128` L1 tiles, dual SSE accumulators, register reuse, `SQR`/`FMA`/`FMS` fusion, adaptive OpenMP, optional two-stage prefix pre-filtering) with exact invalid masking (`div/0`, `sqrt<0`, `log<=0`, `NaN`, non-finite values, and forbidden target indices return `1000.0`). Falls back cleanly to `engine/regression.pl` (mtime-keyed CSV cache) when the native DLL is unavailable.
+   - For 2D sequence DP discovery: batched SM75 CUDA evaluator (`dp_gpu_eval.cu`) scoring candidate DP recurrences on binary homology labels.
+4. **Formal verification (`../proofs/`):** standalone `Lean 4.22.0` (`import Std`, zero `sorry`, zero `Classical.choice`) proofs verifying key discovered theorems and specifications independently of the search engine.
 
 ---
 
-_Автоматически сгенерировано v7 Cognitive Meta-Engine._
+## Verified Studies and Curated Documentation
 
-## Приложение А: Формальные Математические Изоморфизмы (Mathematical Isomorphisms Appendix)
+All scientific reports, engineering benchmarks, audits, negative results, and withdrawn historical demos are cataloged in [`docs/00.INDEX.md`](docs/00.INDEX.md):
 
-Ниже представлено глубокое математическое описание кросс-доменных связей, обнаруженных движком v7 в ходе автономного поиска.
+| Document | Status | Highlight |
+| --- | --- | --- |
+| [`docs/01.PROTEIN_DP_DISCOVERY_REPORT.md`](docs/01.PROTEIN_DP_DISCOVERY_REPORT.md) | **Verified** | Autonomous discovery of gapped local protein alignment DP from binary `{0, 1}` labels alone (`0.9992` mean OOD AUC across 3 seeds vs `0.8994` for equal-wall-clock unconstrained evolution and `0.9366` for Prolog-only random search; zero-shot check on 24 real Swiss-Prot proteins; Lean 4 proof in [`../proofs/SmithWaterman.lean`](../proofs/SmithWaterman.lean)). |
+| [`docs/02.CPU_INTERPRETER_OPTIMIZATION_REPORT.md`](docs/02.CPU_INTERPRETER_OPTIMIZATION_REPORT.md) | **Engineering Benchmark** | `4.42x - 5.98x` SWI-Prolog CSV caching speedup, `12.5x - 14.5x` masked SoA `reg3` AVX2 speedup over legacy AoS AVX2, and `40.9x - 43.4x` two-stage prefix pre-filtering (`100%` top-1 recall). |
+| [`docs/03.INTEGRITY_REPORT.md`](docs/03.INTEGRITY_REPORT.md) | **Audit** | Post-audit record of removed scoring overrides, template-leakage fixes, and remaining domain limitations. |
+| [`docs/04.TOFFOLI_EXPERIMENT.md`](docs/04.TOFFOLI_EXPERIMENT.md) | **Negative Result (Historical)** | 3-qubit Toffoli evolutionary plateau at `F = 0.75` plus independent Python verification of 6-CNOT decompositions. |
 
-### А.1 Трансляция Квантовой Амплитуды в Релятивистский Скаляр
+Historical pre-audit diagnostic charts (`docs/assets/throughput.png`, `docs/assets/latency.png`, `docs/assets/convergence.png`) remain archived under `docs/assets/`; see [`../tests/SCORING.md`](../tests/SCORING.md) and [`docs/00.INDEX.md`](docs/00.INDEX.md) for historical provenance caveats.
 
-В ходе работы Grand Unified Cross-Domain диспетчера, движок столкнулся с необходимостью связать квантовое состояние $\rho$ (матрицу плотности) с релятивистской скоростью $v$.
-Символьный алгоритм автоматически синтезировал функцию:
-$v = \frac{\text{Tr}(\rho)}{2.0}$
-Где след квантовой матрицы плотности, нормированный на константу, гарантирует выполнение релятивистского инварианта $v < 1.0$.
+---
 
-### А.2 Голографическая Связь через Фактор Лоренца
+## Directory Layout
 
-Далее, полученная субсветовая скорость подставляется в Лоренц-фактор:
-$\gamma(v) = \frac{1}{\sqrt{1 - v^2}}$
-Этот фактор, стремящийся к бесконечности при приближении квантово-обусловленной «скорости» к пределу $c$, напрямую связывается с термодинамической энтропией $\Delta S$ (Von Neumann Entropy). Движок тем самым выводит аналог предела Ландауэра и моделирует поведение информации вблизи горизонта событий черной дыры (Event Horizon).
+| Path | Contents |
+| --- | --- |
+| [`engine/engine.lisp`](engine/engine.lisp) | Multi-island evolutionary AST mutator, crossover, ADF library, and Prolog/Sonata dispatch. |
+| [`engine/daemon.pl`](engine/daemon.pl), [`engine/rules.pl`](engine/rules.pl) | Persistent SWI-Prolog worker and domain rule dispatcher (`arithmetic.pl`, `calculus.pl`, `quantum.pl`, `multidim.pl`, `relativity.pl`, `thermo.pl`, `holography.pl`, `logic.pl`, `regression.pl`, `hardware.pl`). |
+| [`engine/curry_howard.lisp`](engine/curry_howard.lisp), [`engine/curry_howard.pl`](engine/curry_howard.pl) | Dependent-type proof-wrapper prototype in Lisp and Prolog. |
+| [`engine/verilog_emitter.lisp`](engine/verilog_emitter.lisp), [`hardware/`](hardware/) | Boolean-to-Verilog lowering prototype (`synth_logic.v`, `synth_hardware.v`). |
+| [`experiments/protein_dp_discovery/`](experiments/protein_dp_discovery/) | Reproducible 3-seed, 5-arm protein alignment DP discovery suite (`run_experiment.ps1`). |
+| [`tests/domain_smoke.lisp`](tests/domain_smoke.lisp) | Fast domain acceptance and negative-control smoke checks. |
+| [`docs/`](docs/00.INDEX.md) | Curated English scientific documentation (`00.INDEX.md` through `09.WARP_DRIVE_EXPERIMENT.md`). |
 
-### А.3 Строгие Ограничения CLP(R) в Многомерном Пространстве
+---
 
-Многомерный тензорный домен `multidim.pl` не просто проверяет размерности. Он использует логику предикатов первого порядка для рекурсивного разложения вложенных матричных умножений. Например, для цепи $M_1 \times M_2 \times M_3$:
-$\forall i, j, k \quad (M_1)_{ik} (M_2)_{kj} \implies \text{Dim}(M_1, \text{cols}) \equiv \text{Dim}(M_2, \text{rows})$
-Любое нарушение этой эквивалентности немедленно вызывает бэктрекинг в Prolog, отбраковывая мутацию еще до ее 평가 (evaluation) в числовом виде.
+## Local Setup and Verification
 
-### А.4 Мета-Аксиоматика и Парадокс Бесконечности
+Prerequisites: `sbcl`, `swipl` (SWI-Prolog), Python 3.11+ (`numpy` for discovery scripts), and optionally `Lean 4.22.0` (`elan`) and CUDA (`nvcc`) for GPU builds. Run all commands from the repository root:
 
-Особого внимания заслуживает обработка сингулярностей. Классический парсер `1/0` вызывает фатальную ошибку ОС. Prolog-цензор v7, встретив AST `div(X, 0)`, не выполняет деление, а запускает мета-поиск. Он либо штрафует выражение по правилам арифметики, либо (в Unified-домене) может синтезировать аксиому регуляризации $\epsilon$, превращая `div(X, 0)` в $\lim_{\epsilon \to 0} \frac{X}{\epsilon}$, сохраняя топологическую непрерывность S-выражения.
+```sh
+# 1. Domain smoke checks (SBCL + SWI-Prolog)
+sbcl --noinform --no-sysinit --no-userinit --script v7/tests/domain_smoke.lisp
 
-### А.5 Эволюционный Ландшафт: От Ступенчатого к Непрерывному
+# 2. Scoring, regression and unified integrity suites
+python tests/test_scoring.py -v
+python tests/test_regression.py -v
+python tests/test_unified.py -v
 
-Ранее фитнес-функция была бинарной (0 - провал, 1 - успех). Версия v7 ввела **Градиент Истины (Heuristic Fitness Gradients)**.
-В квантовом домене используется Fidelity:
-$F(\rho, \sigma) = \left( \text{Tr} \sqrt{\sqrt{\rho} \sigma \sqrt{\rho}} \right)^2$
-Если $\sigma$ - целевое состояние Белла $|\Phi^+\rangle$, штраф равен $1000.0 \times (1 - F)$. Это позволяет Lisp-мутатору «нащупывать» правильные гейты (H, CNOT), плавно спускаясь по градиенту, что сократило время поиска квантовых алгоритмов с минут до сотен миллисекунд.
+# 3. Machine-checked Lean 4.22.0 proofs
+cd proofs
+lean -DwarningAsError=true Boolean.lean
+lean -DwarningAsError=true SmithWaterman.lean
+```
 
-## Приложение B: Механизмы Преодоления Стагнации (Novelty Search and Stagnation Breaking)
+To run the standalone CLI search on an example AST:
 
-Одной из самых серьезных проблем генетических алгоритмов является преждевременная сходимость к локальному оптимуму. v7 Cognitive Engine решает эту проблему посредством инновационной архитектуры Stagnation-Driven Phase Shift, которая динамически балансирует между эксплуатацией (exploitation) и исследованием (exploration).
+```sh
+sbcl --script v7/engine/engine.lisp --base "(matmul m2x3 m3x2)" --iterations 500
+```
 
-### B.1 Автоматическое Распознавание Стагнации
+To verify the protein DP discovery experiment (saved 3-seed results, Prolog axiom self-test, 23 461-pair isomorphism check, 400-aa phase audit, 24-protein Swiss-Prot zero-shot check, and Lean 4 proof):
 
-Каждый «Остров» (изолированный Lisp-поток) ведет лог истории фитнеса (штрафов) для лучшего кандидата в популяции. Если на протяжении $N$ (конфигурируемый параметр, обычно 15-20) поколений штраф лучшего кандидата не уменьшается более чем на пороговое значение $\delta$, оркестратор Lisp устанавливает флаг `*novelty-search-mode*` в значение `:auto`. Это служит сигналом к радикальной смене стратегии поиска.
-
-### B.2 Переход в Режим Новизны
-
-В режиме Новизны (Novelty Search) целевая функция временно игнорируется. Вместо минимизации ошибки или максимизации градиента истины, алгоритм начинает поощрять те S-выражения (AST), поведение которых максимально отличается от ранее изученных, но при этом все еще валидно с точки зрения логики и математики.
-
-Для этого используется `novelty_archive/2` — динамическая база данных в Prolog, хранящая хеши уникальных валидных фенотипических состояний. AST, продуцирующие новые, невиданные ранее состояния (например, неисследованные вектора в квантовом гильбертовом пространстве), получают максимальный бонус новизны. Это позволяет выталкивать популяцию из локальных минимумов.
-
-## Приложение C: Силиконовое Снижение и Аппаратный Синтез (Silicon Lowering & Hardware Synthesis)
-
-v7 Cognitive Engine — это не просто теоретический симулятор. Он способен воплощать найденные логические структуры в реальное аппаратное обеспечение. Этот процесс, известный как Silicon Lowering, переводит валидированные Lisp AST в код на аппаратном языке описания Verilog.
-
-### C.1 Процесс Трансляции
-
-Модуль `verilog_emitter.lisp` рекурсивно обходит абстрактное синтаксическое дерево после его проверки булевым SAT-цензором (`logic.pl`). Каждому логическому узлу (`AND`, `OR`, `NOT`, `XOR`) ставится в соответствие физический логический вентиль. Переменные (`P`, `Q`, `ADF-7`) преобразуются во входные порты (inputs), а корень дерева связывается с выходным портом (output).
-
-### C.2 Оценка Аппаратных Ограничений
-
-Прежде чем сгенерировать финальный Verilog-модуль, `hardware.pl` оценивает топологию по двум критическим параметрам:
-
-1. **Gate Count (Количество Вентилей):** Оптимизатор Бритвы Оккама в арифметическом домене здесь играет ключевую роль, минимизируя размер AST. Если количество вентилей превышает заданный лимит микросхемы, решение штрафуется.
-
-2. **Propagation Delay (Задержка Распространения):** Оценивается глубина дерева (длина критического пути). Каждому уровню вложенности AST присваивается временная задержка (например, 5 нс). Слишком глубокие, несбалансированные деревья бракуются из-за нарушения таймингов (Timing Violations).
-
-Только те схемы, которые математически эквивалентны целевой функции и укладываются в аппаратные ограничения, транслируются в `.v` файлы (например, `synth_hardware.v`). Это делает v7 идеальным инструментом для автоматизированного проектирования цифровых интегральных схем (EDA).
-
-## Приложение D: Низкоуровневая Механика AST и Пайплайна (Low-Level AST Mechanics & Inter-Process Communication)
-
-Для достижения производительности свыше 7000 AST в секунду, v7 использует высокооптимизированную архитектуру взаимодействия между генератором (Lisp) и цензором (Prolog).
-
-### D.1 Структура и Мутация AST в Common Lisp
-
-Использование Common Lisp критически важно для v7. В традиционных языках парсинг исходного кода в AST и обратная сериализация занимают значительное процессорное время. Lisp — гомоиконичный язык, где код и данные представлены одними и теми же структурами — списками (S-expressions).
-
-Мутатор (`engine.lisp`) работает напрямую с этими списками в памяти. При выполнении точечной мутации алгоритм случайным образом выбирает узел списка и заменяет его на другой символ из текущего генофонда (`*current-operators*`), сохраняя синтаксическую корректность. Операция кроссовера (скрещивания) заключается в обмене поддеревьями (вложенными списками) между двумя родительскими AST.
-
-### D.2 Персистентный Двунаправленный Пайплайн (Persistent IPC Pipes)
-
-Запуск процесса Prolog для оценки каждого AST привел бы к катастрофическим накладным расходам на `fork/exec` ОС (миллисекунды на операцию). Вместо этого, при инициализации Lisp-потока (Острова) запускается единственный процесс-демон `daemon.pl`.
-
-Связь с демоном поддерживается через стандартные потоки ввода (stdin) и вывода (stdout). Lisp-оркестратор сериализует AST в строку формата Prolog-терма (функция `lisp-to-prolog`), отправляет ее демону, вызывает `force-output`, и ожидает ответа (`read-line`).
-
-Этот механизм работает асинхронно и позволяет достичь субмикросекундной задержки (порядка 0.14 мс на валидацию). В случае, если Prolog зависает (например, попадая в бесконечный бэктрекинг при анализе сложной рекурсивной структуры), срабатывает `sb-ext:with-timeout`, и зависший демон мгновенно принудительно завершается, заменяясь новым чистым инстансом. Это обеспечивает 100% отказоустойчивость системы в режиме 24/7.
-
-> **Исключение — регрессионный домен:** Для `:regression` в режиме `:target` IPC-пайплайн полностью обходится. Перехват происходит в функции `check-with-prolog` _до_ сериализации в Prolog-терм. AST трансформируется, флаттернится и отправляется в Sonata Engine через CFFI. Prolog-демон для регрессионного потока всё ещё запускается (на случай переключения в `:novelty`-режим или ошибки Sonata), но в штатном режиме простаивает.
-
-## Приложение E: Философия Нейросимволических Вычислений (The Philosophy of Neuro-Symbolic Computation)
-
-Проект v7 является ярким представителем гибридной парадигмы ИИ. В то время как глубокое обучение (Deep Learning) преуспело в распознавании паттернов, оно страдает от проблемы 'черного ящика', непредсказуемости и неспособности к строгому логическому выводу. С другой стороны, чисто символические системы (старый ИИ, GOFAI) идеальны для логики, но хрупки и не способны обучаться на зашумленных данных.
-
-v7 Cognitive Engine объединяет лучшее из двух миров:
-
-1. **Эвристический поиск (Нейро/Коннекционистский аспект):** Использование непрерывных градиентов фитнеса (Fidelity, MSE, Information Gain) позволяет движку 'чувствовать' направление оптимизации в огромном пространстве поиска, подобно градиентному спуску в нейросетях.
-
-2. **Логический вывод.** Prolog проверяет кандидата по правилам выбранного домена. Нулевой штраф означает, что эти правила выполнены. Соответствие исходной задаче нужно проверять отдельно.
-
-Именно эта архитектура делает v7 идеальным 'Мета-Архитектором' для систем следующего поколения (таких как проект Sonata), где он может автономно проектировать, верифицировать и оптимизировать низкоуровневые вычислительные ядра.
+```powershell
+powershell -ExecutionPolicy Bypass -File v7/experiments/protein_dp_discovery/run_experiment.ps1 -VerifyOnly
+```
