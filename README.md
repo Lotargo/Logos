@@ -25,6 +25,7 @@ Logos `v7` investigates whether pairing evolutionary AST synthesis with universa
 | [v10 · Logos Cell](v10/README.md) | *Experimental sandbox* | Interactive HTTP/UI playground wrapping v7's Boolean worker plus illustrative geospatial demo maps (`/radio`, `/quarry`). Exploratory service prototype only; not a scientific benchmark. |
 | [v9 · Parallel search](v9/README.md) | *Experimental branch* | Exploratory prototypes for search islands ([`v9/src/engine.lisp`](v9/src/engine.lisp)), operator evolution ([`v9/src/meta_evolve.lisp`](v9/src/meta_evolve.lisp)) and persistent memory ([`v9/src/lsma/`](v9/src/lsma/)). |
 | [v8 · Symbolic regression](v8/README.md) | *Experimental branch* | Exploratory symbolic-regression scripts ([`v8/experiments/`](v8/experiments/)), generated datasets ([`v8/data/`](v8/data/)) and Prolog constraints ([`v8/prolog/`](v8/prolog/)). |
+| [Research notes](notes/00.INDEX.md) | *Design proposals* | Forward-looking architecture notes and open research directions (not implemented benchmarks), including the [Dory 2.0 4B + Logos neuro-symbolic proposal](notes/01.NEURO_SYMBOLIC_DORY_LOGOS_ARCHITECTURE.md). |
 
 [Download the historical archive of versions 1 through 6](archive.zip). See [`tests/SCORING.md`](tests/SCORING.md) for the scoring audit and historical caveats across `v7` through `v9`.
 
