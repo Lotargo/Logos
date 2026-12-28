@@ -1,0 +1,32 @@
+{
+  "train": {
+    "n_pairs": 160,
+    "avg_len_a": 90.9,
+    "avg_len_b": 89.9,
+    "bytes": 30844
+  },
+  "test_indist": {
+    "n_pairs": 200,
+    "avg_len_a": 90.0,
+    "avg_len_b": 90.0,
+    "bytes": 38389
+  },
+  "test_ood_flanks": {
+    "n_pairs": 200,
+    "avg_len_a": 214.4,
+    "avg_len_b": 217.9,
+    "bytes": 88855
+  },
+  "test_adversarial": {
+    "n_pairs": 200,
+    "avg_len_a": 99.5,
+    "avg_len_b": 100.3,
+    "bytes": 42380
+  },
+  "test_high_indel": {
+    "n_pairs": 200,
+    "avg_len_a": 103.5,
+    "avg_len_b": 104.8,
+    "bytes": 44055
+  }
+}

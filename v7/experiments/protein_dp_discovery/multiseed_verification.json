@@ -1,0 +1,197 @@
+{
+  "random_no_prolog": [
+    {
+      "seed": 42,
+      "aucs": {
+        "train": 0.9678124785423279,
+        "test_indist": 0.9440000057220459,
+        "test_ood_flanks": 0.8727499842643738,
+        "test_adversarial": 0.9424999952316284,
+        "test_high_indel": 0.9553499817848206
+      },
+      "sym": true,
+      "lin": true,
+      "gap": false,
+      "rho_sw1": 0.7692352513637841,
+      "tau_sw1": 0.634539736213701,
+      "rho_sw2": 0.8277670057522949,
+      "readout": "grid_max",
+      "expr": "sub(if_eq(diag, 0), -3)",
+      "size": 5,
+      "elapsed_s": 11.477,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 137,
+      "aucs": {
+        "train": 0.9678124785423279,
+        "test_indist": 0.9437500238418579,
+        "test_ood_flanks": 0.8727499842643738,
+        "test_adversarial": 0.9424999952316284,
+        "test_high_indel": 0.9553499817848206
+      },
+      "sym": true,
+      "lin": true,
+      "gap": false,
+      "rho_sw1": 0.7692352513637841,
+      "tau_sw1": 0.634539736213701,
+      "rho_sw2": 0.8277670057522949,
+      "readout": "grid_max",
+      "expr": "add(if_eq(diag, 2), sub(3, -2))",
+      "size": 7,
+      "elapsed_s": 11.378,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 2026,
+      "aucs": {
+        "train": 0.973828136920929,
+        "test_indist": 0.9667999744415283,
+        "test_ood_flanks": 0.9427499771118164,
+        "test_adversarial": 0.9860000014305115,
+        "test_high_indel": 0.9690499901771545
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.8700643989856528,
+      "tau_sw1": 0.7412172394779738,
+      "rho_sw2": 0.9141877337998476,
+      "readout": "grid_max",
+      "expr": "add(max(if_eq(if_eq(-4, eq), max(left, up)), add(3, min(i_pos, eq))), min(if_eq(mul(i_pos, j_pos), -4), max(diag, mul(-3, 0))))",
+      "size": 25,
+      "elapsed_s": 11.608,
+      "prolog_checked": 0
+    }
+  ],
+  "evo_no_prolog": [
+    {
+      "seed": 42,
+      "aucs": {
+        "train": 0.994921863079071,
+        "test_indist": 0.9865000247955322,
+        "test_ood_flanks": 0.9334499835968018,
+        "test_adversarial": 0.9785500168800354,
+        "test_high_indel": 0.9805499911308289
+      },
+      "sym": false,
+      "lin": false,
+      "gap": false,
+      "rho_sw1": 0.8273314245365349,
+      "tau_sw1": 0.6417978576684654,
+      "rho_sw2": 0.8902130887265463,
+      "readout": "grid_max",
+      "expr": "if_eq(add(add(add(4, diag), add(4, diag)), add(add(neg(left), diag), diag2)), max(neg(left), min(min(1, diag2), diag2)))",
+      "size": 23,
+      "elapsed_s": 12.436,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 137,
+      "aucs": {
+        "train": 0.9995312690734863,
+        "test_indist": 0.9893500208854675,
+        "test_ood_flanks": 0.891700029373169,
+        "test_adversarial": 0.9829000234603882,
+        "test_high_indel": 0.9943000078201294
+      },
+      "sym": false,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.7297970830059887,
+      "tau_sw1": 0.5420566329795702,
+      "rho_sw2": 0.7495301512895923,
+      "readout": "grid_max",
+      "expr": "max(min(add(diag2, -3), min(j_pos, i_pos)), if_eq(add(diag, max(diag, max(add(up, -1), if_eq(left, -4)))), 3))",
+      "size": 21,
+      "elapsed_s": 14.314,
+      "prolog_checked": 0
+    },
+    {
+      "seed": 2026,
+      "aucs": {
+        "train": 0.998828113079071,
+        "test_indist": 0.9920499920845032,
+        "test_ood_flanks": 0.9160000085830688,
+        "test_adversarial": 0.9926999807357788,
+        "test_high_indel": 0.98294997215271
+      },
+      "sym": false,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.7664334757916547,
+      "tau_sw1": 0.5715652890585196,
+      "rho_sw2": 0.7984595771579962,
+      "readout": "grid_max",
+      "expr": "max(min(i_pos, max(add(-2, diag2), if_eq(max(add(diag, diag2), max(left, up)), 2))), min(3, left))",
+      "size": 19,
+      "elapsed_s": 13.568,
+      "prolog_checked": 0
+    }
+  ],
+  "logos_full": [
+    {
+      "seed": 42,
+      "aucs": {
+        "train": 1.0,
+        "test_indist": 0.9998000264167786,
+        "test_ood_flanks": 0.9998000264167786,
+        "test_adversarial": 0.9955000281333923,
+        "test_high_indel": 1.0
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.9773595176391404,
+      "tau_sw1": 0.9403447982382042,
+      "rho_sw2": 0.9287705388323423,
+      "readout": "grid_max",
+      "expr": "max(if_eq(add(diag, 2), min(up, left)), max(add(left, -1), add(up, -1)))",
+      "size": 15,
+      "elapsed_s": 28.12,
+      "prolog_checked": 154758
+    },
+    {
+      "seed": 137,
+      "aucs": {
+        "train": 1.0,
+        "test_indist": 0.9969499707221985,
+        "test_ood_flanks": 0.9979000091552734,
+        "test_adversarial": 0.9965999722480774,
+        "test_high_indel": 1.0
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 0.9547606165851303,
+      "tau_sw1": 0.8612441406204216,
+      "rho_sw2": 0.9269563706812587,
+      "readout": "grid_max",
+      "expr": "max(neg(diag2), if_eq(add(add(diag, 4), 3), max(add(left, -3), add(up, -3))))",
+      "size": 16,
+      "elapsed_s": 25.924,
+      "prolog_checked": 127876
+    },
+    {
+      "seed": 2026,
+      "aucs": {
+        "train": 1.0,
+        "test_indist": 0.999750018119812,
+        "test_ood_flanks": 0.9998499751091003,
+        "test_adversarial": 0.9959999918937683,
+        "test_high_indel": 1.0
+      },
+      "sym": true,
+      "lin": true,
+      "gap": true,
+      "rho_sw1": 1.0,
+      "tau_sw1": 1.0,
+      "rho_sw2": 0.9409748375631861,
+      "readout": "grid_max",
+      "expr": "add(max(diag, if_eq(3, max(up, left))), if_eq(4, -2))",
+      "size": 11,
+      "elapsed_s": 23.636,
+      "prolog_checked": 119828
+    }
+  ]
+}

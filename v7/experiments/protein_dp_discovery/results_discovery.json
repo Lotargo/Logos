@@ -1,0 +1,44 @@
+[
+  {
+    "arm": "random_no_prolog",
+    "elapsed_s": 11.477,
+    "gpu_evals": 32768,
+    "prolog_checked": 0,
+    "prolog_accepted": 0,
+    "readout": "grid_max",
+    "expr_prolog": "sub(if_eq(diag, 0), -3)",
+    "expr_lisp": "(SUB (IF_EQ DIAG 0) -3)",
+    "size": 5,
+    "train_auc": 0.967812,
+    "train_margin": 1.0422,
+    "train_score": 32.3167
+  },
+  {
+    "arm": "evo_no_prolog",
+    "elapsed_s": 12.436,
+    "gpu_evals": 32768,
+    "prolog_checked": 0,
+    "prolog_accepted": 0,
+    "readout": "grid_max",
+    "expr_prolog": "if_eq(add(add(add(4, diag), add(4, diag)), add(add(neg(left), diag), diag2)), max(neg(left), min(min(1, diag2), diag2)))",
+    "expr_lisp": "(IF_EQ (ADD (ADD (ADD 4 DIAG) (ADD 4 DIAG)) (ADD (ADD (NEG LEFT) DIAG) DIAG2)) (MAX (NEG LEFT) (MIN (MIN 1 DIAG2) DIAG2)))",
+    "size": 23,
+    "train_auc": 0.994922,
+    "train_margin": 0.2352,
+    "train_score": 5.7634
+  },
+  {
+    "arm": "logos_full",
+    "elapsed_s": 28.12,
+    "gpu_evals": 32768,
+    "prolog_checked": 154758,
+    "prolog_accepted": 32768,
+    "readout": "grid_max",
+    "expr_prolog": "max(if_eq(add(diag, 2), min(up, left)), max(add(left, -1), add(up, -1)))",
+    "expr_lisp": "(MAX (IF_EQ (ADD DIAG 2) (MIN UP LEFT)) (MAX (ADD LEFT -1) (ADD UP -1)))",
+    "size": 15,
+    "train_auc": 1.0,
+    "train_margin": 2.0768,
+    "train_score": 0.4085
+  }
+]

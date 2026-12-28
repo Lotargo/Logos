@@ -55,6 +55,14 @@ The search stops on an exact match. If it runs out of evaluations first, it retu
 
 The [public Lean proofs](proofs/README.md) show why four rows cover every pair of Boolean inputs, check the XOR candidate and give a counterexample for OR.
 
+## Autonomous algorithm discovery
+
+Beyond truth-table synthesis, Logos pairs Common Lisp AST search with universal SWI-Prolog axioms and batched CUDA evaluation to discover generalizable algorithms from coarse observable signals.
+
+In the [v7 protein sequence alignment discovery study](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md), Logos is given only 160 short sequence pairs labeled `0` or `1` for homology (with zero alignment scores and no algorithm templates) alongside algorithm-agnostic Prolog invariants (sequence symmetry and sub-exponential DP growth). Across three independent seeds under equal GPU budgets, removing the Prolog axioms causes evolutionary search to overfit training pairs and fail out-of-distribution generalization (`0.9137` mean AUC on 3.5x longer flanks, `0/3` symmetric). With universal axioms enabled, Logos reaches `0.9992` mean out-of-distribution AUC (`3/3` symmetric gapped local alignment) and independently discovers a compact 11-node recurrence that is provably isomorphic to canonical Smith-Waterman (`F = 2 * SW + 3`, 27% fewer AST nodes).
+
+Read the full report with methodology, negative-control logs, mathematical proof and reproduction scripts in [v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md](v7/docs/PROTEIN_DP_DISCOVERY_REPORT.md).
+
 ## Explore the code
 
 | Version | Where to start |
