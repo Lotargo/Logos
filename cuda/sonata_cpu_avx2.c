@@ -98,6 +98,12 @@ void sonata_eval_avx2(
         }
 
         __m256 diff = _mm256_sub_ps(stack[0], target_v);
+        if (!use_gather) {
+            float dtmp[8];
+            _mm256_storeu_ps(dtmp, diff);
+            for (int j = batch; j < 8; j++) dtmp[j] = 0.0f;
+            diff = _mm256_loadu_ps(dtmp);
+        }
         sse = _mm256_fmadd_ps(diff, diff, sse);
     }
 
@@ -154,11 +160,47 @@ static int same_reg_slot(RegSlot x, RegSlot y) {
     return x.kind == y.kind && x.idx == y.idx && (x.kind != SRC_CONST || x.val == y.val);
 }
 
+static int alloc_reg_slot(unsigned int* used_mask, int* max_regs) {
+    for (int r = 0; r < MAX_REG_SLOTS; r++) {
+        if (!(*used_mask & (1u << r))) {
+            *used_mask |= (1u << r);
+            if (r + 1 > *max_regs) *max_regs = r + 1;
+            return r;
+        }
+    }
+    return -1;
+}
+
+static void free_reg_slot(unsigned int* used_mask, RegSlot s) {
+    if (s.kind == SRC_REG && s.idx >= 0 && s.idx < MAX_REG_SLOTS) {
+        *used_mask &= ~(1u << s.idx);
+    }
+}
+
+static int can_fuse_mul_or_sqr(const RegProg* prog, RegSlot s, int n_insns, const int* use_count) {
+    if (s.kind != SRC_REG || s.from_insn != n_insns - 1 || use_count[s.idx] != 0) return 0;
+    int mop = prog->insns[s.from_insn].op;
+    return (mop == AST_OP_MUL || mop == REG_OP_SQR);
+}
+
+static void upgrade_to_fma_fms(RegInsn* m, int new_op, RegSlot c_slot) {
+    if (m->op == REG_OP_SQR) {
+        m->b_kind = m->a_kind;
+        m->b_idx = m->a_idx;
+        m->b_val = m->a_val;
+    }
+    m->op = new_op;
+    m->c_kind = c_slot.kind;
+    m->c_idx = c_slot.idx;
+    m->c_val = c_slot.val;
+}
+
 // Returns: 0 = ok, 1 = invalid constant / malformed AST (-> 1000.0f), 2 = too large (fallback scalar)
 static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, int n_vars, RegProg* prog) {
     RegSlot st[64];
     int use_count[MAX_REG_SLOTS];
-    int sp = 0, n_regs = 0, n_insns = 0;
+    unsigned int used_mask = 0u;
+    int sp = 0, max_regs = 0, n_insns = 0;
 
     if (ast_len > MAX_REG_INSNS) return 2;
     for (int i = 0; i < MAX_REG_SLOTS; i++) use_count[i] = 0;
@@ -166,8 +208,9 @@ static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, i
     for (int i = 0; i < ast_len; i++) {
         int op = ops[i];
         if (op == AST_OP_VAR) {
+            if (sp >= 64 || !isfinite(args[i])) return 1;
             int vi = (int)args[i];
-            if (sp >= 64 || vi < 0 || vi >= n_vars - 1) return 1;
+            if (vi < 0 || vi >= n_vars - 1) return 1;
             st[sp].kind = SRC_VAR;
             st[sp].idx = vi;
             st[sp].val = 0.0f;
@@ -196,14 +239,16 @@ static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, i
                 st[sp].kind = SRC_CONST; st[sp].idx = 0; st[sp].val = v; st[sp].from_insn = -1;
                 sp++;
             } else {
-                if (n_regs >= MAX_REG_SLOTS || n_insns >= MAX_REG_INSNS) return 2;
-                int dst = n_regs++;
+                if (n_insns >= MAX_REG_INSNS) return 2;
+                free_reg_slot(&used_mask, a);
+                int dst = alloc_reg_slot(&used_mask, &max_regs);
+                if (dst < 0) return 2;
+                use_count[dst] = 0;
                 RegInsn* ins = &prog->insns[n_insns];
                 ins->op = op; ins->dst = dst;
                 ins->a_kind = a.kind; ins->a_idx = a.idx; ins->a_val = a.val;
                 ins->b_kind = 0; ins->b_idx = 0; ins->b_val = 0.0f;
                 ins->c_kind = 0; ins->c_idx = 0; ins->c_val = 0.0f;
-                if (a.kind == SRC_REG) use_count[a.idx]++;
                 st[sp].kind = SRC_REG; st[sp].idx = dst; st[sp].val = 0.0f; st[sp].from_insn = n_insns;
                 sp++;
                 n_insns++;
@@ -232,54 +277,57 @@ static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, i
 
             // SQR fusion: x * x
             if (op == AST_OP_MUL && same_reg_slot(a, b)) {
-                if (n_regs >= MAX_REG_SLOTS || n_insns >= MAX_REG_INSNS) return 2;
-                int dst = n_regs++;
+                if (n_insns >= MAX_REG_INSNS) return 2;
+                free_reg_slot(&used_mask, a);
+                int dst = alloc_reg_slot(&used_mask, &max_regs);
+                if (dst < 0) return 2;
+                use_count[dst] = 0;
                 RegInsn* ins = &prog->insns[n_insns];
                 ins->op = REG_OP_SQR; ins->dst = dst;
                 ins->a_kind = a.kind; ins->a_idx = a.idx; ins->a_val = a.val;
                 ins->b_kind = 0; ins->b_idx = 0; ins->b_val = 0.0f;
                 ins->c_kind = 0; ins->c_idx = 0; ins->c_val = 0.0f;
-                if (a.kind == SRC_REG) use_count[a.idx]++;
                 st[sp].kind = SRC_REG; st[sp].idx = dst; st[sp].val = 0.0f; st[sp].from_insn = n_insns;
                 sp++;
                 n_insns++;
                 continue;
             }
-            // FMA / FMS fusion when child is a single-use MUL right before this instruction
-            if (op == AST_OP_ADD && a.kind == SRC_REG && a.from_insn == n_insns - 1 &&
-                prog->insns[a.from_insn].op == AST_OP_MUL && use_count[a.idx] == 0) {
-                RegInsn* m = &prog->insns[a.from_insn];
-                m->op = REG_OP_FMA; m->c_kind = b.kind; m->c_idx = b.idx; m->c_val = b.val;
-                if (b.kind == SRC_REG) use_count[b.idx]++;
+            // FMA / FMS fusion when child is a single-use MUL or SQR right before this instruction
+            if (op == AST_OP_ADD && can_fuse_mul_or_sqr(prog, a, n_insns, use_count)) {
+                upgrade_to_fma_fms(&prog->insns[a.from_insn], REG_OP_FMA, b);
+                free_reg_slot(&used_mask, b);
                 st[sp++] = a;
                 continue;
             }
-            if (op == AST_OP_ADD && b.kind == SRC_REG && b.from_insn == n_insns - 1 &&
-                prog->insns[b.from_insn].op == AST_OP_MUL && use_count[b.idx] == 0) {
-                RegInsn* m = &prog->insns[b.from_insn];
-                m->op = REG_OP_FMA; m->c_kind = a.kind; m->c_idx = a.idx; m->c_val = a.val;
-                if (a.kind == SRC_REG) use_count[a.idx]++;
+            if (op == AST_OP_ADD && can_fuse_mul_or_sqr(prog, b, n_insns, use_count)) {
+                upgrade_to_fma_fms(&prog->insns[b.from_insn], REG_OP_FMA, a);
+                free_reg_slot(&used_mask, a);
                 st[sp++] = b;
                 continue;
             }
-            if (op == AST_OP_SUB && a.kind == SRC_REG && a.from_insn == n_insns - 1 &&
-                prog->insns[a.from_insn].op == AST_OP_MUL && use_count[a.idx] == 0) {
-                RegInsn* m = &prog->insns[a.from_insn];
-                m->op = REG_OP_FMS; m->c_kind = b.kind; m->c_idx = b.idx; m->c_val = b.val;
-                if (b.kind == SRC_REG) use_count[b.idx]++;
+            if (op == AST_OP_SUB && can_fuse_mul_or_sqr(prog, a, n_insns, use_count)) {
+                upgrade_to_fma_fms(&prog->insns[a.from_insn], REG_OP_FMS, b);
+                free_reg_slot(&used_mask, b);
                 st[sp++] = a;
                 continue;
             }
 
-            if (n_regs >= MAX_REG_SLOTS || n_insns >= MAX_REG_INSNS) return 2;
-            int dst = n_regs++;
+            // Canonicalize commutative ADD/MUL operand kinds (SRC_REG < SRC_VAR < SRC_CONST)
+            if ((op == AST_OP_ADD || op == AST_OP_MUL) && a.kind > b.kind) {
+                RegSlot tmp = a; a = b; b = tmp;
+            }
+
+            if (n_insns >= MAX_REG_INSNS) return 2;
+            free_reg_slot(&used_mask, a);
+            free_reg_slot(&used_mask, b);
+            int dst = alloc_reg_slot(&used_mask, &max_regs);
+            if (dst < 0) return 2;
+            use_count[dst] = 0;
             RegInsn* ins = &prog->insns[n_insns];
             ins->op = op; ins->dst = dst;
             ins->a_kind = a.kind; ins->a_idx = a.idx; ins->a_val = a.val;
             ins->b_kind = b.kind; ins->b_idx = b.idx; ins->b_val = b.val;
             ins->c_kind = 0; ins->c_idx = 0; ins->c_val = 0.0f;
-            if (a.kind == SRC_REG) use_count[a.idx]++;
-            if (b.kind == SRC_REG) use_count[b.idx]++;
             st[sp].kind = SRC_REG; st[sp].idx = dst; st[sp].val = 0.0f; st[sp].from_insn = n_insns;
             sp++;
             n_insns++;
@@ -290,7 +338,7 @@ static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, i
 
     if (sp != 1) return 1;
     prog->n_insns = n_insns;
-    prog->n_regs = n_regs;
+    prog->n_regs = max_regs;
     prog->out_kind = st[0].kind;
     prog->out_idx = st[0].idx;
     prog->out_val = st[0].val;
@@ -300,7 +348,7 @@ static int compile_rpn_to_reg3(const int* ops, const float* args, int ast_len, i
 static __m256 load_tile_slot(const float* soa, int n_rows, int base, int v,
                              const __m256 regs[][TILE_VECS], int kind, int idx, __m256 cval) {
     if (kind == SRC_REG) return regs[idx][v];
-    if (kind == SRC_VAR) return _mm256_loadu_ps(soa + idx * n_rows + base + (v << 3));
+    if (kind == SRC_VAR) return _mm256_loadu_ps(soa + (size_t)idx * (size_t)n_rows + (size_t)base + (size_t)(v << 3));
     return cval;
 }
 
@@ -308,7 +356,7 @@ static double eval_soa_tail_scalar(
     const float* soa, int row0, int eval_rows, int stride_rows, int n_vars,
     const int* ops, const float* args, int ast_len, int* invalid)
 {
-    const float* target_col = soa + (n_vars - 1) * stride_rows;
+    const float* target_col = soa + (size_t)(n_vars - 1) * (size_t)stride_rows;
     double total = 0.0;
 
     for (int row = row0; row < eval_rows; row++) {
@@ -339,7 +387,7 @@ static double eval_soa_tail_scalar(
                     st[sp - 1] = sqrtf(v); break;
                 }
                 case AST_OP_NEG: { st[sp - 1] = -st[sp - 1]; break; }
-                case AST_OP_VAR: { st[sp++] = soa[(int)args[i] * stride_rows + row]; break; }
+                case AST_OP_VAR: { st[sp++] = soa[(size_t)(int)args[i] * (size_t)stride_rows + (size_t)row]; break; }
                 case AST_OP_CONST: { st[sp++] = args[i]; break; }
             }
         }
@@ -365,7 +413,7 @@ void sonata_eval_soa_masked_avx2_prefix(
     }
 
     const __m256 zero = _mm256_setzero_ps();
-    const float* target_col = soa_data + (n_vars - 1) * stride_rows;
+    const float* target_col = soa_data + (size_t)(n_vars - 1) * (size_t)stride_rows;
     const int n_insns = prog.n_insns;
     const int full_end = eval_rows & ~7;
     int invalid = 0;
@@ -378,13 +426,14 @@ void sonata_eval_soa_masked_avx2_prefix(
             for (int i = 0; i < n_insns; i++) {
                 const RegInsn* ins = &prog.insns[i];
                 __m256 a = (ins->a_kind == SRC_REG) ? regs[ins->a_idx] :
-                           (ins->a_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->a_idx * stride_rows + row) :
+                           (ins->a_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + (size_t)ins->a_idx * (size_t)stride_rows + (size_t)row) :
                            _mm256_set1_ps(ins->a_val);
                 switch (ins->op) {
                     case REG_OP_SQR: regs[ins->dst] = _mm256_mul_ps(a, a); break;
                     case AST_OP_NEG: regs[ins->dst] = _mm256_sub_ps(zero, a); break;
                     case AST_OP_SQRT:
-                        invalid |= _mm256_movemask_ps(_mm256_cmp_ps(a, zero, _CMP_LT_OQ));
+                        // _CMP_NGE_UQ catches both a < 0 and NaN (avoiding VMAXPS silently zeroing NaN).
+                        invalid |= _mm256_movemask_ps(_mm256_cmp_ps(a, zero, _CMP_NGE_UQ));
                         regs[ins->dst] = _mm256_sqrt_ps(_mm256_max_ps(a, zero));
                         break;
                     case AST_OP_SIN: case AST_OP_COS: case AST_OP_EXP: case AST_OP_LOG: {
@@ -403,7 +452,7 @@ void sonata_eval_soa_masked_avx2_prefix(
                     }
                     default: {
                         __m256 b = (ins->b_kind == SRC_REG) ? regs[ins->b_idx] :
-                                   (ins->b_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->b_idx * stride_rows + row) :
+                                   (ins->b_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + (size_t)ins->b_idx * (size_t)stride_rows + (size_t)row) :
                                    _mm256_set1_ps(ins->b_val);
                         if (ins->op == AST_OP_ADD) regs[ins->dst] = _mm256_add_ps(a, b);
                         else if (ins->op == AST_OP_SUB) regs[ins->dst] = _mm256_sub_ps(a, b);
@@ -413,12 +462,12 @@ void sonata_eval_soa_masked_avx2_prefix(
                             regs[ins->dst] = _mm256_div_ps(a, b);
                         } else if (ins->op == REG_OP_FMA) {
                             __m256 c = (ins->c_kind == SRC_REG) ? regs[ins->c_idx] :
-                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * stride_rows + row) :
+                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + (size_t)ins->c_idx * (size_t)stride_rows + (size_t)row) :
                                        _mm256_set1_ps(ins->c_val);
                             regs[ins->dst] = _mm256_fmadd_ps(a, b, c);
                         } else if (ins->op == REG_OP_FMS) {
                             __m256 c = (ins->c_kind == SRC_REG) ? regs[ins->c_idx] :
-                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * stride_rows + row) :
+                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + (size_t)ins->c_idx * (size_t)stride_rows + (size_t)row) :
                                        _mm256_set1_ps(ins->c_val);
                             regs[ins->dst] = _mm256_fmsub_ps(a, b, c);
                         }
@@ -428,7 +477,7 @@ void sonata_eval_soa_masked_avx2_prefix(
             }
             if (invalid) { *out_error = 1000.0f; return; }
             __m256 out = (prog.out_kind == SRC_REG) ? regs[prog.out_idx] :
-                         (prog.out_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + prog.out_idx * stride_rows + row) :
+                         (prog.out_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + (size_t)prog.out_idx * (size_t)stride_rows + (size_t)row) :
                          _mm256_set1_ps(prog.out_val);
             __m256 d = _mm256_sub_ps(out, _mm256_loadu_ps(target_col + row));
             __m256 sq = _mm256_mul_ps(d, d);
@@ -449,8 +498,8 @@ void sonata_eval_soa_masked_avx2_prefix(
                 const int dst = ins->dst, op = ins->op;
                 const int ak = ins->a_kind, bk = ins->b_kind, ck = ins->c_kind;
                 const int ai = ins->a_idx, bi = ins->b_idx, ci = ins->c_idx;
-                const float* pa = (ak == SRC_VAR) ? (soa_data + ai * stride_rows + base) : NULL;
-                const float* pb = (bk == SRC_VAR) ? (soa_data + bi * stride_rows + base) : NULL;
+                const float* pa = (ak == SRC_VAR) ? (soa_data + (size_t)ai * (size_t)stride_rows + (size_t)base) : NULL;
+                const float* pb = (bk == SRC_VAR) ? (soa_data + (size_t)bi * (size_t)stride_rows + (size_t)base) : NULL;
                 const __m256 ca = _mm256_set1_ps(ins->a_val);
                 const __m256 cb = _mm256_set1_ps(ins->b_val);
                 const __m256 cc = _mm256_set1_ps(ins->c_val);
@@ -482,6 +531,8 @@ void sonata_eval_soa_masked_avx2_prefix(
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(regs[ai][v], regs[bi][v]);
                     } else if (ak == SRC_REG && bk == SRC_VAR) {
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(regs[ai][v], _mm256_loadu_ps(pb + (v << 3)));
+                    } else if (ak == SRC_REG && bk == SRC_CONST) {
+                        for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(regs[ai][v], cb);
                     } else if (ak == SRC_VAR && bk == SRC_VAR) {
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(_mm256_loadu_ps(pa + (v << 3)), _mm256_loadu_ps(pb + (v << 3)));
                     } else if (ak == SRC_VAR && bk == SRC_CONST) {
@@ -534,7 +585,8 @@ void sonata_eval_soa_masked_avx2_prefix(
                 } else if (op == AST_OP_SQRT) {
                     for (int v = 0; v < nv; v++) {
                         __m256 va = load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca);
-                        invalid |= _mm256_movemask_ps(_mm256_cmp_ps(va, zero, _CMP_LT_OQ));
+                        // _CMP_NGE_UQ catches both va < 0 and NaN (avoiding VMAXPS silently zeroing NaN).
+                        invalid |= _mm256_movemask_ps(_mm256_cmp_ps(va, zero, _CMP_NGE_UQ));
                         regs[dst][v] = _mm256_sqrt_ps(_mm256_max_ps(va, zero));
                     }
                 } else if (op == AST_OP_NEG) {

@@ -215,6 +215,92 @@ int main() {
                    lvl, r1, r2, r3, r4, ok?" PASS":" FAIL");
             if (!ok) pass = 0;
         }
+        // Audit regression #1: sqrt(sin(exp(100))) produces NaN -> must return 1000 on BOTH <32 and tiled AVX2
+        {
+            int nan_ops[] = {11, 12, 3, 7, 5, 9}; // sqrt(sin(exp(v0 * 100)))
+            float nan_args[] = {0, 100.0f, 0, 0, 0, 0};
+            for (int nr = 20; nr <= 128; nr += 108) {
+                for (int lvl = 0; lvl <= 3; lvl += 3) {
+                    force_simd(lvl);
+                    float r = -1.0f;
+                    eval_soa(soa, nr, nv, nan_ops, nan_args, 6, &r);
+                    int ok = (r == 1000.0f);
+                    printf("NaN sqrt L%d (%3d rows): %g %s\n", lvl, nr, r, ok ? " PASS" : " FAIL");
+                    if (!ok) pass = 0;
+                }
+            }
+        }
+        // Audit regression #2: legacy AoS AVX2 tail (n_rows=20, 20%8=4) with y = x0 + 1.0 must give SSE=0
+        {
+            float aos20[40];
+            for (int i = 0; i < 20; i++) {
+                aos20[i * 2 + 0] = (float)i;
+                aos20[i * 2 + 1] = (float)i + 1.0f;
+            }
+            int lops[] = {11, 12, 1};
+            float largs[] = {0, 1.0f, 0};
+            force_simd(3);
+            float res = -1.0f;
+            eval(aos20, 20, 2, lops, largs, 3, &res);
+            int ok = (fabs(res) < 1e-4);
+            printf("Legacy AoS tail (20): SSE=%g %s\n", res, ok ? " PASS" : " FAIL");
+            if (!ok) pass = 0;
+        }
+        // Audit regression #3: SQR+ADD->FMA, commutative CONST*VAR, and deep register-reuse tree (>16 insns)
+        {
+            float* soa2 = (float*)malloc(256 * 2 * sizeof(float));
+            for (int i = 0; i < 256; i++) {
+                float x = 0.5f + 0.01f * (float)i;
+                soa2[0 * 256 + i] = x;
+                // (x*x + 2.5) + (2.0*x + 3.0)
+                soa2[1 * 256 + i] = (x * x + 2.5f) + (2.0f * x + 3.0f);
+            }
+            // x*x + 2.5 + (2.0*x + 3.0) -> tests SQR->FMA and CONST*VAR canonicalization
+            int fops[] = {11, 11, 3, 12, 1,  12, 11, 3, 12, 1,  1};
+            float fargs[] = {0, 0, 0, 2.5f, 0,  2.0f, 0, 0, 3.0f, 0,  0};
+            force_simd(3);
+            float r_avx = -1.0f;
+            eval_soa(soa2, 256, 2, fops, fargs, 11, &r_avx);
+            int ok = (fabs(r_avx) < 1e-3);
+            printf("SQR->FMA + canon: SSE=%g %s\n", r_avx, ok ? " PASS" : " FAIL");
+            if (!ok) pass = 0;
+
+            // Deep 20-op chain (20 instructions > 16 reg slots, needs dead-reg reuse): (((x+1)+1)... 20 times)
+            int dops[41]; float dargs[41];
+            dops[0] = 11; dargs[0] = 0;
+            for (int k = 0; k < 20; k++) {
+                dops[1 + 2 * k] = 12; dargs[1 + 2 * k] = 1.0f;
+                dops[2 + 2 * k] = 1;  dargs[2 + 2 * k] = 0.0f;
+            }
+            for (int i = 0; i < 256; i++) soa2[1 * 256 + i] = soa2[0 * 256 + i] + 20.0f;
+            force_simd(3);
+            float r_deep = -1.0f;
+            eval_soa(soa2, 256, 2, dops, dargs, 41, &r_deep);
+            int ok_d = (fabs(r_deep) < 1e-3);
+            printf("Reg-reuse 20-op:  SSE=%g %s\n", r_deep, ok_d ? " PASS" : " FAIL");
+            if (!ok_d) pass = 0;
+            free(soa2);
+        }
+        // Audit regression #4: prefilter late-singularity fallback (row 15 div/0 only after pre_rows=8)
+        {
+            float late[32]; // 16 rows x 2 cols
+            for (int i = 0; i < 16; i++) {
+                late[0 * 16 + i] = (i == 15) ? 0.0f : 1.0f;
+                late[1 * 16 + i] = 1.0f;
+            }
+            // cand 0: 1.0 / v0 (SSE=0 on rows 0..7, div/0 on row 15!)
+            // cand 1: v0 + 0.5 (SSE>0 on rows 0..7, valid everywhere!)
+            int pops[] = {12, 11, 4,  11, 12, 1};
+            float pargs[] = {1.0f, 0, 0,  0, 0.5f, 0};
+            int poffs[] = {0, 3};
+            int plens[] = {3, 3};
+            int idx[1] = {-1}; float err[1] = {-1.0f};
+            force_simd(3);
+            int ret = soa_prefilter(late, 16, 2, pops, pargs, poffs, plens, 2, 8, 1, idx, err);
+            int ok = (ret == 0 && idx[0] == 1 && err[0] < 100.0f);
+            printf("Prefilter late0:  top=%d(%g) %s\n", idx[0], err[0], ok ? " PASS" : " FAIL");
+            if (!ok) pass = 0;
+        }
         free(soa);
     }
 

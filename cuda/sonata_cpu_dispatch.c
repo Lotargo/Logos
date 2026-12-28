@@ -228,10 +228,10 @@ void sonata_eval_soa_masked_scalar_prefix(
                     stack[sp - 1] = -stack[sp - 1]; break;
                 }
                 case AST_OP_VAR: {
-                    if (sp >= 64) { *out_error = 1000.0f; return; }
+                    if (sp >= 64 || !isfinite(args[i])) { *out_error = 1000.0f; return; }
                     int vi = (int)args[i];
                     if (vi < 0 || vi >= n_vars - 1) { *out_error = 1000.0f; return; }
-                    stack[sp++] = soa_data[vi * stride_rows + row]; break;
+                    stack[sp++] = soa_data[(size_t)vi * (size_t)stride_rows + (size_t)row]; break;
                 }
                 case AST_OP_CONST: {
                     if (sp >= 64 || !isfinite(args[i])) { *out_error = 1000.0f; return; }
@@ -388,33 +388,54 @@ int sonata_cpu_eval_ast_soa_prefilter(
     }
 
     // Stage 2: exact full-dataset verification on the top_k survivors.
-    int verify_n = (pre_rows < n_rows && top_k < n_asts) ? top_k : n_asts;
+    // If all top_k fail full verification (e.g. a late-row singularity in rows >= pre_rows),
+    // continue verifying subsequent Stage-1-valid chunks until at least one valid AST is found.
+    int stage1_used = (pre_rows < n_rows && top_k < n_asts);
+    int stage1_valid_limit = n_asts;
+    if (stage1_used) {
+        stage1_valid_limit = 0;
+        while (stage1_valid_limit < n_asts && cands[stage1_valid_limit].valid) stage1_valid_limit++;
+    }
+    int verify_start = 0;
+    int verify_end = stage1_used ? top_k : n_asts;
+    int any_valid = 0;
+
+    while (verify_start < verify_end) {
+        int chunk_n = verify_end - verify_start;
 #ifdef _OPENMP
-    int use_omp_full = ((int64_t)n_rows * (int64_t)verify_n >= 200000LL);
-    #pragma omp parallel for schedule(dynamic, 32) if(use_omp_full)
+        int use_omp_full = ((int64_t)n_rows * (int64_t)chunk_n >= 200000LL);
+        #pragma omp parallel for schedule(dynamic, 32) if(use_omp_full)
 #endif
-    for (int j = 0; j < verify_n; j++) {
-        int k = cands[j].idx;
-        int off = offsets[k];
-        int len = lens[k];
-        float err = 1000.0f;
-        int valid = 0;
-        if (off >= 0 && len > 0) {
-            if (level == 3) {
-                sonata_eval_soa_masked_avx2_prefix(
-                    soa_data, n_rows, n_rows, n_vars,
-                    opcodes_all + off, args_all + off, len, &err, &valid);
-            } else {
-                sonata_eval_soa_masked_scalar_prefix(
-                    soa_data, n_rows, n_rows, n_vars,
-                    opcodes_all + off, args_all + off, len, &err, &valid);
+        for (int j = verify_start; j < verify_end; j++) {
+            int k = cands[j].idx;
+            int off = offsets[k];
+            int len = lens[k];
+            float err = 1000.0f;
+            int valid = 0;
+            if (off >= 0 && len > 0) {
+                if (level == 3) {
+                    sonata_eval_soa_masked_avx2_prefix(
+                        soa_data, n_rows, n_rows, n_vars,
+                        opcodes_all + off, args_all + off, len, &err, &valid);
+                } else {
+                    sonata_eval_soa_masked_scalar_prefix(
+                        soa_data, n_rows, n_rows, n_vars,
+                        opcodes_all + off, args_all + off, len, &err, &valid);
+                }
             }
+            cands[j].valid = valid;
+            cands[j].score = (valid && isfinite(err)) ? err : 1000.0f;
         }
-        cands[j].valid = valid;
-        cands[j].score = (valid && isfinite(err)) ? err : 1000.0f;
+        for (int j = verify_start; j < verify_end; j++) {
+            if (cands[j].valid) { any_valid = 1; break; }
+        }
+        if (any_valid || !stage1_used || verify_end >= stage1_valid_limit) break;
+        verify_start = verify_end;
+        verify_end += top_k;
+        if (verify_end > stage1_valid_limit) verify_end = stage1_valid_limit;
     }
 
-    qsort(cands, (size_t)verify_n, sizeof(SonataCand), compare_sonata_cand);
+    qsort(cands, (size_t)verify_end, sizeof(SonataCand), compare_sonata_cand);
     for (int j = 0; j < top_k; j++) {
         out_indices[j] = cands[j].idx;
         out_errors[j] = cands[j].score;
