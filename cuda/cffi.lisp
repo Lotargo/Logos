@@ -15,6 +15,7 @@
    #:eval-ast-sse-batch
    #:eval-ast-soa-masked
    #:eval-ast-soa-batch
+   #:eval-ast-soa-prefilter
    #:aos-to-soa
    #:cpu-simd-level
    #:cpu-force-simd-level
@@ -90,6 +91,12 @@
   (opcodes-all :pointer) (args-all :pointer)
   (offsets :pointer) (lens :pointer)
   (n-asts :int) (out-errors :pointer))
+(defcfun ("sonata_cpu_eval_ast_soa_prefilter" %cpu-eval-ast-soa-prefilter) :int
+  (soa-data :pointer) (n-rows :int) (n-vars :int)
+  (opcodes-all :pointer) (args-all :pointer)
+  (offsets :pointer) (lens :pointer)
+  (n-asts :int) (pre-rows :int) (top-k :int)
+  (out-indices :pointer) (out-errors :pointer))
 (defcfun ("sonata_cpu_simd_level" %cpu-simd-level) :int)
 (defcfun ("sonata_cpu_force_simd_level" %cpu-force-simd-level) :int (level :int))
 
@@ -283,6 +290,46 @@ Returns a list of SSE single-floats (1000.0f0 for invalid candidates)."
         (assert (= ret 0) () "CPU SoA batch eval returned error: ~d" ret))
       (loop for i below n-asts collect
             (cffi:mem-aref results :float i)))))
+
+(defun eval-ast-soa-prefilter (opcodes-list args-list soa-data n-rows n-vars
+                               &key (pre-rows 128) (top-k 64))
+  "Two-stage speculative pre-filter over independent ASTs against one SoA dataset.
+Stage 1 screens all ASTs on the first PRE-ROWS; Stage 2 verifies TOP-K on all N-ROWS.
+Returns (values indices-list errors-list) sorted ascending by exact full SSE."
+  (check-type soa-data (vector single-float))
+  (let* ((n-asts (length opcodes-list))
+         (k-out (min top-k n-asts))
+         (total-nodes (reduce #'+ opcodes-list :key #'length))
+         (n-floats (* n-rows n-vars)))
+    (assert (= n-asts (length args-list)) () "opcodes-list and args-list length mismatch")
+    (assert (>= (length soa-data) n-floats) () "soa-data too small")
+    (cffi:with-foreign-objects ((ops-all :int total-nodes)
+                                (args-all :float total-nodes)
+                                (offsets :int n-asts)
+                                (lens :int n-asts)
+                                (data-ptr :float n-floats)
+                                (out-idx :int k-out)
+                                (out-err :float k-out))
+      (loop for i below n-floats do
+        (setf (cffi:mem-aref data-ptr :float i) (aref soa-data i)))
+      (let ((pos 0) (k 0))
+        (mapc (lambda (ops args)
+                (let ((len (length ops)))
+                  (setf (cffi:mem-aref offsets :int k) pos)
+                  (setf (cffi:mem-aref lens :int k) len)
+                  (loop for i below len do
+                    (setf (cffi:mem-aref ops-all :int (+ pos i)) (aref ops i))
+                    (setf (cffi:mem-aref args-all :float (+ pos i)) (aref args i)))
+                  (incf pos len)
+                  (incf k)))
+              opcodes-list args-list))
+      (let ((ret (%cpu-eval-ast-soa-prefilter data-ptr n-rows n-vars
+                                              ops-all args-all offsets lens
+                                              n-asts pre-rows k-out out-idx out-err)))
+        (assert (= ret 0) () "CPU SoA prefilter returned error: ~d" ret))
+      (values
+        (loop for i below k-out collect (cffi:mem-aref out-idx :int i))
+        (loop for i below k-out collect (cffi:mem-aref out-err :float i))))))
 
 ;;; --- SIMD level query / control ---
 (defun cpu-simd-level ()

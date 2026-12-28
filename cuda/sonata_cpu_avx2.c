@@ -305,13 +305,13 @@ static __m256 load_tile_slot(const float* soa, int n_rows, int base, int v,
 }
 
 static double eval_soa_tail_scalar(
-    const float* soa, int row0, int n_rows, int n_vars,
+    const float* soa, int row0, int eval_rows, int stride_rows, int n_vars,
     const int* ops, const float* args, int ast_len, int* invalid)
 {
-    const float* target_col = soa + (n_vars - 1) * n_rows;
+    const float* target_col = soa + (n_vars - 1) * stride_rows;
     double total = 0.0;
 
-    for (int row = row0; row < n_rows; row++) {
+    for (int row = row0; row < eval_rows; row++) {
         float st[64];
         int sp = 0;
         for (int i = 0; i < ast_len; i++) {
@@ -339,7 +339,7 @@ static double eval_soa_tail_scalar(
                     st[sp - 1] = sqrtf(v); break;
                 }
                 case AST_OP_NEG: { st[sp - 1] = -st[sp - 1]; break; }
-                case AST_OP_VAR: { st[sp++] = soa[(int)args[i] * n_rows + row]; break; }
+                case AST_OP_VAR: { st[sp++] = soa[(int)args[i] * stride_rows + row]; break; }
                 case AST_OP_CONST: { st[sp++] = args[i]; break; }
             }
         }
@@ -350,31 +350,35 @@ static double eval_soa_tail_scalar(
     return total;
 }
 
-void sonata_eval_soa_masked_avx2(
-    const float* soa_data, int n_rows, int n_vars,
+void sonata_eval_soa_masked_avx2_prefix(
+    const float* soa_data, int eval_rows, int stride_rows, int n_vars,
     const int* opcodes, const float* args, int ast_len,
-    float* out_error)
+    float* out_error, int* out_valid)
 {
     RegProg prog;
+    if (out_valid) *out_valid = 0;
     int status = compile_rpn_to_reg3(opcodes, args, ast_len, n_vars, &prog);
     if (status == 1) { *out_error = 1000.0f; return; }
-    if (status == 2) { sonata_eval_soa_masked_scalar(soa_data, n_rows, n_vars, opcodes, args, ast_len, out_error); return; }
+    if (status == 2) {
+        sonata_eval_soa_masked_scalar_prefix(soa_data, eval_rows, stride_rows, n_vars, opcodes, args, ast_len, out_error, out_valid);
+        return;
+    }
 
     const __m256 zero = _mm256_setzero_ps();
-    const float* target_col = soa_data + (n_vars - 1) * n_rows;
+    const float* target_col = soa_data + (n_vars - 1) * stride_rows;
     const int n_insns = prog.n_insns;
-    const int full_end = n_rows & ~7;
+    const int full_end = eval_rows & ~7;
     int invalid = 0;
     double sse_d = 0.0;
 
-    if (n_rows < 32) {
+    if (eval_rows < 32) {
         // Fast tiny-dataset path: avoids L1 tile loop overhead.
         __m256 regs[MAX_REG_SLOTS];
         for (int row = 0; row < full_end; row += 8) {
             for (int i = 0; i < n_insns; i++) {
                 const RegInsn* ins = &prog.insns[i];
                 __m256 a = (ins->a_kind == SRC_REG) ? regs[ins->a_idx] :
-                           (ins->a_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->a_idx * n_rows + row) :
+                           (ins->a_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->a_idx * stride_rows + row) :
                            _mm256_set1_ps(ins->a_val);
                 switch (ins->op) {
                     case REG_OP_SQR: regs[ins->dst] = _mm256_mul_ps(a, a); break;
@@ -399,7 +403,7 @@ void sonata_eval_soa_masked_avx2(
                     }
                     default: {
                         __m256 b = (ins->b_kind == SRC_REG) ? regs[ins->b_idx] :
-                                   (ins->b_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->b_idx * n_rows + row) :
+                                   (ins->b_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->b_idx * stride_rows + row) :
                                    _mm256_set1_ps(ins->b_val);
                         if (ins->op == AST_OP_ADD) regs[ins->dst] = _mm256_add_ps(a, b);
                         else if (ins->op == AST_OP_SUB) regs[ins->dst] = _mm256_sub_ps(a, b);
@@ -409,12 +413,12 @@ void sonata_eval_soa_masked_avx2(
                             regs[ins->dst] = _mm256_div_ps(a, b);
                         } else if (ins->op == REG_OP_FMA) {
                             __m256 c = (ins->c_kind == SRC_REG) ? regs[ins->c_idx] :
-                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * n_rows + row) :
+                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * stride_rows + row) :
                                        _mm256_set1_ps(ins->c_val);
                             regs[ins->dst] = _mm256_fmadd_ps(a, b, c);
                         } else if (ins->op == REG_OP_FMS) {
                             __m256 c = (ins->c_kind == SRC_REG) ? regs[ins->c_idx] :
-                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * n_rows + row) :
+                                       (ins->c_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + ins->c_idx * stride_rows + row) :
                                        _mm256_set1_ps(ins->c_val);
                             regs[ins->dst] = _mm256_fmsub_ps(a, b, c);
                         }
@@ -424,7 +428,7 @@ void sonata_eval_soa_masked_avx2(
             }
             if (invalid) { *out_error = 1000.0f; return; }
             __m256 out = (prog.out_kind == SRC_REG) ? regs[prog.out_idx] :
-                         (prog.out_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + prog.out_idx * n_rows + row) :
+                         (prog.out_kind == SRC_VAR) ? _mm256_loadu_ps(soa_data + prog.out_idx * stride_rows + row) :
                          _mm256_set1_ps(prog.out_val);
             __m256 d = _mm256_sub_ps(out, _mm256_loadu_ps(target_col + row));
             __m256 sq = _mm256_mul_ps(d, d);
@@ -445,8 +449,8 @@ void sonata_eval_soa_masked_avx2(
                 const int dst = ins->dst, op = ins->op;
                 const int ak = ins->a_kind, bk = ins->b_kind, ck = ins->c_kind;
                 const int ai = ins->a_idx, bi = ins->b_idx, ci = ins->c_idx;
-                const float* pa = (ak == SRC_VAR) ? (soa_data + ai * n_rows + base) : NULL;
-                const float* pb = (bk == SRC_VAR) ? (soa_data + bi * n_rows + base) : NULL;
+                const float* pa = (ak == SRC_VAR) ? (soa_data + ai * stride_rows + base) : NULL;
+                const float* pb = (bk == SRC_VAR) ? (soa_data + bi * stride_rows + base) : NULL;
                 const __m256 ca = _mm256_set1_ps(ins->a_val);
                 const __m256 cb = _mm256_set1_ps(ins->b_val);
                 const __m256 cc = _mm256_set1_ps(ins->c_val);
@@ -470,8 +474,8 @@ void sonata_eval_soa_masked_avx2(
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_mul_ps(regs[ai][v], _mm256_loadu_ps(pb + (v << 3)));
                     } else {
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_mul_ps(
-                            load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca),
-                            load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb));
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca),
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb));
                     }
                 } else if (op == AST_OP_ADD) {
                     if (ak == SRC_REG && bk == SRC_REG) {
@@ -484,8 +488,8 @@ void sonata_eval_soa_masked_avx2(
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(_mm256_loadu_ps(pa + (v << 3)), cb);
                     } else {
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_add_ps(
-                            load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca),
-                            load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb));
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca),
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb));
                     }
                 } else if (op == AST_OP_SUB) {
                     if (ak == SRC_VAR && bk == SRC_VAR) {
@@ -494,8 +498,8 @@ void sonata_eval_soa_masked_avx2(
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_sub_ps(regs[ai][v], regs[bi][v]);
                     } else {
                         for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_sub_ps(
-                            load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca),
-                            load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb));
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca),
+                            load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb));
                     }
                 } else if (op == AST_OP_DIV) {
                     if (ak == SRC_REG && bk == SRC_REG) {
@@ -511,35 +515,35 @@ void sonata_eval_soa_masked_avx2(
                         }
                     } else {
                         for (int v = 0; v < nv; v++) {
-                            __m256 va = load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca);
-                            __m256 vb = load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb);
+                            __m256 va = load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca);
+                            __m256 vb = load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb);
                             invalid |= _mm256_movemask_ps(_mm256_cmp_ps(vb, zero, _CMP_EQ_OQ));
                             regs[dst][v] = _mm256_div_ps(va, vb);
                         }
                     }
                 } else if (op == REG_OP_FMA) {
                     for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_fmadd_ps(
-                        load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca),
-                        load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb),
-                        load_tile_slot(soa_data, n_rows, base, v, regs, ck, ci, cc));
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca),
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb),
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, ck, ci, cc));
                 } else if (op == REG_OP_FMS) {
                     for (int v = 0; v < nv; v++) regs[dst][v] = _mm256_fmsub_ps(
-                        load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca),
-                        load_tile_slot(soa_data, n_rows, base, v, regs, bk, bi, cb),
-                        load_tile_slot(soa_data, n_rows, base, v, regs, ck, ci, cc));
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca),
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, bk, bi, cb),
+                        load_tile_slot(soa_data, stride_rows, base, v, regs, ck, ci, cc));
                 } else if (op == AST_OP_SQRT) {
                     for (int v = 0; v < nv; v++) {
-                        __m256 va = load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca);
+                        __m256 va = load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca);
                         invalid |= _mm256_movemask_ps(_mm256_cmp_ps(va, zero, _CMP_LT_OQ));
                         regs[dst][v] = _mm256_sqrt_ps(_mm256_max_ps(va, zero));
                     }
                 } else if (op == AST_OP_NEG) {
                     for (int v = 0; v < nv; v++)
-                        regs[dst][v] = _mm256_sub_ps(zero, load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca));
+                        regs[dst][v] = _mm256_sub_ps(zero, load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca));
                 } else if (op == AST_OP_SIN || op == AST_OP_COS || op == AST_OP_EXP || op == AST_OP_LOG) {
                     for (int v = 0; v < nv; v++) {
                         float vals[8];
-                        _mm256_storeu_ps(vals, load_tile_slot(soa_data, n_rows, base, v, regs, ak, ai, ca));
+                        _mm256_storeu_ps(vals, load_tile_slot(soa_data, stride_rows, base, v, regs, ak, ai, ca));
                         for (int j = 0; j < 8; j++) {
                             float x = vals[j];
                             if (op == AST_OP_SIN) x = sinf(x);
@@ -554,23 +558,50 @@ void sonata_eval_soa_masked_avx2(
             }
 
             if (invalid) { *out_error = 1000.0f; return; }
+            // Dual independent SSE accumulators cut the FMA dependency chain in half.
             const float* tcol = target_col + base;
-            __m256 tile_sse = _mm256_setzero_ps();
+            __m256 s0 = zero;
+            __m256 s1 = zero;
             __m256 oc = _mm256_set1_ps(prog.out_val);
-            for (int v = 0; v < nv; v++) {
-                __m256 vo = load_tile_slot(soa_data, n_rows, base, v, regs, prog.out_kind, prog.out_idx, oc);
-                __m256 d = _mm256_sub_ps(vo, _mm256_loadu_ps(tcol + (v << 3)));
-                tile_sse = _mm256_fmadd_ps(d, d, tile_sse);
+            int v = 0;
+            for (; v + 1 < nv; v += 2) {
+                __m256 d0 = _mm256_sub_ps(
+                    load_tile_slot(soa_data, stride_rows, base, v, regs, prog.out_kind, prog.out_idx, oc),
+                    _mm256_loadu_ps(tcol + (v << 3)));
+                __m256 d1 = _mm256_sub_ps(
+                    load_tile_slot(soa_data, stride_rows, base, v + 1, regs, prog.out_kind, prog.out_idx, oc),
+                    _mm256_loadu_ps(tcol + ((v + 1) << 3)));
+                s0 = _mm256_fmadd_ps(d0, d0, s0);
+                s1 = _mm256_fmadd_ps(d1, d1, s1);
+            }
+            for (; v < nv; v++) {
+                __m256 d = _mm256_sub_ps(
+                    load_tile_slot(soa_data, stride_rows, base, v, regs, prog.out_kind, prog.out_idx, oc),
+                    _mm256_loadu_ps(tcol + (v << 3)));
+                s0 = _mm256_fmadd_ps(d, d, s0);
             }
             float tt[8];
-            _mm256_storeu_ps(tt, tile_sse);
+            _mm256_storeu_ps(tt, _mm256_add_ps(s0, s1));
             sse_d += (double)tt[0] + tt[1] + tt[2] + tt[3] + tt[4] + tt[5] + tt[6] + tt[7];
         }
     }
 
-    if (full_end < n_rows) {
-        sse_d += eval_soa_tail_scalar(soa_data, full_end, n_rows, n_vars, opcodes, args, ast_len, &invalid);
+    if (full_end < eval_rows) {
+        sse_d += eval_soa_tail_scalar(soa_data, full_end, eval_rows, stride_rows, n_vars, opcodes, args, ast_len, &invalid);
         if (invalid) { *out_error = 1000.0f; return; }
     }
-    *out_error = isfinite(sse_d) ? (float)sse_d : 1000.0f;
+    if (isfinite(sse_d)) {
+        *out_error = (float)sse_d;
+        if (out_valid) *out_valid = 1;
+    } else {
+        *out_error = 1000.0f;
+    }
+}
+
+void sonata_eval_soa_masked_avx2(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes, const float* args, int ast_len,
+    float* out_error)
+{
+    sonata_eval_soa_masked_avx2_prefix(soa_data, n_rows, n_rows, n_vars, opcodes, args, ast_len, out_error, NULL);
 }

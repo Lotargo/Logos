@@ -1,6 +1,7 @@
 #include "sonata_cpu_ast.h"
 #include "sonata_cpu_ast_internal.h"
 #include <math.h>
+#include <stdlib.h>
 
 // =========================================================================
 // Runtime SIMD level detection
@@ -161,15 +162,16 @@ int sonata_cpu_force_simd_level(int level) {
 // =========================================================================
 // SoA masked evaluation (exact invalid handling -> 1000.0f)
 // =========================================================================
-void sonata_eval_soa_masked_scalar(
-    const float* soa_data, int n_rows, int n_vars,
+void sonata_eval_soa_masked_scalar_prefix(
+    const float* soa_data, int eval_rows, int stride_rows, int n_vars,
     const int* opcodes, const float* args, int ast_len,
-    float* out_error)
+    float* out_error, int* out_valid)
 {
-    const float* target_col = soa_data + (n_vars - 1) * n_rows;
+    const float* target_col = soa_data + (n_vars - 1) * stride_rows;
     double sse = 0.0;
+    if (out_valid) *out_valid = 0;
 
-    for (int row = 0; row < n_rows; row++) {
+    for (int row = 0; row < eval_rows; row++) {
         float stack[64];
         int sp = 0;
 
@@ -229,7 +231,7 @@ void sonata_eval_soa_masked_scalar(
                     if (sp >= 64) { *out_error = 1000.0f; return; }
                     int vi = (int)args[i];
                     if (vi < 0 || vi >= n_vars - 1) { *out_error = 1000.0f; return; }
-                    stack[sp++] = soa_data[vi * n_rows + row]; break;
+                    stack[sp++] = soa_data[vi * stride_rows + row]; break;
                 }
                 case AST_OP_CONST: {
                     if (sp >= 64 || !isfinite(args[i])) { *out_error = 1000.0f; return; }
@@ -245,7 +247,20 @@ void sonata_eval_soa_masked_scalar(
         sse += (double)diff * (double)diff;
     }
 
-    *out_error = isfinite(sse) ? (float)sse : 1000.0f;
+    if (isfinite(sse)) {
+        *out_error = (float)sse;
+        if (out_valid) *out_valid = 1;
+    } else {
+        *out_error = 1000.0f;
+    }
+}
+
+void sonata_eval_soa_masked_scalar(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes, const float* args, int ast_len,
+    float* out_error)
+{
+    sonata_eval_soa_masked_scalar_prefix(soa_data, n_rows, n_rows, n_vars, opcodes, args, ast_len, out_error, NULL);
 }
 
 int sonata_cpu_eval_ast_soa_masked(
@@ -279,7 +294,7 @@ int sonata_cpu_eval_ast_soa_batch(
     int level = select_level();
 #ifdef _OPENMP
     int use_omp = ((int64_t)n_rows * (int64_t)n_asts >= 200000LL);
-    #pragma omp parallel for schedule(static) if(use_omp)
+    #pragma omp parallel for schedule(dynamic, 32) if(use_omp)
 #endif
     for (int k = 0; k < n_asts; k++) {
         int off = offsets[k];
@@ -298,5 +313,113 @@ int sonata_cpu_eval_ast_soa_batch(
                 opcodes_all + off, args_all + off, len, &out_errors[k]);
         }
     }
+    return 0;
+}
+
+typedef struct {
+    int idx;
+    int valid;
+    float score;
+} SonataCand;
+
+static int compare_sonata_cand(const void* a, const void* b) {
+    const SonataCand* ca = (const SonataCand*)a;
+    const SonataCand* cb = (const SonataCand*)b;
+    if (ca->valid != cb->valid) return (ca->valid > cb->valid) ? -1 : 1;
+    if (ca->score < cb->score) return -1;
+    if (ca->score > cb->score) return 1;
+    return (ca->idx < cb->idx) ? -1 : (ca->idx > cb->idx) ? 1 : 0;
+}
+
+int sonata_cpu_eval_ast_soa_prefilter(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes_all, const float* args_all,
+    const int* offsets, const int* lens,
+    int n_asts, int pre_rows, int top_k,
+    int* out_indices, float* out_errors)
+{
+    if (!soa_data || !opcodes_all || !args_all || !offsets || !lens ||
+        !out_indices || !out_errors ||
+        n_rows <= 0 || n_vars <= 1 || n_asts <= 0 || pre_rows <= 0 || top_k <= 0)
+        return -1;
+
+    if (pre_rows > n_rows) pre_rows = n_rows;
+    if (top_k > n_asts) top_k = n_asts;
+
+    SonataCand* cands = (SonataCand*)malloc((size_t)n_asts * sizeof(SonataCand));
+    if (!cands) return -1;
+
+    int level = select_level();
+
+    if (pre_rows < n_rows && top_k < n_asts) {
+        // Stage 1: cheap zero-copy prefix screen (e.g., 1 L1 tile = 128 rows).
+        // Valid finite ASTs always rank strictly ahead of domain-invalid candidates.
+#ifdef _OPENMP
+        int use_omp_pre = ((int64_t)pre_rows * (int64_t)n_asts >= 200000LL);
+        #pragma omp parallel for schedule(dynamic, 32) if(use_omp_pre)
+#endif
+        for (int k = 0; k < n_asts; k++) {
+            int off = offsets[k];
+            int len = lens[k];
+            float err = 1000.0f;
+            int valid = 0;
+            if (off >= 0 && len > 0) {
+                if (level == 3) {
+                    sonata_eval_soa_masked_avx2_prefix(
+                        soa_data, pre_rows, n_rows, n_vars,
+                        opcodes_all + off, args_all + off, len, &err, &valid);
+                } else {
+                    sonata_eval_soa_masked_scalar_prefix(
+                        soa_data, pre_rows, n_rows, n_vars,
+                        opcodes_all + off, args_all + off, len, &err, &valid);
+                }
+            }
+            cands[k].idx = k;
+            cands[k].valid = valid;
+            cands[k].score = (valid && isfinite(err)) ? err : 1000.0f;
+        }
+        qsort(cands, (size_t)n_asts, sizeof(SonataCand), compare_sonata_cand);
+    } else {
+        for (int k = 0; k < n_asts; k++) {
+            cands[k].idx = k;
+            cands[k].valid = 1;
+            cands[k].score = 0.0f;
+        }
+    }
+
+    // Stage 2: exact full-dataset verification on the top_k survivors.
+    int verify_n = (pre_rows < n_rows && top_k < n_asts) ? top_k : n_asts;
+#ifdef _OPENMP
+    int use_omp_full = ((int64_t)n_rows * (int64_t)verify_n >= 200000LL);
+    #pragma omp parallel for schedule(dynamic, 32) if(use_omp_full)
+#endif
+    for (int j = 0; j < verify_n; j++) {
+        int k = cands[j].idx;
+        int off = offsets[k];
+        int len = lens[k];
+        float err = 1000.0f;
+        int valid = 0;
+        if (off >= 0 && len > 0) {
+            if (level == 3) {
+                sonata_eval_soa_masked_avx2_prefix(
+                    soa_data, n_rows, n_rows, n_vars,
+                    opcodes_all + off, args_all + off, len, &err, &valid);
+            } else {
+                sonata_eval_soa_masked_scalar_prefix(
+                    soa_data, n_rows, n_rows, n_vars,
+                    opcodes_all + off, args_all + off, len, &err, &valid);
+            }
+        }
+        cands[j].valid = valid;
+        cands[j].score = (valid && isfinite(err)) ? err : 1000.0f;
+    }
+
+    qsort(cands, (size_t)verify_n, sizeof(SonataCand), compare_sonata_cand);
+    for (int j = 0; j < top_k; j++) {
+        out_indices[j] = cands[j].idx;
+        out_errors[j] = cands[j].score;
+    }
+
+    free(cands);
     return 0;
 }

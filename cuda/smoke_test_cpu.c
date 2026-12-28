@@ -7,6 +7,7 @@
 typedef int (*eval_fn)(const float*, int, int, const int*, const float*, int, float*);
 typedef int (*batch_fn)(const float*, int, int, int, const int*, const float*, int, float*);
 typedef int (*soa_batch_fn)(const float*, int, int, const int*, const float*, const int*, const int*, int, float*);
+typedef int (*soa_prefilter_fn)(const float*, int, int, const int*, const float*, const int*, const int*, int, int, int, int*, float*);
 typedef int (*simd_level_fn)();
 typedef int (*force_simd_fn)(int);
 
@@ -21,10 +22,11 @@ int main() {
     batch_fn batch = (batch_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_sse_batch");
     eval_fn eval_soa = (eval_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_soa_masked");
     soa_batch_fn soa_batch = (soa_batch_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_soa_batch");
+    soa_prefilter_fn soa_prefilter = (soa_prefilter_fn)GetProcAddress(dll, "sonata_cpu_eval_ast_soa_prefilter");
     simd_level_fn simd_level = (simd_level_fn)GetProcAddress(dll, "sonata_cpu_simd_level");
     force_simd_fn force_simd = (force_simd_fn)GetProcAddress(dll, "sonata_cpu_force_simd_level");
 
-    if (!eval || !batch || !eval_soa || !soa_batch || !simd_level || !force_simd) {
+    if (!eval || !batch || !eval_soa || !soa_batch || !soa_prefilter || !simd_level || !force_simd) {
         printf("FAIL: cannot find exports\n");
         FreeLibrary(dll);
         return 1;
@@ -171,6 +173,30 @@ int main() {
             printf("SoA batch:     SSEs=%g,%g %s\n", outs[0], outs[1],
                    (ret==0 && fabs(outs[0])<1e-4 && outs[1]>10.0f)?" PASS":" FAIL");
             if (ret!=0 || fabs(outs[0])>=1e-4 || outs[1]<=10.0f) pass = 0;
+        }
+        // Two-stage speculative pre-filter: winner hidden at index 2 among 4 ASTs (incl. bad div/0).
+        {
+            force_simd(-1);
+            int pops[] = {
+                11, 11, 1,                                 // 0: v0 + v1 (wrong)
+                11, 12, 4,                                 // 1: v0 / 0.0 (invalid -> 1000)
+                11, 11, 3, 11, 11, 3, 4, 12, 3,            // 2: exact gravity (SSE=0)
+                11, 11, 3, 11, 11, 3, 4, 12, 3             // 3: gravity * 1.5 (near miss)
+            };
+            float pargs[] = {
+                0, 1, 0,
+                0, 0.0f, 0,
+                0, 1, 0, 2, 2, 0, 0, 1.0f, 0,
+                0, 1, 0, 2, 2, 0, 0, 1.5f, 0
+            };
+            int poffs[] = {0, 3, 6, 15};
+            int plens[] = {3, 3, 9, 9};
+            int idxs[2] = {-1, -1};
+            float errs[2] = {-1.0f, -1.0f};
+            int ret = soa_prefilter(soa, n_rows, nv, pops, pargs, poffs, plens, 4, 128, 2, idxs, errs);
+            int ok = (ret == 0 && idxs[0] == 2 && fabs(errs[0]) < 1e-4 && idxs[1] == 3 && errs[1] > 1.0f);
+            printf("SoA prefilter: top=%d(%g),%d(%g) %s\n", idxs[0], errs[0], idxs[1], errs[1], ok?" PASS":" FAIL");
+            if (!ok) pass = 0;
         }
         // Honesty checks: div/0, sqrt(-1), log(0), target-column var index (OOB)
         float zsoa[16] = {1,4,7,9,  2,-1,8,10,  3,0,2,4,  1,1,1,1};

@@ -52,6 +52,18 @@ EXPORT int sonata_cpu_eval_ast_soa_batch(
     const int* offsets, const int* lens,
     int n_asts, float* out_errors);
 
+// Two-stage speculative pre-filter over a population of independent ASTs.
+// Stage 1 evaluates all n_asts on the first pre_rows (zero-copy prefix of SoA).
+// Stage 2 runs exact full n_rows evaluation on the top_k survivors.
+// Writes up to top_k (min(top_k, n_asts)) pairs sorted ascending by exact full SSE
+// into out_indices / out_errors. Shuffle dataset rows once on load if input is sorted.
+EXPORT int sonata_cpu_eval_ast_soa_prefilter(
+    const float* soa_data, int n_rows, int n_vars,
+    const int* opcodes_all, const float* args_all,
+    const int* offsets, const int* lens,
+    int n_asts, int pre_rows, int top_k,
+    int* out_indices, float* out_errors);
+
 // SIMD level constants
 #define SIMD_LEVEL_SCALAR  0
 #define SIMD_LEVEL_SSE2    1

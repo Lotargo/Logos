@@ -160,3 +160,51 @@ On `gravity_9` (`n_rows = 20`), which previously fell back to Prolog (`423.73 us
 - `cuda/cffi.lisp`: Lisp wrappers `aos-to-soa`, `eval-ast-soa-masked`, and `eval-ast-soa-batch`.
 - `v7/engine/engine.lisp`: `*sonata-soa-available*`, `*gravity-data-soa*`, and `:regression`/`:target` dispatch to the masked SoA backend while preserving legacy `simd-regression-eligible-p` and `domain_smoke.lisp` behavior.
 - `cuda/smoke_test_cpu.c`: added SoA accuracy, SoA batch, and honesty assertions (`div/0`, `sqrt(-1)`, `log(0)`, forbidden target column index).
+
+## Follow-Up: Cross-Repo Universal CPU Optimizations (from `sm75-llm-lab`)
+
+Three platform-independent patterns verified in `sm75-llm-lab` (Qwen4 MoE / Tekken 8) were benchmarked on the same Kaggle CPU worker (`Intel Xeon @ 2.20 GHz`, 2 physical cores / 4 hardware threads, GCC 13.3.0) on top of the `T = 128` SoA `reg3` AVX2 stack:
+
+### Independent Accumulators (`A = 1, 2, 4`) and 2x Unroll
+
+| AST | `n_rows` | `acc1_u1` | `acc2_u1` | `acc4_u1` | `acc4_u2` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `gravity_9` | 1 000 | `0.515 us` (1.00x) | **`0.464 us` (1.11x)** | `0.465 us` (1.11x) | `0.472 us` (1.09x) |
+| `gravity_9` | 10 000 | `4.888 us` (1.00x) | **`4.640 us` (1.05x)** | `4.760 us` (1.03x) | `4.761 us` (1.03x) |
+| `gravity_9` | 100 000 | `51.50 us` (1.00x) | **`50.10 us` (1.03x)** | `51.00 us` (1.01x) | `50.91 us` (1.01x) |
+| `gravity_9` | 1 000 000 | `653.6 us` (1.00x) | **`619.8 us` (1.05x)** | `617.7 us` (1.06x) | `610.9 us` (1.07x) |
+| `mixed_17` | 1 000 | `1.363 us` (1.00x) | `1.230 us` (1.11x) | **`1.143 us` (1.19x)** | `1.277 us` (1.07x) |
+| `mixed_17` | 10 000 | `12.00 us` (1.00x) | **`11.38 us` (1.05x)** | `11.42 us` (1.05x) | `12.07 us` (0.99x) |
+| `mixed_17` | 100 000 | `120.9 us` (1.00x) | **`114.3 us` (1.06x)** | `117.5 us` (1.03x) | `122.2 us` (0.99x) |
+| `mixed_17` | 1 000 000 | `1 301 us` (1.00x) | **`1 224 us` (1.06x)** | `1 255 us` (1.04x) | `1 291 us` (1.01x) |
+
+`acc2_u1` (two independent tile SSE accumulators `s0`, `s1`) beat `acc1_u1` across all 8 tested cases (+3% to +11%) and was integrated into `cuda/sonata_cpu_avx2.c`. Manual `2x` unrolling of inner `mul`/`sqr`/`div` loops (`acc4_u2`) regressed on `mixed_17` (`0.99x`) and was rejected.
+
+### Physical Cores vs SMT/Hyper-Threading (`4 096` Heterogeneous ASTs)
+
+| `n_rows` | `1T PASSIVE static` | Best `2T` (physical cores) | Best `4T` (HT/SMT) | Physical vs HT |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | `0.218 ms` | **`0.107 ms`** (`ACTIVE static`) | `0.138 ms` | **+29% faster** |
+| 1 000 | `2.974 ms` | **`1.473 ms`** (`ACTIVE static`) | `1.997 ms` | **+36% faster** |
+| 10 000 | `29.20 ms` | **`15.42 ms`** (`ACTIVE dyn32`) | `19.61 ms` | **+27% faster** |
+| 100 000 | `289.9 ms` | **`149.8 ms`** (`PASSIVE dyn32`) | `191.6 ms` | **+28% faster** |
+
+For dense AVX2 batch evaluation, setting `OMP_NUM_THREADS` to the physical core count (and `OMP_WAIT_POLICY=ACTIVE` for small/medium batches) consistently beats SMT/HT threads by 27-36%, matching the Qwen4 MoE finding in `sm75-llm-lab`. OpenMP batch loops now use `schedule(dynamic, 32)`.
+
+### Two-Stage Speculative Pre-Filter (`100 000` rows, `4 096` Heterogeneous ASTs)
+
+Mirrors the speculative-draft + strict-oracle pattern: screen all `n_asts` candidates on a zero-copy prefix (`pre_rows`, e.g. one L1 tile = `128` rows), sort ascending, then run exact full-dataset verification on the `top_k` survivors.
+
+| Noise | `pre_rows` | `top_k` | Full exact | Pre-filter | Speedup | Exact top-1 recall | SSE (true / selected) |
+| ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| `0.00` | 128 | 64 | `107.97 ms` | **`2.49 ms`** | **43.40x** | 1 (`2777/2777`) | `0.00 / 0.00` |
+| `0.25` | 128 | 64 | `103.16 ms` | **`2.44 ms`** | **42.23x** | 1 (`1479/1479`) | `4176.12 / 4176.12` |
+| `1.00` | 128 | 64 | `107.44 ms` | **`2.63 ms`** | **40.87x** | 1 (`2499/2499`) | `66817.97 / 66817.97` |
+| `0.00` | 128 | 256 | `107.97 ms` | `7.41 ms` | 14.56x | 1 | `0.00 / 0.00` |
+| `1.00` | 512 | 64 | `107.44 ms` | `2.96 ms` | 36.35x | 1 | `66817.97 / 66817.97` |
+
+Caveats and invalid measurement note:
+
+- All 12/12 tested configurations achieved exact top-1 recall on uniformly shuffled rows. If an input CSV is sorted by a feature, rows must be shuffled once on SoA load before applying a prefix pre-filter.
+- The 128 B vs +4 B alignment microbenchmark in the same run was invalidated by dead-code elimination under `GCC -O3` (`0.000 us` readings) and is excluded from conclusions.
+- Integrated via `sonata_cpu_eval_ast_soa_prefilter` (`cuda/sonata_cpu_ast.h`, `cuda/sonata_cpu_dispatch.c`), internal `*_prefix` helpers (`stride_rows` = full dataset row count, explicit `out_valid` flag so domain-invalid `1000.0` candidates never outrank valid ASTs with raw `SSE > 1000.0`), `eval-ast-soa-prefilter` (`cuda/cffi.lisp`), and regression checks in `cuda/smoke_test_cpu.c`.
